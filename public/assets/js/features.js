@@ -56,7 +56,7 @@
     ["Amazon", "https://www.amazon.com/", "Online shop."],
     ["eBay", "https://www.ebay.com/", "Online marketplace."],
   ];
-  var GS_SOURCES = [["all", "All"], ["truffled", "Truffled"], ["ugs", "UGS"], ["seraph", "Seraph"], ["ckv", "CKV"], ["cloud", "Cloud gaming"]];
+  var GS_SOURCES = [["all", "Games"], ["cloud", "Cloud Gaming"]];
   var gsData = null, gsLoading = null;
   function gsLoad() {
     if (gsData) return Promise.resolve(gsData);
@@ -76,8 +76,8 @@
     var st = { src: "all", q: "", shown: 120 };
     function draw() {
       if (st.src === "cloud") {
-        gEl.innerHTML = GAME_SOURCES[2][1].map(card).join("");
-        cEl.textContent = GAME_SOURCES[2][1].length + " cloud services";
+        gEl.innerHTML = GAME_SOURCES[0][1].map(card).join("");
+        cEl.textContent = GAME_SOURCES[0][1].length + " cloud services";
         moreEl.hidden = true;
         return;
       }
@@ -103,31 +103,9 @@
   }
   var OFFHOST = ["syndicate-proxy.onrender.com"];
   var GAME_SOURCES = [
-    ["Play instantly", [
-      ["2048", "https://play2048.co/", "Join the tiles and reach 2048."],
-      ["Minesweeper", "https://minesweeper.online/", "Classic puzzle."],
-      ["Chess", "https://www.chess.com/play/online", "Play people or bots."],
-      ["Sudoku", "https://sudoku.com/", "Number puzzle."],
-      ["Wordle", "https://www.nytimes.com/games/wordle/index.html", "Word of the day."],
-      ["Agar.io", "https://agar.io/", "Grow and eat cells."],
-      ["Slither.io", "https://slither.io/", "Multiplayer snake."],
-      ["Krunker", "https://krunker.io/", "Fast browser shooter."],
-      ["Skribbl.io", "https://skribbl.io/", "Draw and guess."],
-    ]],
-    ["Game sites", [
-      ["CrazyGames", "https://www.crazygames.com/", "Large free game library."],
-      ["Poki", "https://poki.com/", "Instant games."],
-      ["Y8", "https://www.y8.com/", "Classic web games."],
-      ["now.gg", "https://now.gg/", "Cloud mobile games."],
-      ["Poki Classics", "https://poki.com/en/classics", "Retro favourites."],
-    ]],
-    ["Cloud gaming", [
-      ["Ottaplay (Kyro Cloud)", "https://syndicate-proxy.onrender.com/kyro/launcher.html", "Stream games through Kyro Cloud."],
-      ["Ottaplay (Stratus)", "https://syndicate-proxy.onrender.com/stratus.html", "RaccoonGame sessions through Stratus."],
-      ["Xbox Cloud Gaming", "https://www.xbox.com/play", "Xbox games on any screen."],
-      ["GeForce NOW", "https://play.geforcenow.com/", "Stream your PC games."],
-      ["Amazon Luna", "https://luna.amazon.com/", "Cloud games from Amazon."],
-      ["Boosteroid", "https://cloud.boosteroid.com/", "Cloud gaming library."],
+    ["Cloud Gaming", [
+      ["Ottaplay (Kyro Cloud)", "https://syndicate-proxy.onrender.com/kyro/launcher.html", "Stream games through the Kyro Cloud launcher."],
+      ["RaccoonGame (Stratus)", "https://syndicate-proxy.onrender.com/stratus.html", "RaccoonGame sessions through Stratus."],
     ]],
   ];
   function icon() { return '<svg class="ic ai-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" fill="currentColor"/><path d="M19 14l.9 2.1L22 17l-2.2.9L19 20l-.9-2.1L16 17l2.1-.9z" fill="currentColor" opacity=".85"/></svg>'; }
