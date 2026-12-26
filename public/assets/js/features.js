@@ -103,9 +103,12 @@
     bar.insertBefore(btn, ref || null);
     var panel = document.createElement("aside");
     panel.id = "ai-panel"; panel.hidden = true;
-    panel.innerHTML = '<div class="ai-head"><span class="ai-title">Syndicate AI</span><button class="tb ai-new" title="New chat" aria-label="New chat">&#8635;</button><button class="tb ai-close" title="Close" aria-label="Close">' + '<svg class="ic"><use href="#i-close"/></svg>' + '</button></div>' +
-      '<div class="ai-msgs" id="ai-msgs"><div class="ai-hint">Ask anything. The AI can read your current page address.</div></div>' +
-      '<form class="ai-form" id="ai-form"><input id="ai-input" type="text" placeholder="Ask Syndicate AI" autocomplete="off" aria-label="Ask AI"><button class="btn primary" type="submit">Send</button></form>';
+    panel.innerHTML = '<div class="ai-head"><span class="ai-logo">' + icon() + '</span><span class="ai-title">Syndicate AI</span>' +
+      '<button class="ai-ic ai-new" title="New chat" aria-label="New chat"><svg class="ic"><use href="#i-add"/></svg></button>' +
+      '<button class="ai-ic ai-close" title="Close" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button></div>' +
+      '<div class="ai-chips"><button class="ai-chip" data-prompt="Summarize the page I am on.">Summarize this page</button><button class="ai-chip" data-prompt="What can I do on this website?">Explain this site</button><button class="ai-chip" data-prompt="Write a short, friendly message.">Draft a message</button></div>' +
+      '<div class="ai-msgs" id="ai-msgs"><div class="ai-hint"><b>How can I help?</b><span>Ask a question. The AI can read your current page address.</span></div></div>' +
+      '<form class="ai-form" id="ai-form"><input id="ai-input" type="text" placeholder="Ask Syndicate AI" autocomplete="off" aria-label="Ask AI"><button class="ai-send" type="submit" aria-label="Send"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l16-8L4 4v6l10 2-10 2z" fill="currentColor"/></svg></button></form>';
     var frame = document.getElementById("frame") || document.body;
     frame.appendChild(panel);
     function toggle(force) {
@@ -118,7 +121,14 @@
     panel.querySelector(".ai-close").addEventListener("click", function () { toggle(false); });
     panel.querySelector(".ai-new").addEventListener("click", function () {
       history = [];
-      document.getElementById("ai-msgs").innerHTML = '<div class="ai-hint">New chat started. Ask anything.</div>';
+      document.getElementById("ai-msgs").innerHTML = '<div class="ai-hint"><b>How can I help?</b><span>Ask a question. The AI can read your current page address.</span></div>';
+    });
+    panel.querySelectorAll(".ai-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var inp = document.getElementById("ai-input");
+        inp.value = chip.getAttribute("data-prompt") || "";
+        document.getElementById("ai-form").requestSubmit();
+      });
     });
     document.getElementById("ai-form").addEventListener("submit", function (ev) {
       ev.preventDefault();
