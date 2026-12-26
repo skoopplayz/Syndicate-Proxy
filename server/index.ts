@@ -7,6 +7,7 @@ import net from "node:net";
 import tls from "node:tls";
 import { existsSync } from "node:fs";
 import { ddgSuggest } from "./suggest";
+import { registerAI } from "./goose";
 
 const root = path.resolve(import.meta.dir, "..");
 const publicDir = path.join(root, "public");
@@ -179,24 +180,8 @@ app.get("/api/tls", async (req, reply) => {
   } catch (err: any) { return reply.code(502).send({ error: "TLS lookup failed: " + (err?.message || err) }); }
 });
 
-// AI page: free text completion through Pollinations (no API key needed).
-app.post("/api/ai", async (req, reply) => {
-  const body = (req.body || {}) as any;
-  const msgs: { role: string; content: string }[] = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
-  const last = [...msgs].reverse().find((m) => m.role === "user");
-  if (!last || !String(last.content || "").trim()) return reply.code(400).send({ error: "empty message" });
-  const system = "You are Syndicate AI, a concise assistant inside the Syndicate web browser. Answer in plain text. Keep answers short and useful.";
-  const url = "https://text.pollinations.ai/" + encodeURIComponent(String(last.content).slice(0, 3000)) + "?system=" + encodeURIComponent(system);
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
-    if (!res.ok) return reply.code(502).send({ error: "AI service error " + res.status });
-    const text = (await res.text()).trim();
-    if (!text) return reply.code(502).send({ error: "AI returned an empty answer" });
-    return { reply: text.slice(0, 8000) };
-  } catch (err: any) {
-    return reply.code(502).send({ error: "AI request failed: " + (err?.message || err) });
-  }
-});
+// AI page: Goose AI backend (DuckDuckGo AI chat, no API key needed).
+registerAI(app);
 
 // DuckDuckGo autocomplete: the server fetches it so the browser never calls DuckDuckGo directly.
 app.get("/api/suggest", async (req, reply) => {
