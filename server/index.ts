@@ -1,4 +1,4 @@
-// Syndicate Proxy server: Bun + Fastify + Wisp relay + Kyro-Cloud (Ottaplay) proxy.
+// Syndicate Proxy server: Bun + Fastify + Wisp relay + Syndicate Cloud (Kyro-Cloud / Ottaplay) proxy.
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
 import { server as wisp } from "@mercuryworkshop/wisp-js/server";
@@ -47,15 +47,20 @@ app.get("/config.json", async (req, reply) => {
 });
 app.get("/healthz", async () => ({ ok: true, service: "syndicate-proxy", build: buildId }));
 
-// Kyro-Cloud (Ottaplay) proxy: forwards /kyro/* and /otta/* to the local Kyro server.
+// Syndicate Cloud backend (the Kyro-Cloud / Ottaplay service): forwards /kyro/* and /otta/* to the local server.
 async function proxyKyro(req: any, reply: any) {
   try {
-    const init: any = { method: req.method, headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(120000) };
+    const headers: any = {
+      "content-type": "application/json",
+      host: String(req.headers.host || ""),
+      "x-forwarded-proto": String(req.headers["x-forwarded-proto"] || "https"),
+    };
+    const init: any = { method: req.method, headers, signal: AbortSignal.timeout(120000) };
     if (req.method !== "GET" && req.method !== "HEAD") init.body = JSON.stringify(req.body ?? {});
     const r = await fetch(`http://127.0.0.1:${KYRO_PORT}${req.raw.url}`, init);
     const buf = Buffer.from(await r.arrayBuffer());
     return reply.code(r.status).header("content-type", r.headers.get("content-type") || "application/json").send(buf);
-  } catch { return reply.code(502).send({ error: "Kyro Cloud is not running" }); }
+  } catch { return reply.code(502).send({ error: "Syndicate Cloud is not running" }); }
 }
 for (const url of ["/kyro", "/kyro/*", "/otta/*"]) {
   app.route({ method: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], url, handler: proxyKyro });
@@ -327,7 +332,7 @@ server.on("upgrade", async (req: any, socket: any, head: any) => {
   if (url.startsWith("/wisp/")) {
     try { (wisp as any).routeRequest(req, socket, head); } catch (err) { console.error("wisp upgrade failed", err); socket.destroy(); }
   } else if (url.startsWith("/otta/") || url.startsWith("/kyro/") || url.startsWith("/cloud/")) {
-    // WebRTC signalling socket: pipe raw to the Kyro (3012) or Stratus (3001) backend.
+    // WebRTC signalling socket: pipe raw to the Syndicate Cloud (3012) or Stratus (3001) backend.
     const port = url.startsWith("/cloud/") ? STRATUS_PORT : KYRO_PORT;
     const conn = net.connect(port, "127.0.0.1", () => {
       const headers = Object.entries(req.headers || {}).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\r\n");
