@@ -57,6 +57,25 @@ app.get("/config.json", async (req, reply) => {
 });
 app.get("/healthz", async () => ({ ok: true, service: "syndicate-proxy", abhi: Boolean(guard), build: buildId }));
 
+// AI sidebar: free text completion through Pollinations (no API key needed).
+app.post("/api/ai", async (req, reply) => {
+  const body = (req.body || {}) as any;
+  const msgs: { role: string; content: string }[] = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+  const last = [...msgs].reverse().find((m) => m.role === "user");
+  if (!last || !String(last.content || "").trim()) return reply.code(400).send({ error: "empty message" });
+  const system = "You are Syndicate AI, a concise assistant inside the Syndicate web browser. Answer in plain text. Keep answers short and useful.";
+  const url = "https://text.pollinations.ai/" + encodeURIComponent(String(last.content).slice(0, 3000)) + "?system=" + encodeURIComponent(system);
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+    if (!res.ok) return reply.code(502).send({ error: "AI service error " + res.status });
+    const text = (await res.text()).trim();
+    if (!text) return reply.code(502).send({ error: "AI returned an empty answer" });
+    return { reply: text.slice(0, 8000) };
+  } catch (err: any) {
+    return reply.code(502).send({ error: "AI request failed: " + (err?.message || err) });
+  }
+});
+
 // Chrome Web Store CRX download
 app.get("/api/crx/:id", async (req, reply) => {
   const id = String((req.params as any).id || "");

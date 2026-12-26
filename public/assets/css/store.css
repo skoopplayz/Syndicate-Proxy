@@ -36,3 +36,29 @@
 .app-text { display: flex; flex-direction: column; min-width: 0; }
 .app-name { font-size: 13px; font-weight: 500; }
 .app-desc { font-size: 11px; color: var(--cr-text-2); }
+.app-src { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: var(--cr-text-2); text-transform: uppercase; letter-spacing: .04em; margin: 10px 0 2px; }
+#ai-panel { position: fixed; top: 92px; right: 0; bottom: 0; width: 360px; max-width: 92vw; background: var(--cr-surface, var(--cr-card)); border-left: 1px solid var(--cr-card-border); display: flex; flex-direction: column; z-index: 60; box-shadow: -8px 0 24px rgba(0,0,0,.18); animation: aiIn .18s ease-out; }
+#ai-panel[hidden] { display: none; }
+@keyframes aiIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ai-head { display: flex; align-items: center; gap: 4px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--cr-card-border); }
+.ai-title { flex: 1; font-size: 14px; font-weight: 600; }
+.ai-msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.ai-hint { font-size: 12px; color: var(--cr-text-2); }
+.ai-msg { max-width: 92%; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.ai-user { align-self: flex-end; background: var(--cr-blue, #1a73e8); color: #fff; border-bottom-right-radius: 4px; }
+.ai-ai { align-self: flex-start; background: var(--cr-chip, rgba(127,127,127,.15)); border-bottom-left-radius: 4px; }
+.ai-busy { opacity: .65; font-style: italic; }
+.ai-err { color: #c5221f; }
+.ai-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--cr-card-border); }
+.ai-form input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--cr-card-border); background: transparent; color: var(--cr-text); font-size: 13px; }
+body.ai-open #viewport { margin-right: 360px; transition: margin-right .18s ease; }
+.page, .ntp { animation: pageIn .2s ease-out; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.app-card { transition: transform .14s ease, background .14s ease, box-shadow .14s ease; }
+.app-card:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,.16); }
+.tab { transition: background .14s ease; }
+.ext-pin:active, .tb:active { transform: scale(.92); }
+.tb, .app-card, .btn { transition: background .14s ease, transform .1s ease; }
+#toast { animation: toastIn .18s ease-out; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+#menu:not([hidden]) { animation: pageIn .14s ease-out; }
