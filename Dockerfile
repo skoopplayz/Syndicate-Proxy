@@ -8,7 +8,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY package.json ./
-RUN bun install
+RUN bun install --ignore-scripts
 
 COPY . .
 RUN bun run build
@@ -17,11 +17,11 @@ RUN bun run build
 ARG MALQ_COMMIT=20f36cbd30678fdf93d9812a3c447eb776e56faa
 RUN git clone --depth 1 https://github.com/algebra2day/Kyro-Cloud.git /opt/kyro \
  && cd /opt/kyro/kyro-cloud \
- && bun install \
+ && bun install --ignore-scripts \
  && git clone https://github.com/VillainsRule/malq.git malq \
  && cd malq \
  && git checkout -q "$MALQ_COMMIT" \
- && bun install \
+ && bun install --ignore-scripts \
  && cd /opt/kyro/kyro-cloud \
  && git -C malq apply ../malq.patch \
  && cat torrc >> /etc/tor/torrc
