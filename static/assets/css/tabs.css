@@ -1,0 +1,338 @@
+/* Browser shell (tabs page): Chromium tab strip, toolbar, bookmarks bar and frame area. */
+
+html,
+body {
+   height: 100%;
+}
+
+body#tab-view {
+   --tab-strip-height: 40px;
+   --browser-bar-height: 46px;
+   --bookmarks-h: 34px;
+   --sidebar-width: 220px;
+   --rail-width: 52px;
+   margin: 0;
+   overflow: hidden;
+   background: var(--chrome-frame);
+   color: var(--chrome-text);
+   font-family: var(--font-ui);
+}
+
+body#tab-view .tab-strip {
+   position: fixed;
+   top: 0;
+   left: 0;
+   right: 0;
+   height: var(--tab-strip-height);
+   z-index: 101;
+   transition: height var(--transition), width var(--transition), top var(--transition);
+}
+
+#right-side-nav {
+   flex: 1 1 auto;
+   display: flex;
+   align-items: flex-end;
+   min-width: 0;
+   height: 100%;
+   padding: 0;
+   gap: 0;
+   background: transparent;
+}
+
+#tab-list {
+   display: flex;
+   align-items: flex-end;
+   flex: 0 1 auto;
+   min-width: 0;
+   height: 100%;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+   overflow: hidden;
+}
+
+#tab-list .tab {
+   flex: 1 1 240px;
+   min-width: 32px;
+   max-width: 240px;
+   margin: 0;
+   padding: 0 8px 0 12px;
+}
+
+#tab-list .tab .close-tab {
+   flex: none;
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   width: 20px;
+   height: 20px;
+   padding: 0;
+   border: 0;
+   border-radius: 50%;
+   background: transparent;
+   color: inherit;
+   font-size: 11px;
+   line-height: 1;
+   cursor: default;
+   opacity: 0;
+   pointer-events: none;
+   transition: background-color var(--transition), opacity var(--transition);
+}
+
+#tab-list .tab .close-tab:hover {
+   background: var(--chrome-active);
+}
+
+#tab-list .tab.active .close-tab,
+#tab-list .tab:hover .close-tab {
+   opacity: 1;
+   pointer-events: auto;
+}
+
+#tab-list .tab .t {
+   flex: 1 1 auto;
+   min-width: 0;
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   font-size: 12px;
+   line-height: 1;
+}
+
+#add-tab {
+   align-self: flex-end;
+   width: 28px;
+   height: 28px;
+   margin: 0 0 3px 4px;
+}
+
+body#tab-view .browser-bar {
+   position: fixed;
+   top: var(--tab-strip-height);
+   left: 0;
+   right: 0;
+   height: var(--browser-bar-height);
+   padding: 0 8px;
+   z-index: 100;
+   transition: top var(--transition);
+}
+
+.browser-container {
+   display: flex;
+   align-items: center;
+   gap: 4px;
+   width: 100%;
+   height: 100%;
+   min-width: 0;
+}
+
+.browser-left {
+   flex: 1 1 auto;
+   display: flex;
+   align-items: center;
+   gap: 2px;
+   min-width: 0;
+}
+
+.browser-right {
+   flex: none;
+   display: flex;
+   align-items: center;
+   gap: 2px;
+}
+
+.browser-post {
+   flex: 1 1 auto;
+   display: flex;
+   align-items: center;
+   min-width: 0;
+   margin: 0 4px;
+   padding: 0 4px 0 14px;
+}
+
+body#tab-view .bookmarks-bar {
+   position: fixed;
+   top: calc(var(--tab-strip-height) + var(--browser-bar-height));
+   left: 0;
+   right: 0;
+   height: var(--bookmarks-h);
+   z-index: 99;
+   transition: top var(--transition);
+}
+
+body#tab-view .frame-container {
+   position: fixed;
+   top: calc(var(--tab-strip-height) + var(--browser-bar-height) + var(--bookmarks-h));
+   left: 0;
+   right: 0;
+   bottom: 0;
+   overflow: hidden;
+   background: var(--chrome-content);
+   z-index: 1;
+   transition: top var(--transition), left var(--transition);
+}
+
+.frame-container iframe {
+   position: absolute;
+   inset: 0;
+   width: 100%;
+   height: 100%;
+   border: 0;
+   display: none;
+   background: var(--chrome-content);
+}
+
+.frame-container iframe.active {
+   display: block;
+}
+
+/* ---------- Collapsed horizontal tabs ---------- */
+
+body.tabs-collapsed .tab-strip {
+   height: 0;
+   padding: 0;
+   overflow: hidden;
+}
+
+body.tabs-collapsed .browser-bar {
+   top: 0;
+}
+
+body.tabs-collapsed .bookmarks-bar {
+   top: var(--browser-bar-height);
+}
+
+body.tabs-collapsed .frame-container {
+   top: calc(var(--browser-bar-height) + var(--bookmarks-h));
+}
+
+body.tabs-collapsed #tabs-button {
+   color: var(--accent);
+}
+
+/* ---------- Vertical tabs (Chromium side panel style) ---------- */
+
+body.tabs-vertical .tab-strip {
+   top: calc(var(--browser-bar-height) + var(--bookmarks-h));
+   right: auto;
+   bottom: 0;
+   left: 0;
+   width: var(--sidebar-width);
+   height: auto;
+   flex-direction: column;
+   align-items: stretch;
+   padding: 8px 0;
+   background: var(--chrome-toolbar);
+   border-right: 1px solid var(--chrome-divider);
+   overflow: hidden;
+   z-index: 98;
+}
+
+body.tabs-vertical .window-controls {
+   display: none;
+}
+
+body.tabs-vertical #right-side-nav {
+   flex-direction: column;
+   align-items: stretch;
+   height: auto;
+   flex: 1 1 auto;
+   min-height: 0;
+}
+
+body.tabs-vertical #tab-list {
+   flex-direction: column;
+   align-items: stretch;
+   flex: 1 1 auto;
+   height: auto;
+   min-height: 0;
+   overflow-y: auto;
+   overflow-x: hidden;
+   padding-right: 6px;
+}
+
+body.tabs-vertical #tab-list .tab {
+   flex: none;
+   width: 100%;
+   max-width: none;
+   height: 32px;
+   margin: 0 0 2px;
+   padding: 0 10px 0 14px;
+   border-radius: 0 16px 16px 0;
+}
+
+body.tabs-vertical #tab-list .tab.tab-active {
+   background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+   color: var(--chrome-text);
+}
+
+body.tabs-vertical #tab-list .tab.tab-active::before,
+body.tabs-vertical #tab-list .tab.tab-active::after {
+   display: none;
+}
+
+body.tabs-vertical #add-tab {
+   order: -1;
+   align-self: flex-start;
+   margin: 0 0 8px 10px;
+}
+
+body.tabs-vertical .browser-bar {
+   top: 0;
+}
+
+body.tabs-vertical .bookmarks-bar {
+   top: var(--browser-bar-height);
+}
+
+body.tabs-vertical .frame-container {
+   top: calc(var(--browser-bar-height) + var(--bookmarks-h));
+   left: var(--sidebar-width);
+}
+
+body.tabs-vertical.tabs-collapsed .tab-strip {
+   width: var(--rail-width);
+   height: auto;
+   padding: 8px 0;
+}
+
+body.tabs-vertical.tabs-collapsed .frame-container {
+   left: var(--rail-width);
+}
+
+body.tabs-vertical.tabs-collapsed #tab-list .tab {
+   justify-content: center;
+   padding: 0;
+   width: 50px;
+   margin: 0 0 4px 2px;
+}
+
+body.tabs-vertical.tabs-collapsed #tab-list .tab .t,
+body.tabs-vertical.tabs-collapsed #tab-list .tab .close-tab {
+   display: none;
+}
+
+body.tabs-vertical.tabs-collapsed #add-tab {
+   align-self: center;
+   margin: 0 0 8px;
+}
+
+@media (max-width: 760px) {
+   body#tab-view {
+      --sidebar-width: 190px;
+   }
+
+   .browser-right .browser-button:not(#tabs-button):not(#layout-button) {
+      display: none;
+   }
+}
+
+@media (max-width: 520px) {
+   body#tab-view {
+      --sidebar-width: 168px;
+   }
+
+   .browser-left .browser-button:not(#home-page) {
+      display: none;
+   }
+}
