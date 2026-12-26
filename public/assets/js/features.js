@@ -1,7 +1,10 @@
 // Syndicate extras: Interstellar-style apps, gaming sources, Ottaplay cloud
-// gaming, and the AI page at syndicate://ai. Runs beside app.js and upgrades pages in place.
+// gaming, AI page at syndicate://ai, Developer mode and the startup profiles page.
 (function () {
-  try { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/aipage.css"; document.head.appendChild(l); } catch (e) {}
+  try {
+    var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/aipage.css"; document.head.appendChild(l);
+    var l2 = document.createElement("link"); l2.rel = "stylesheet"; l2.href = "/assets/css/profiles.css"; document.head.appendChild(l2);
+  } catch (e) {}
   var APPS = [
     ["Discord", "https://discord.com/app", "Chat and voice for communities."],
     ["Spotify", "https://open.spotify.com/", "Music and podcasts."],
@@ -55,7 +58,12 @@
       ["Boosteroid", "https://cloud.boosteroid.com/", "Cloud gaming library."],
     ]],
   ];
-  function icon() { return '<svg class="ic ai-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" fill="currentColor"/><path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z" fill="currentColor" opacity=".85"/></svg>'; }
+  function icon() { return '<svg class="ic ai-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" fill="currentColor"/><path d="M19 14l.9 2.1L22 17l-2.2.9L19 20l-.9-2.1L16 17l2.1-.9z" fill="currentColor" opacity=".85"/></svg>'; }
+  function devMode() { try { return localStorage.getItem("syndicate.devMode") === "1"; } catch (e) { return false; } }
+  function setDevMode(on) { try { localStorage.setItem("syndicate.devMode", on ? "1" : "0"); } catch (e) {} }
+  function getProfiles() { try { var p = JSON.parse(localStorage.getItem("syndicate.profiles") || "[]"); if (Array.isArray(p) && p.length) return p; } catch (e) {} return [{ id: "p1", name: "Person 1", color: "#1a73e8" }]; }
+  function saveProfiles(p) { try { localStorage.setItem("syndicate.profiles", JSON.stringify(p)); } catch (e) {} }
+  function activeProfile() { try { return localStorage.getItem("syndicate.profileName") || ""; } catch (e) { return ""; } }
   function host(u) { try { return new URL(u).hostname; } catch (e) { return ""; } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function fav(u) {
@@ -72,9 +80,25 @@
     if (!panes.length) return;
     var page = panes[panes.length - 1];
     var head = page.querySelector(".cp-head h1");
+    var title = head ? (head.textContent || "").trim() : "";
+    if (title === "Settings") {
+      var hd = page.querySelector(".cp-head");
+      if (hd && !page.querySelector("[data-fx-dev]")) {
+        var sec = document.createElement("div");
+        sec.setAttribute("data-fx-dev", "1");
+        sec.innerHTML = '<div class="cp-sub">Developer</div><div class="card"><div class="row"><div class="rtext"><div class="rname">Developer mode</div><div class="rdesc">Show extra tools, such as Load unpacked on the Extensions page.</div></div><input type="checkbox" class="pf-switch" data-fx-devmode' + (devMode() ? " checked" : "") + '></div></div>';
+        hd.insertAdjacentElement("afterend", sec);
+        sec.querySelector("input").addEventListener("change", function (e) { setDevMode(e.target.checked); });
+      }
+      return;
+    }
+    if (title === "Extensions" && !page.querySelector(".app-grid")) {
+      var lab = page.querySelector("label.btn.primary");
+      if (lab) lab.style.display = devMode() ? "" : "none";
+      return;
+    }
     var grid = page.querySelector(".app-grid");
     if (!head || !grid) return;
-    var title = (head.textContent || "").trim();
     var key = title;
     if (grid.getAttribute("data-fx") === key) return;
     grid.setAttribute("data-fx", key);
@@ -104,7 +128,7 @@
     if (OFFHOST.indexOf(h) < 0) return;
     ev.preventDefault();
     ev.stopImmediatePropagation();
-    window.open(location.origin + (window.location.hostname === h ? new URL(u).pathname : new URL(u).pathname), "_blank", "noopener");
+    window.open(location.origin + new URL(u).pathname, "_blank", "noopener");
   }, true);
   var timer = 0;
   function schedule() { clearTimeout(timer); timer = setTimeout(inject, 60); }
@@ -194,5 +218,68 @@
     });
     ntp.appendChild(b);
   }
-  setInterval(function () { aiPage(); addAiShortcut(); }, 600);
+
+  // ---- Profile picker (startup page) -------------------------------------
+  function goNewTab() {
+    var u = document.getElementById("urlbar");
+    u.value = "syndicate://newtab/";
+    u.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  }
+  function mountProfiles(el) {
+    var list = getProfiles();
+    var cur = activeProfile();
+    el.innerHTML = '<div class="pf-wrap"><div class="pf-brand"><span class="mark"><i></i></span>Syndicate</div><h1>Who&#39;s using Syndicate?</h1>' +
+      '<div class="pf-grid">' + list.map(function (p, i) {
+        var initial = (p.name || "?").trim().charAt(0).toUpperCase() || "?";
+        return '<button class="pf-card' + (cur && cur === p.name ? " on" : "") + '" data-pf-pick="' + i + '"><span class="pf-avatar" style="background:' + esc(p.color || "#1a73e8") + '">' + esc(initial) + '</span><span class="pf-name">' + esc(p.name) + '</span>' + (cur && cur === p.name ? '<span class="pf-cur">Current</span>' : '') + '</button>';
+      }).join("") + '<button class="pf-card pf-add" data-pf-add><span class="pf-avatar pf-plus">+</span><span class="pf-name">Add profile</span></button></div>' +
+      '<div class="pf-foot"><button class="btn plain" data-pf-guest>Browse as guest</button></div></div>';
+    el.querySelectorAll("[data-pf-pick]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var p = getProfiles()[Number(b.getAttribute("data-pf-pick"))];
+        if (!p) return;
+        try { localStorage.setItem("syndicate.profileName", p.name); sessionStorage.setItem("syndicate.started", "1"); } catch (e) {}
+        goNewTab();
+      });
+    });
+    el.querySelector("[data-pf-add]").addEventListener("click", function () {
+      var name = window.prompt("Profile name");
+      if (!name || !name.trim()) return;
+      var list2 = getProfiles();
+      var colors = ["#1a73e8", "#d93025", "#188038", "#f29900", "#9334e6", "#12b5cb"];
+      list2.push({ id: "p" + Date.now(), name: name.trim().slice(0, 40), color: colors[list2.length % colors.length] });
+      saveProfiles(list2);
+      mountProfiles(el);
+    });
+    el.querySelector("[data-pf-guest]").addEventListener("click", function () {
+      try { localStorage.removeItem("syndicate.profileName"); sessionStorage.setItem("syndicate.started", "1"); } catch (e) {}
+      goNewTab();
+    });
+  }
+  function profilesPage() {
+    var panes = document.querySelectorAll("#viewport .pane.active .page");
+    if (!panes.length) return;
+    var page = panes[panes.length - 1];
+    var bar = document.getElementById("urlbar");
+    var url = bar ? (bar.value || "").trim() : "";
+    if (url !== "syndicate://profiles" && url !== "syndicate://profiles/") return;
+    if (page.classList.contains("pf-page")) return;
+    page.className = "page pf-page";
+    page.innerHTML = "";
+    mountProfiles(page);
+  }
+  function startAtProfiles() {
+    try {
+      if (sessionStorage.getItem("syndicate.started")) return;
+      var ntp = document.querySelector("#viewport .pane.active .ntp");
+      if (!ntp) return;
+      var u = document.getElementById("urlbar");
+      if (!u || u.value.indexOf("syndicate://newtab") !== 0) return;
+      sessionStorage.setItem("syndicate.started", "1");
+      u.value = "syndicate://profiles";
+      u.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    } catch (e) {}
+  }
+  setInterval(function () { aiPage(); addAiShortcut(); profilesPage(); startAtProfiles(); }, 600);
+  setTimeout(function () { startAtProfiles(); }, 150);
 })();

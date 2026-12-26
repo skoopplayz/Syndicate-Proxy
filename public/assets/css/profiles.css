@@ -1,0 +1,16 @@
+/* Chromium-style profile picker (startup page) */
+.pf-page { display: flex; justify-content: center; align-items: flex-start; padding: 56px 20px 24px; overflow: auto; }
+.pf-wrap { width: 100%; max-width: 720px; text-align: center; }
+.pf-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 600; margin-bottom: 10px; }
+.pf-brand .mark { width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(#ea4335 0 25%, #fbbc04 0 50%, #34a853 0 75%, #4285f4 0); display: inline-flex; align-items: center; justify-content: center; }
+.pf-brand .mark i { width: 12px; height: 12px; border-radius: 50%; background: #fff; display: block; }
+.pf-wrap h1 { font-size: 26px; font-weight: 500; margin: 0 0 32px; }
+.pf-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-bottom: 30px; }
+.pf-card { width: 132px; background: transparent; border: 0; padding: 10px 6px; border-radius: 12px; cursor: pointer; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pf-card:hover, .pf-card.on { background: rgba(128, 128, 128, .14); }
+.pf-avatar { width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 34px; font-weight: 500; }
+.pf-add .pf-plus { background: transparent; border: 2px dashed #9aa0a6; color: #9aa0a6; font-size: 40px; font-weight: 300; }
+.pf-name { font-size: 14px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pf-cur { font-size: 11px; color: #1a73e8; }
+.pf-foot { display: flex; justify-content: center; }
+.pf-switch { width: 18px; height: 18px; accent-color: #1a73e8; }
