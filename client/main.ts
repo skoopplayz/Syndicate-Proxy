@@ -646,45 +646,68 @@ async function storeRemove(ext: StoreExt) {
   try { await sapphire.uninstallExtension(inst.id); toast(ext.name + " removed"); } catch (err: any) { toast(String(err?.message || err)); }
   if (activeTab().url.startsWith("syndicate://webstore")) renderInternal(activeTab());
 }
+type WebStoreResult = StoreExt & { icon?: string };
+let wsResults: WebStoreResult[] = WEBSTORE;
+async function webstoreSearch(q: string): Promise<WebStoreResult[]> {
+  const res = await fetch("/api/store/search?q=" + encodeURIComponent(q), { cache: "no-store" });
+  if (!res.ok) throw new Error("search failed (" + res.status + ")");
+  const data = await res.json();
+  return Array.isArray(data.results) ? data.results : [];
+}
 function pageWebstore(): HTMLElement {
   const el = document.createElement("div");
   el.className = "cp ws";
-  const cats = Array.from(new Set(WEBSTORE.map((e) => e.category)));
-  el.innerHTML = `<div class="ws-bar"><div class="searchbox ws-search">${ic("search")}<input type="search" placeholder="Search extensions" aria-label="Search extensions"></div>
-      <div class="ws-cats">${cats.map((c) => `<button class="ws-chip" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div></div>
+  el.innerHTML = `<div class="ws-bar"><div class="searchbox ws-search">${ic("search")}<input type="search" placeholder="Search the Chrome Web Store" aria-label="Search the Chrome Web Store"></div>
+      <div class="ws-cats"><span class="ws-live">Live results from chromewebstore.google.com</span></div></div>
     <div class="ws-install"><div class="searchbox ws-search">${ic("ext")}<input type="text" class="ws-id" placeholder="Paste a Chrome Web Store link or extension ID" aria-label="Chrome Web Store link or extension ID"></div><button class="btn primary" data-install-id>Install to Syndicate</button></div>
     <div class="ws-grid" id="ws-grid"></div>
-    <p class="ws-note">The Web Store has no public API to copy every extension. This page lists extensions that Sapphire supports. To add any other extension, open its page on chromewebstore.google.com, copy the link, and paste it above. You can also load any .zip or .crx from <button class="btn" data-act="extensions">syndicate://extensions</button>.</p>`;
+    <p class="ws-note">Search uses the official Chrome Web Store and each card shows the extension's own icon. You can also load any .zip or .crx from <button class="btn" data-act="extensions">syndicate://extensions</button>.</p>`;
   const grid = $(".ws-grid", el);
-  let filter = "";
-  let cat = "";
+  let results: WebStoreResult[] = wsResults;
+  let seq = 0;
   const draw = () => {
-    const items = WEBSTORE.filter((e) => (!cat || e.category === cat) && (!filter || (e.name + " " + e.author + " " + e.desc).toLowerCase().includes(filter)));
-    grid.innerHTML = items.map((e) => {
+    grid.innerHTML = results.map((e) => {
       const inst = storeInstalled(e);
       const busy = storeBusy.has(e.id);
       const action = inst
         ? `<button class="btn plain" data-rm="${e.id}">Remove</button>`
         : `<button class="btn primary ws-add" data-add="${e.id}" ${busy ? "disabled" : ""}>${busy ? "Adding…" : "Install to Syndicate"}</button>`;
+      const icon = e.icon || "/api/store/icon/" + e.id;
       return `<div class="ws-card">
-        <div class="ws-icon" aria-hidden="true"><span>${e.icon}</span><img src="/api/store/icon/${e.id}" alt="" loading="lazy" onerror="this.remove()"></div>
+        <div class="ws-icon" aria-hidden="true"><img src="${esc(icon)}" alt="" loading="lazy" onerror="this.src='/api/store/icon/${e.id}'"></div>
         <div class="ws-name">${esc(e.name)}</div>
-        <div class="ws-author">${esc(e.author)}</div>
-        <div class="ws-meta">${esc(e.category)} · Manifest V${e.mv}</div>
-        <div class="ws-desc">${esc(e.desc)}</div>
+        <div class="ws-author">${esc(e.author || "Chrome Web Store")}</div>
+        <div class="ws-meta">${esc(e.category || "Chrome Web Store")}</div>
+        <div class="ws-desc">${esc(e.desc || "")}</div>
         <div class="ws-actions">${action}</div>
       </div>`;
     }).join("") || `<div class="empty">No extensions match that search.</div>`;
   };
   draw();
-  $("input", el).addEventListener("input", (ev) => { filter = (ev.target as HTMLInputElement).value.toLowerCase(); draw(); });
+  let timer = 0;
+  const input = el.querySelector("input[type=search]") as HTMLInputElement;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    timer = window.setTimeout(async () => {
+      const my = ++seq;
+      if (!q) { results = WEBSTORE; wsResults = results; draw(); return; }
+      grid.innerHTML = `<div class="empty">Searching the Chrome Web Store…</div>`;
+      try {
+        const found = await webstoreSearch(q);
+        if (my !== seq) return;
+        results = found; wsResults = found; draw();
+      } catch (err: any) {
+        if (my !== seq) return;
+        grid.innerHTML = `<div class="empty">Search failed: ${esc(String(err?.message || err))}</div>`;
+      }
+    }, 300);
+  });
   el.addEventListener("click", (ev) => {
-    const chip = (ev.target as HTMLElement).closest("[data-cat]") as HTMLElement | null;
-    if (chip) { cat = cat === chip.dataset.cat ? "" : chip.dataset.cat!; el.querySelectorAll(".ws-chip").forEach((c) => c.classList.toggle("on", (c as HTMLElement).dataset.cat === cat)); draw(); return; }
     const add = (ev.target as HTMLElement).closest("[data-add]") as HTMLElement | null;
-    if (add) { const ext = WEBSTORE.find((e) => e.id === add.dataset.add); if (ext) void storeInstall(ext); return; }
+    if (add) { const ext = results.find((e) => e.id === add.dataset.add); if (ext) void storeInstall(ext); return; }
     const rm = (ev.target as HTMLElement).closest("[data-rm]") as HTMLElement | null;
-    if (rm) { const ext = WEBSTORE.find((e) => e.id === rm.dataset.rm); if (ext) void storeRemove(ext); return; }
+    if (rm) { const ext = results.find((e) => e.id === rm.dataset.rm) || WEBSTORE.find((e) => e.id === rm.dataset.rm); if (ext) void storeRemove(ext); return; }
     if ((ev.target as HTMLElement).closest('[data-act="extensions"]')) navigate(activeTab(), "syndicate://extensions");
   });
   el.querySelector("[data-install-id]")?.addEventListener("click", () => {
