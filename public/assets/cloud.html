@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syndicate Cloud</title>
+<link rel="icon" href="data:,">
+<script>try{var s=JSON.parse(localStorage.getItem("syndicate.settings")||"{}");if(s.theme==="light"||s.theme==="dark")document.documentElement.setAttribute("data-theme",s.theme);}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/cloud.css">
+<script src="/kyro/launcher.js" defer onerror="var m=document.getElementById('meta');if(m)m.textContent='Syndicate Cloud is not available right now. Reload the page to try again.';"></script>
+</head>
+<body>
+  <header id="top">
+    <div class="search">
+      <svg class="s-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search games" aria-label="Search games">
+    </div>
+    <div id="meta" class="meta">Loading games...</div>
+  </header>
+
+  <main>
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </main>
+
+  <div id="overlay" hidden>
+    <div class="session-bar">
+      <div class="s-left">
+        <img id="sessionCover" alt="">
+        <div class="s-text">
+          <div id="sessionTitle" class="s-title"></div>
+        </div>
+      </div>
+      <div class="s-right">
+        <label class="quality-wrap" title="Stream quality">
+          <span>Quality</span>
+          <select id="qualitySel" aria-label="Stream quality" disabled>
+            <option value="6">Speed</option>
+            <option value="7" selected>Standard</option>
+            <option value="8">High</option>
+            <option value="9">Very-High</option>
+            <option value="10">Top</option>
+          </select>
+        </label>
+        <div id="timer" class="timer">20:00</div>
+        <button id="exitBtn" class="btn btn-ghost" type="button">Exit</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div id="launchPanel" class="panel">
+        <div id="launchSpinner" class="spinner"></div>
+        <h2 id="launchTitle">Creating account...</h2>
+        <p id="launchText"></p>
+        <p id="launchSub" class="muted"></p>
+        <div id="launchActions" class="actions" hidden>
+          <button id="retryBtn" class="btn btn-primary" type="button">Try again</button>
+          <button id="backBtn" class="btn btn-ghost" type="button">Back to games</button>
+        </div>
+      </div>
+
+      <div id="streamWrap" class="stream-wrap" hidden>
+        <video id="stream" autoplay playsinline muted disablepictureinpicture disableremoteplayback></video>
+        <div id="connecting" class="connecting">
+          <div class="spinner"></div>
+          <p id="connectingText">Connecting to the game...</p>
+        </div>
+        <button id="audioBtn" class="audio-btn" type="button" hidden>Click to allow audio</button>
+        <div id="focusHint" class="focus-hint" hidden>Click the game screen to capture mouse and keyboard. Hold Esc for 1.2s to release.</div>
+      </div>
+
+      <div id="endedPanel" class="panel" hidden>
+        <h2 id="endedTitle">Session ended</h2>
+        <p id="endedText"></p>
+        <div class="actions">
+          <button id="endedBackBtn" class="btn btn-primary" type="button">Back to games</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+  </div>
+</body>
+</html>
