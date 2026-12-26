@@ -1,0 +1,12 @@
+node_modules
+public/assets/app.js
+.git
+.github
+.vscode
+shots
+.env
+.env.*
+*.log
+dist
+.hydrate-test
+src
