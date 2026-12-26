@@ -29,13 +29,13 @@
       top = Math.round(r.bottom + 6);
       right = Math.max(m, Math.round(window.innerWidth - r.right - 4));
     }
-    popupEl.style.top = top + "px";
     popupEl.style.right = right + "px";
     popupEl.style.left = "auto";
     var left = window.innerWidth - right - popupEl.offsetWidth;
     if (left < m) { popupEl.style.left = m + "px"; popupEl.style.right = "auto"; }
     var maxTop = Math.max(m, window.innerHeight - popupEl.offsetHeight - m);
-    if (top > maxTop) popupEl.style.top = maxTop + "px";
+    top = Math.max(m, Math.min(top, maxTop));
+    popupEl.style.top = top + "px";
   }
 
   function fit() {
