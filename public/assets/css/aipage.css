@@ -1,0 +1,16 @@
+/* AI page (syndicate://ai) + games source tabs */
+.ai-page { display: flex; justify-content: center; padding: 0; }
+.ai-wrap { width: 100%; max-width: 760px; min-height: 100%; display: flex; flex-direction: column; padding: 28px 20px 18px; box-sizing: border-box; }
+.ai-top { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 500; margin-bottom: 16px; }
+.ai-top .ic { width: 24px; height: 24px; }
+.ai-top .ai-new { margin-left: auto; }
+.ai-page .ai-msgs { flex: 1; padding: 0 0 16px; }
+.ai-msg { max-width: 80%; padding: 10px 14px; border-radius: 16px; margin: 6px 0; white-space: pre-wrap; word-break: break-word; }
+.ai-msg.ai-user { margin-left: auto; }
+.ai-busy { opacity: .55; }
+.ai-err { color: #d93025; }
+.games-tabs { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+.games-tab { height: 34px; padding: 0 16px; border-radius: 17px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; cursor: pointer; opacity: .75; }
+.games-tab.on { opacity: 1; font-weight: 600; }
+.game-group { display: contents; }
+.game-group[hidden] { display: none; }
