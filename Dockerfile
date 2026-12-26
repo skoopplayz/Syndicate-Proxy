@@ -1,15 +1,13 @@
-# Syndicate Proxy container image (self-hosting alternative to Render's native Node runtime).
-# Docker build: hydrates upstream files at the pinned commit, then builds dist/.
-FROM node:22-bookworm-slim
-ENV NODE_ENV=production
+# Syndicate Proxy image: Bun + Fastify + Scramjet 2.1 + Sapphire + Wisp relay.
+FROM oven/bun:1.3.14-slim
 WORKDIR /app
+ENV NODE_ENV=production
 
-RUN corepack enable
 COPY package.json ./
-RUN pnpm install
+RUN bun install
 
 COPY . .
-RUN node scripts/hydrate.mjs && node src/build.js
+RUN bun run build
 
 EXPOSE 3000
-CMD ["node", "src/server.js"]
+CMD ["bun", "server/index.ts"]

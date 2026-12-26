@@ -1,97 +1,59 @@
-# Syndicate Proxy
+# Syndicate Proxy (v2)
 
-A clean **ungoogled-Chromium-style** web proxy UI, redesigned from the open-source
-[Interstellar](https://github.com/UseInterstellar/Interstellar) project (v6.4.0).
-Every Interstellar feature and icon is kept: games, apps, tabs, settings, cloaking,
-themes, panic key, about:blank, pointer effects, particles and backgrounds, Scramjet
-and Ultraviolet proxy frameworks, and Wisp transport options.
+Interstellar's features rebuilt as an ungoogled-Chromium style browser on **Bun + Fastify + Scramjet 2.1 + Sapphire**, with abhi bot verification and a built-in Wisp relay.
 
-The whole interface now looks and behaves like a Chromium browser window:
+## Stack
 
-- **Tab strip** (40px) with a rounded active tab, favicon, close button, `+` new tab button and window controls.
-- **Toolbar** with back / forward / reload, a pill **omnibox** (search or URL), bookmark star, extensions, profile and kebab menu.
-- **Bookmarks bar** with Games, Apps, Settings and Browser.
-- **New Tab page** (`/`) with the logo, a random tip line, shortcut tiles and "Open in about:blank".
-- **Apps / Games** as a Chromium app grid with search, category filter and pin buttons.
-- **Settings** as `chrome://settings`: left sidebar (Appearance, Cloaking and startup, Proxy, Information, Storage and troubleshooting) with Material cards, switches and pills.
-- **Browser shell** (`/tabs`): real tabs with favicons, an omnibox that accepts `chrome://newtab`, `chrome://apps`, `chrome://games` and `chrome://settings`, bookmarks/menu navigation into the active tab, horizontal / vertical / collapsed tab layouts, and pages loaded inside tabs hide their own chrome.
-- Chromium-style error pages for 404, blocked sites and unreachable hosts.
+- **Server**: Bun 1.3, Fastify 5, `@fastify/static`. One process serves the UI, the Scramjet assets and the Wisp relay on the same port (`/wisp/`).
+- **Proxy**: `@mercuryworkshop/scramjet` 2.1.0 + `@mercuryworkshop/scramjet-controller` 0.1.0 (prefix `/~/sj/`), Epoxy transport (`@mercuryworkshop/epoxy-transport` 3.0.2), Wisp v2 via `@mercuryworkshop/wisp-js` 0.5.4.
+- **Extensions**: `@x8r/sapphire` 0.1.4 (Scramjet plugin that emulates `chrome.*` APIs). Load a `.zip` or `.crx` from `chrome://extensions`.
+- **Verification**: `@astrine-works/abhi` 0.7.0 guards every page and the Wisp upgrade. `/healthz` is open.
+- **Client**: `client/main.ts` bundled by `scripts/build-client.mjs` into `public/assets/app.js` (not committed).
 
-## Verification checks (abhi)
+## What is in this slice
 
-[abhi](https://github.com/astrine-works/abhi) (`@astrine-works/abhi`, pinned `0.7.0`) protects the server:
+- Tabs (new/close/select, middle-click close), omnibox, back/forward/reload/home, Ctrl+T/W/L/D/R, Alt+Left/Right.
+- Bookmarks: star button, bookmarks bar, `chrome://bookmarks` manager (persisted in localStorage).
+- History: `chrome://history` with search and clear.
+- Settings: `chrome://settings` with Light / Dark / System theme (follows `prefers-color-scheme` automatically), search engine, bookmarks bar toggle, proxy status.
+- Extensions: `chrome://extensions` lists installed extensions, loads unpacked zip/crx through Sapphire, open popup, enable/disable, remove.
+- Page-stall watchdog: when a page does not finish loading in time, it retries automatically twice (powerMouse-style), then shows a Chromium-style error page.
+- Scramjet frame tracking: URL bar and tab title follow the proxied page.
 
-- `guard.node()` runs in front of every route: visitors see an invisible proof-of-work
-  "checking your browser" screen once, then get a signed pass cookie. Crawlers, web-filter
-  classifiers, headless browsers and scrapers are stopped; search engines are not exempt.
-- `/healthz` is exempt (`protect`) and returns `{"ok":true,...}` for Render health checks.
-- Wisp WebSocket upgrades (`server.on("upgrade")`) require a same-origin `Origin` and a valid
-  abhi pass (`guard.isVerified(req)`); otherwise the socket is destroyed.
-- `harden(server, guard)` adds connection-level flood protection; `shield: true` adds
-  site-wide attack mode and load shedding.
-- Optional read-only panel at `/.abhi/panel` when `ABHI_PANEL_PASSWORD` is set.
-- `ABHI_DISABLED=1` turns the guard off for local preview or automated tests.
+## Config
 
-Configure with environment variables (see `.env.example`):
-
-| Variable | Purpose |
+| Env | Meaning |
 | --- | --- |
-| `ABHI_SECRET` | Signs browser passes. **Required in production**, 16+ characters, same on every instance. |
-| `ABHI_TRUST_PROXY` | Number of proxy hops in front of Node. `1` on Render (default). |
-| `ABHI_PANEL_PASSWORD` | Optional password for `/.abhi/panel`. |
-| `ABHI_DISABLED` | `1` disables abhi (local preview only). |
-
-## Deploy to Render
-
-The repo ships a [Render Blueprint](render.yaml):
-
-1. Push/open this repo on GitHub, then in Render choose **New → Blueprint** and pick `Syndicate-Proxy`.
-2. Render reads `render.yaml`: Node runtime, build command `pnpm build`, start command
-   `node src/server.js`, health check `/healthz`, and generates `ABHI_SECRET` automatically.
-3. Set `ABHI_PANEL_PASSWORD` if you want the abhi panel, then deploy.
-
-Render runs `pnpm install` (dependencies are pinned in `package.json`) and then `pnpm build`, which
-hydrates the upstream files, re-applies the upstream bare-mux worker-recovery fix to `node_modules`,
-and builds the obfuscated `dist/`.
+| `ABHI_SECRET` | Required (>= 16 chars) unless `ABHI_DISABLED=1`. |
+| `ABHI_TRUST_PROXY` | `1` behind Render or another proxy. |
+| `ABHI_PANEL_PASSWORD` | Optional panel password (`/.abhi/panel`). |
+| `ABHI_DISABLED` | `1` turns abhi off for local preview. |
+| `PUBLIC_WISP_URL` | Use an external Wisp relay instead of the built-in `/wisp/`. |
+| `PORT` | Default `3000`. |
 
 ## Run locally
 
 ```bash
-corepack enable            # or: npm i -g pnpm@10.33.0
-pnpm install
-pnpm build                 # hydrate + build dist/
-ABHI_SECRET=change-me-please-0123456789 pnpm start
-# open http://localhost:3000
+bun install
+bun run build
+ABHI_DISABLED=1 bun server/index.ts
 ```
 
-Useful commands:
+The Freebuff preview proxy does not forward WebSocket upgrades, so `/wisp/` cannot be reached through the preview URL. For preview only, start with `PUBLIC_WISP_URL=wss://wisp.mercurywork.shop/` or another public relay. On Render the built-in `/wisp/` endpoint is used.
 
-- `pnpm hydrate` – download the pinned upstream files (`UseInterstellar/Interstellar@825340d`), patch `src/build.js`, and patch bare-mux in `node_modules`.
-- `ABHI_DISABLED=1 pnpm start` – run without the abhi check screen (for preview screenshots/tests).
-- `pnpm build:netlify` / `pnpm build:cloudflare-pages` / `pnpm build:workers` – the upstream alternative targets still work (static hosts fall back to a configurable Wisp URL).
+## Deploy on Render
 
-## How this repo is organised
+Push to `main`, then Render -> **New -> Blueprint** -> pick `Syndicate-Proxy`. `render.yaml` builds the `Dockerfile` (oven/bun:1.3.14-slim), generates `ABHI_SECRET`, and checks `/healthz`.
 
-Syndicate Proxy is a redesign overlay on Interstellar `825340d`:
+## Not yet built (next slices)
 
-- **In this repo**: the redesigned pages (`static/*.html`), Chromium CSS
-  (`static/assets/css/{global,chrome,home,container,tabs,settings,error,effects}.css`),
-  redesigned scripts (`main.js`, `chrome.js`, `home.js`, `launcher.js`, `tabs.js`),
-  the SVG wallpaper set, `src/server.js` (with abhi + `/healthz`), `scripts/hydrate.mjs`,
-  `render.yaml`, `Dockerfile`.
-- **Hydrated at build time** by `scripts/hydrate.mjs` from the pinned upstream tarball:
-  icons, favicons, decoy pages, Font Awesome webfonts, theme CSS, JSON catalogs, the
-  remaining scripts, worker/filtering code, `config.js`, and `src/build.js` (patched with
-  this project's two changes: 12 page-route literals and opaque-routing of `href="/..."` links).
-  Files already present in the repo are never overwritten. Hydrate also applies the upstream
-  bare-mux@2.1.9 worker-recovery fix directly to `node_modules` after install.
+Chrome Web Store page, AI sidebar (goose.ai), Syndicate accounts, DevTools, cloud gaming (needs Ottaplay API details), games/apps catalogs, per-page 1:1 Chromium fidelity vs the official Chromium sources.
 
-The upstream build then randomises asset paths, page routes, vendor chunks and proxy scopes,
-obfuscates HTML/JS, and verifies the result before `dist/` is written.
+## Credits
 
-## Credits and license
-
-- Upstream project: [UseInterstellar/Interstellar](https://github.com/UseInterstellar/Interstellar) (GPL-3.0-or-later).
-- Verification checks: [astrine-works/abhi](https://github.com/astrine-works/abhi) (MIT).
-- Icons: Font Awesome Free 6.5.0 (CC BY 4.0 icons, SIL OFL fonts, MIT code), self-hosted.
-- Syndicate Proxy keeps the upstream license: **GPL-3.0-or-later**. See `LICENSE`.
+- [Interstellar](https://github.com/UseInterstellar/Interstellar) (GPL-3.0) for the original proxy UI and features
+- [Scramjet](https://github.com/MercuryWorkshop/scramjet) and [scramjet-controller](https://github.com/MercuryWorkshop/scramjet) (AGPL-3.0)
+- [Sapphire](https://github.com/x8rr/sapphire) (MIT) by x8rr
+- [wisp-js](https://github.com/MercuryWorkshop/wisp-js) and [epoxy-transport](https://github.com/MercuryWorkshop/epoxy-transport)
+- [abhi](https://github.com/astrine-works/abhi) (MIT)
+- Material icons (Apache-2.0) for toolbar glyphs, as used by Chromium
