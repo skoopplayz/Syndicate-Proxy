@@ -26,21 +26,48 @@ function parseSuggestions(text: string): string[] {
   return list;
 }
 
-export async function ddgSuggest(q: string, timeoutMs = 4500): Promise<{ list: string[]; error?: string }> {
+// Fetch through the local Tor SOCKS proxy with curl (set SUGGEST_SOCKS="" to fetch directly with curl).
+// Some hosting providers cannot open direct connections to DuckDuckGo; Tor gives another route out.
+async function viaCurl(url: string, timeoutSec: number): Promise<string> {
+  const rawSocks = process.env.SUGGEST_SOCKS;
+  const socks = rawSocks === undefined ? "127.0.0.1:9050" : rawSocks;
+  const args: string[] = ["-sS", "--max-time", String(timeoutSec), "-A", HEADERS["user-agent"], "-H", "accept: application/json", "-H", "referer: https://duckduckgo.com/"];
+  if (socks) args.push("--socks5-hostname", socks);
+  args.push(url);
+  let proc: any;
+  try { proc = Bun.spawn(["curl", ...args], { stdout: "pipe", stderr: "pipe" }); }
+  catch (e: any) { throw new Error("curl spawn: " + String(e?.message || e)); }
+  const timer = setTimeout(() => { try { proc.kill(); } catch {} }, timeoutSec * 1000 + 700);
+  try {
+    const out = await new Response(proc.stdout).text();
+    const code = await proc.exited;
+    if (code !== 0 || !out) {
+      let err = "";
+      try { err = await new Response(proc.stderr).text(); } catch {}
+      throw new Error((err.trim().split("\n").pop() || "curl exit " + code).slice(0, 100));
+    }
+    return out;
+  } finally { clearTimeout(timer); }
+}
+
+export async function ddgSuggest(q: string, fetchMs = 3000): Promise<{ list: string[]; error?: string }> {
   const key = q.toLowerCase();
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < MAX_AGE) return { list: hit.list };
   const url = AC + encodeURIComponent(q) + "&type=list";
   const errors: string[] = [];
   let text = "";
-  try {
-    const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(timeoutMs) });
-    if (res.ok) text = await res.text();
-    else errors.push("fetch status " + res.status);
-  } catch (e: any) { errors.push("fetch " + String(e?.message || e)); }
+  try { text = await viaCurl(url, 7); } catch (e: any) { errors.push("curl " + String(e?.message || e)); }
   if (!text) {
     try {
-      const r4 = await getIPv4(url, timeoutMs, HEADERS);
+      const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(fetchMs) });
+      if (res.ok) text = await res.text();
+      else errors.push("fetch status " + res.status);
+    } catch (e: any) { errors.push("fetch " + String(e?.message || e)); }
+  }
+  if (!text) {
+    try {
+      const r4 = await getIPv4(url, fetchMs, HEADERS);
       if (r4.status >= 200 && r4.status < 300) text = r4.body.toString("utf8");
       else errors.push("ipv4 status " + r4.status);
     } catch (e: any) { errors.push("ipv4 " + String(e?.message || e)); }
