@@ -1,4 +1,4 @@
-// Syndicate extras: apps grid, GM Shelf games catalog, Ottaplay cloud gaming,
+// Syndicate extras: apps grid, GM Shelf games catalog, Syndicate Cloud gaming,
 // AI page at syndicate://ai, Developer mode and the startup profiles page.
 (function () {
   try {
@@ -104,7 +104,7 @@
   var OFFHOST = ["syndicate-proxy.onrender.com"];
   var GAME_SOURCES = [
     ["Cloud Gaming", [
-      ["Ottaplay (Kyro Cloud)", "https://syndicate-proxy.onrender.com/kyro/launcher.html", "Stream games through the Kyro Cloud launcher."],
+      ["Syndicate Cloud", "syndicate://cloud", "Stream PC games in the cloud from the Syndicate Cloud page."],
       ["RaccoonGame (Stratus)", "https://syndicate-proxy.onrender.com/stratus.html", "RaccoonGame sessions through Stratus."],
     ]],
   ];
@@ -122,8 +122,10 @@
     var fb = (h.replace(/^www\./, "")[0] || "W").toUpperCase();
     return '<img class="fav-img" src="/api/favicon?u=' + encodeURIComponent(h) + '" alt="" data-fb="' + esc(fb) + '">';
   }
+  function cloudIcon() { return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" fill="currentColor"/></svg>'; }
   function card(a) {
-    return '<button class="app-card" data-url="' + esc(a[1]) + '"><span class="favicon">' + fav(a[1]) + '</span><span class="app-text"><span class="app-name">' + esc(a[0]) + '</span><span class="app-desc">' + esc(a[2]) + '</span></span></button>';
+    var ico = a[1].indexOf("syndicate://cloud") === 0 ? cloudIcon() : fav(a[1]);
+    return '<button class="app-card" data-url="' + esc(a[1]) + '"><span class="favicon">' + ico + '</span><span class="app-text"><span class="app-name">' + esc(a[0]) + '</span><span class="app-desc">' + esc(a[2]) + '</span></span></button>';
   }
   function inject() {
     var panes = document.querySelectorAll("#viewport .pane.active .page");
@@ -162,6 +164,15 @@
     var c = ev.target && ev.target.closest ? ev.target.closest("[data-url]") : null;
     if (!c) return;
     var u = c.getAttribute("data-url") || "";
+    if (u.indexOf("syndicate://") === 0) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      var bar = document.getElementById("urlbar");
+      if (!bar) return;
+      bar.value = u;
+      bar.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      return;
+    }
     var h = host(u);
     if (OFFHOST.indexOf(h) < 0) return;
     ev.preventDefault();
