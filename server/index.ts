@@ -49,6 +49,13 @@ app.get("/config.json", async (req, reply) => {
 app.get("/healthz", async () => ({ ok: true, service: "syndicate-proxy", build: buildId }));
 
 // Syndicate Cloud backend (the Kyro-Cloud / Ottaplay service): forwards /kyro/* and /otta/* to the local server.
+// Ottaplay sets is_vip=1 (Kyro forwards it as vip=1) on games that need a paid plan.
+// Free games have vip=2, so remove vip=1 games from the game list.
+function freeOttaGames(data: any) {
+  if (!data || !Array.isArray(data.games)) return data;
+  const games = data.games.filter((g: any) => Number(g && g.vip) !== 1);
+  return { ...data, count: games.length, games };
+}
 async function proxyKyro(req: any, reply: any) {
   try {
     const headers: any = {
@@ -60,6 +67,13 @@ async function proxyKyro(req: any, reply: any) {
     if (req.method !== "GET" && req.method !== "HEAD") init.body = JSON.stringify(req.body ?? {});
     const r = await fetch(`http://127.0.0.1:${KYRO_PORT}${req.raw.url}`, init);
     const buf = Buffer.from(await r.arrayBuffer());
+    const kyroPath = String(req.raw.url || "").split("?")[0];
+    if (req.method === "GET" && kyroPath === "/otta/v1/games" && r.ok) {
+      try {
+        const data = freeOttaGames(JSON.parse(buf.toString("utf8")));
+        return reply.code(200).header("content-type", "application/json").header("cache-control", "no-store").send(JSON.stringify(data));
+      } catch {}
+    }
     return reply.code(r.status).header("content-type", r.headers.get("content-type") || "application/json").send(buf);
   } catch { return reply.code(502).send({ error: "Syndicate Cloud is not running" }); }
 }
