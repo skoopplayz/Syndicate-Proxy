@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Website Not Found</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f1f3f4; color: #202124; }
+    main { max-width: 34rem; padding: 2rem; text-align: left; }
+    .code { font-size: 12px; letter-spacing: .4px; text-transform: uppercase; color: #5f6368; margin: 0 0 6px; }
+    h1 { font-size: 24px; font-weight: 500; margin: 0 0 14px; }
+    p { line-height: 1.55; color: #5f6368; margin: 6px 0; font-size: 14px; }
+    @media (prefers-color-scheme: dark) { body { background: #202124; color: #e8eaed; } .code, p { color: #9aa0a6; } }
+  </style>
+</head>
+
+<body>
+  <main>
+    <p class="code">ERR_NAME_NOT_RESOLVED</p>
+    <h1>This site can't be reached</h1>
+    <p></p>
+    <p></p>
+  </main>
+  <script>
+    (function () {
+      const hash = decodeURIComponent(location.hash.slice(1));
+      let host = hash.slice(hash.indexOf("|") + 1);
+      try {
+        host = new URL(host).hostname || host;
+      } catch {}
+      const paragraphs = document.querySelectorAll("main p");
+      if (paragraphs.length < 3) return;
+      paragraphs[1].textContent = `${host || "This address"} could not be found.`;
+      paragraphs[2].textContent = "The domain does not exist. Check the address for typos.";
+    })();
+  </script>
+</body>
+
+</html>
