@@ -1,4 +1,4 @@
-// Syndicate Proxy server: Bun + Fastify + Wisp relay + Kyro-Cloud and stratus-api (Ottaplay) proxies.
+// Syndicate Proxy server: Bun + Fastify + Wisp relay + Kyro-Cloud (Ottaplay) proxy.
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
 import { server as wisp } from "@mercuryworkshop/wisp-js/server";
@@ -189,6 +189,41 @@ app.post("/api/ai", async (req, reply) => {
     return { reply: text.slice(0, 8000) };
   } catch (err: any) {
     return reply.code(502).send({ error: "AI request failed: " + (err?.message || err) });
+  }
+});
+
+// DuckDuckGo autocomplete: the server fetches it so the browser never calls DuckDuckGo directly.
+const suggestCache = new Map<string, { at: number; list: string[] }>();
+app.get("/api/suggest", async (req, reply) => {
+  const q = String((req.query as any).q || "").trim().slice(0, 120);
+  if (!q) return { q: "", suggestions: [] };
+  const key = q.toLowerCase();
+  const hit = suggestCache.get(key);
+  if (hit && Date.now() - hit.at < 600000) return { q, suggestions: hit.list };
+  try {
+    const res = await fetch("https://duckduckgo.com/ac/?q=" + encodeURIComponent(q) + "&type=list", {
+      headers: {
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "accept": "application/json, text/javascript, */*; q=0.01",
+        "referer": "https://duckduckgo.com/",
+      },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return reply.code(502).send({ error: "suggest failed " + res.status });
+    const raw: any = await res.json();
+    // type=list answers [query, [suggestion, ...]]; the default form answers [{phrase}, ...].
+    const arr: any[] = Array.isArray(raw) ? (raw.length === 2 && Array.isArray(raw[1]) ? raw[1] : raw) : [];
+    const list: string[] = [];
+    for (const it of arr) {
+      const s = typeof it === "string" ? it : Array.isArray(it) ? String(it[0] ?? "") : String(it?.phrase ?? it?.text ?? "");
+      if (s && !list.includes(s)) list.push(s);
+      if (list.length >= 8) break;
+    }
+    if (suggestCache.size > 300) suggestCache.clear();
+    suggestCache.set(key, { at: Date.now(), list });
+    return { q, suggestions: list };
+  } catch (err: any) {
+    return reply.code(502).send({ error: "suggest error: " + (err?.message || err) });
   }
 });
 
