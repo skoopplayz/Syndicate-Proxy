@@ -1,8 +1,9 @@
-// Syndicate Proxy server: Bun + Fastify + Wisp relay.
+// Syndicate Proxy server: Bun + Fastify + Wisp relay + Kyro-Cloud (Ottaplay) proxy.
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
 import { server as wisp } from "@mercuryworkshop/wisp-js/server";
 import path from "node:path";
+import net from "node:net";
 import { existsSync } from "node:fs";
 
 const root = path.resolve(import.meta.dir, "..");
@@ -14,6 +15,7 @@ const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
 const trustProxy = process.env.TRUST_PROXY === "1" || process.env.TRUST_PROXY === "true";
 const WISP_VERSION = process.env.WISP_VERSION || "2";
+const KYRO_PORT = Number(process.env.KYRO_PORT || 3012);
 const buildId = process.env.BUILD_ID || "dev";
 const app = Fastify({ logger: false, trustProxy });
 
@@ -39,6 +41,20 @@ app.get("/config.json", async (req, reply) => {
   return { wisp: wispUrl, prefix: "/~/sj/", scramjetPath: "/scramjet/scramjet.js", injectPath: "/controller/controller.inject.js", wasmPath: "/scramjet/scramjet.wasm", build: buildId };
 });
 app.get("/healthz", async () => ({ ok: true, service: "syndicate-proxy", build: buildId }));
+
+// Kyro-Cloud (Ottaplay) proxy: forwards /kyro/* and /otta/* to the local Kyro server.
+async function proxyKyro(req: any, reply: any) {
+  try {
+    const init: any = { method: req.method, headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(120000) };
+    if (req.method !== "GET" && req.method !== "HEAD") init.body = JSON.stringify(req.body ?? {});
+    const r = await fetch(`http://127.0.0.1:${KYRO_PORT}${req.raw.url}`, init);
+    const buf = Buffer.from(await r.arrayBuffer());
+    return reply.code(r.status).header("content-type", r.headers.get("content-type") || "application/json").send(buf);
+  } catch { return reply.code(502).send({ error: "Kyro Cloud is not running" }); }
+}
+for (const url of ["/kyro", "/kyro/*", "/otta/*"]) {
+  app.route({ method: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], url, handler: proxyKyro });
+}
 
 // AI page: free text completion through Pollinations (no API key needed).
 app.post("/api/ai", async (req, reply) => {
@@ -183,6 +199,17 @@ server.on("upgrade", async (req: any, socket: any, head: any) => {
   const url: string = req.url || "";
   if (url.startsWith("/wisp/")) {
     try { (wisp as any).routeRequest(req, socket, head); } catch (err) { console.error("wisp upgrade failed", err); socket.destroy(); }
+  } else if (url.startsWith("/otta/") || url.startsWith("/kyro/")) {
+    // Kyro-Cloud WebRTC signalling socket: pipe raw to the Kyro server.
+    const conn = net.connect(KYRO_PORT, "127.0.0.1", () => {
+      const headers = Object.entries(req.headers || {}).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\r\n");
+      conn.write(`${req.method} ${req.url} HTTP/${req.httpVersion}\r\n${headers}\r\n\r\n`);
+      if (head && head.length) conn.write(head);
+      socket.pipe(conn);
+      conn.pipe(socket);
+    });
+    conn.on("error", () => socket.destroy());
+    socket.on("error", () => conn.destroy());
   } else { socket.destroy(); }
 });
 (wisp as any).options.wisp_version = Number(WISP_VERSION) === 1 ? 1 : 2;

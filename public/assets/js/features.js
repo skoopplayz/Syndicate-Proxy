@@ -46,14 +46,14 @@
       ["Poki Classics", "https://poki.com/en/classics", "Retro favourites."],
     ]],
     ["Cloud gaming", [
-      ["Ottaplay", "https://ottaplay.com/", "Cloud gaming with Ottaplay."],
+      ["Ottaplay (Kyro Cloud)", "https://syndicate-proxy.onrender.com/kyro/launcher.html", "Stream games through Kyro Cloud."],
       ["Xbox Cloud Gaming", "https://www.xbox.com/play", "Xbox games on any screen."],
       ["GeForce NOW", "https://play.geforcenow.com/", "Stream your PC games."],
       ["Amazon Luna", "https://luna.amazon.com/", "Cloud games from Amazon."],
       ["Boosteroid", "https://cloud.boosteroid.com/", "Cloud gaming library."],
     ]],
   ];
-  function icon() { return '<svg class="ic" viewBox="0 0 24 24"><path d="M12 2l1.9 5.6L19.5 9l-4.3 3.4L16.7 18 12 14.9 7.3 18l1.5-5.6L4.5 9l5.6-1.4z" fill="currentColor"/></svg>'; }
+  function icon() { return '<svg class="ic ai-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" fill="currentColor"/><path d="M19 14l.9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9z" fill="currentColor" opacity=".85"/></svg>'; }
   function host(u) { try { return new URL(u).hostname; } catch (e) { return ""; } }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function fav(u) {
@@ -94,6 +94,15 @@
       }, true);
     }
   }
+  document.addEventListener("click", function (ev) {
+    var c = ev.target && ev.target.closest ? ev.target.closest("[data-url]") : null;
+    if (!c) return;
+    var u = c.getAttribute("data-url") || "";
+    if (u.indexOf("/kyro/launcher.html") < 0) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    window.open(location.origin + "/kyro/launcher.html", "_blank", "noopener");
+  }, true);
   var timer = 0;
   function schedule() { clearTimeout(timer); timer = setTimeout(inject, 60); }
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
@@ -159,17 +168,15 @@
   function aiPage() {
     var panes = document.querySelectorAll("#viewport .pane.active .page");
     if (!panes.length) return;
-    var pane = panes[panes.length - 1];
+    var page = panes[panes.length - 1];
     var bar = document.getElementById("urlbar");
     var url = bar ? (bar.value || "").trim() : "";
     var isAi = url === "syndicate://ai" || url === "syndicate://ai/";
     if (!isAi) return;
-    if (pane.querySelector(".ai-page")) return;
-    var el = document.createElement("div");
-    el.className = "page ai-page";
-    pane.innerHTML = "";
-    pane.appendChild(el);
-    mountAI(el);
+    if (page.classList.contains("ai-page")) return;
+    page.className = "page ai-page";
+    page.innerHTML = "";
+    mountAI(page);
   }
   function addAiShortcut() {
     var ntp = document.querySelector("#viewport .pane.active .ntp .ntp-shortcuts");
@@ -184,5 +191,5 @@
     });
     ntp.appendChild(b);
   }
-  setInterval(function () { aiPage(); addAiShortcut(); }, 250);
+  setInterval(function () { aiPage(); addAiShortcut(); }, 600);
 })();
