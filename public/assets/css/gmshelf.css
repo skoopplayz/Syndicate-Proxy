@@ -15,3 +15,6 @@
 .gs-card .app-name { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gs-card .app-desc { display: block; font-size: 12px; opacity: .65; text-transform: capitalize; }
 .gs-more-wrap { grid-column: 1 / -1; display: flex; justify-content: center; padding: 10px 0 4px; }
+
+/* Web Store: no paste-link bar */
+.ws .ws-install { display: none !important; }

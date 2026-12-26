@@ -4,6 +4,7 @@ import fastifyStatic from "@fastify/static";
 import { server as wisp } from "@mercuryworkshop/wisp-js/server";
 import path from "node:path";
 import net from "node:net";
+import tls from "node:tls";
 import { existsSync } from "node:fs";
 
 const root = path.resolve(import.meta.dir, "..");
@@ -134,6 +135,42 @@ app.get("/api/gmshelf", async (req, reply) => {
   const source = String((req.query as any).source || "").trim().toLowerCase();
   const list = games.filter((g) => (!source || g.src === source) && (!q || g.name.toLowerCase().includes(q)));
   return { total: games.length, count: list.length, games: list };
+});
+
+// TLS certificate lookup for the address-bar lock / certificate viewer.
+const tlsCache = new Map<string, { at: number; data: any }>();
+app.get("/api/tls", async (req, reply) => {
+  const host = String((req.query as any).u || "").trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0];
+  if (!host || !/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return reply.code(400).send({ error: "bad host" });
+  const hit = tlsCache.get(host);
+  if (hit && Date.now() - hit.at < 3600000) return hit.data;
+  try {
+    const data: any = await new Promise((resolve, reject) => {
+      const [h, p] = host.split(":");
+      const socket = tls.connect({ host: h, port: Number(p || 443), servername: h, rejectUnauthorized: false, timeout: 8000 }, () => {
+        try {
+          const cert: any = socket.getPeerCertificate(true) || {};
+          resolve({
+            host: h,
+            authorized: socket.authorized,
+            protocol: socket.getProtocol() || "",
+            cipher: (socket.getCipher() as any)?.name || "",
+            subject: cert.subject || {},
+            issuer: cert.issuer || {},
+            valid_from: cert.valid_from || "",
+            valid_to: cert.valid_to || "",
+            serial: cert.serialNumber || "",
+            san: cert.subjectaltname || "",
+            fingerprint256: cert.fingerprint256 || "",
+          });
+        } catch (e) { reject(e); } finally { socket.end(); }
+      });
+      socket.on("error", reject);
+      socket.on("timeout", () => { socket.destroy(); reject(new Error("timeout")); });
+    });
+    tlsCache.set(host, { at: Date.now(), data });
+    return data;
+  } catch (err: any) { return reply.code(502).send({ error: "TLS lookup failed: " + (err?.message || err) }); }
 });
 
 // AI page: free text completion through Pollinations (no API key needed).
