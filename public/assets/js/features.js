@@ -1,5 +1,5 @@
 // Syndicate extras: apps grid, GM Shelf games catalog, Syndicate Cloud gaming,
-// AI page at syndicate://ai, Developer mode and the startup profiles page.
+// Developer mode and the startup profiles page.
 (function () {
   try {
     var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/aipage.css"; document.head.appendChild(l);
@@ -108,7 +108,6 @@
       ["RaccoonGame (Stratus)", "https://syndicate-proxy.onrender.com/stratus.html", "RaccoonGame sessions through Stratus."],
     ]],
   ];
-  function icon() { return '<svg class="ic ai-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" fill="currentColor"/><path d="M19 14l.9 2.1L22 17l-2.2.9L19 20l-.9-2.1L16 17l2.1-.9z" fill="currentColor" opacity=".85"/></svg>'; }
   function devMode() { try { return localStorage.getItem("syndicate.devMode") === "1"; } catch (e) { return false; } }
   function setDevMode(on) { try { localStorage.setItem("syndicate.devMode", on ? "1" : "0"); } catch (e) {} }
   function getProfiles() { try { var p = JSON.parse(localStorage.getItem("syndicate.profiles") || "[]"); if (Array.isArray(p) && p.length) return p; } catch (e) {} return [{ id: "p1", name: "Person 1", color: "#1a73e8" }]; }
@@ -184,86 +183,6 @@
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   setInterval(inject, 900);
 
-  // ---- AI page: syndicate://ai (no sidebar) -------------------------------
-  var aiHistory = [];
-  function askAI(text, box) {
-    var urlbar = document.getElementById("urlbar");
-    var context = urlbar && urlbar.value ? " (Current page: " + urlbar.value + ")" : "";
-    aiHistory.push({ role: "user", content: text + context });
-    var pending = addMsg(box, "ai", "Thinking…");
-    pending.classList.add("ai-busy");
-    fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: aiHistory }) })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
-        pending.classList.remove("ai-busy");
-        if (!res.ok) throw new Error(res.j.error || "AI request failed");
-        pending.textContent = res.j.reply;
-        aiHistory.push({ role: "assistant", content: res.j.reply });
-        box.scrollTop = box.scrollHeight;
-      })
-      .catch(function (err) {
-        pending.classList.remove("ai-busy");
-        pending.textContent = "AI error: " + (err && err.message ? err.message : err);
-        pending.classList.add("ai-err");
-      });
-  }
-  function addMsg(box, kind, text) {
-    var d = document.createElement("div");
-    d.className = "ai-msg ai-" + kind;
-    d.textContent = text;
-    box.appendChild(d);
-    box.scrollTop = box.scrollHeight;
-    return d;
-  }
-  function mountAI(el) {
-    el.innerHTML = '<div class="ai-wrap"><div class="ai-top">' + icon() + '<span>Syndicate AI</span><button class="ai-ic ai-new" title="New chat" aria-label="New chat"><svg class="ic"><use href="#i-add"/></svg></button></div>' +
-      '<div class="ai-msgs" id="ai-msgs"><div class="ai-hint"><b>How can I help?</b><span>Ask a question. The AI can read your current page address.</span></div></div>' +
-      '<form class="ai-form" id="ai-form"><input id="ai-input" type="text" placeholder="Ask Syndicate AI" autocomplete="off" aria-label="Ask AI"><button class="ai-send" type="submit" aria-label="Send"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l16-8L4 4v6l10 2-10 2z" fill="currentColor"/></svg></button></form></div>';
-    var box = el.querySelector(".ai-msgs");
-    var form = el.querySelector(".ai-form");
-    var input = el.querySelector("#ai-input");
-    el.querySelector(".ai-new").addEventListener("click", function () {
-      aiHistory = [];
-      box.innerHTML = '<div class="ai-hint"><b>How can I help?</b><span>Ask a question. The AI can read your current page address.</span></div>';
-    });
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var text = input.value.trim();
-      if (!text) return;
-      input.value = "";
-      var hint = box.querySelector(".ai-hint"); if (hint) hint.remove();
-      addMsg(box, "user", text);
-      askAI(text, box);
-    });
-    setTimeout(function () { input.focus(); }, 30);
-  }
-  function aiPage() {
-    var panes = document.querySelectorAll("#viewport .pane.active .page");
-    if (!panes.length) return;
-    var page = panes[panes.length - 1];
-    var bar = document.getElementById("urlbar");
-    var url = bar ? (bar.value || "").trim() : "";
-    var isAi = url === "syndicate://ai" || url === "syndicate://ai/";
-    if (!isAi) return;
-    if (page.classList.contains("ai-page")) return;
-    page.className = "page ai-page";
-    page.innerHTML = "";
-    mountAI(page);
-  }
-  function addAiShortcut() {
-    var ntp = document.querySelector("#viewport .pane.active .ntp .ntp-shortcuts");
-    if (!ntp || ntp.querySelector("[data-ai-shortcut]")) return;
-    var b = document.createElement("button");
-    b.className = "shortcut"; b.setAttribute("data-ai-shortcut", "1");
-    b.innerHTML = '<span class="sc-ic">' + icon() + '</span>AI';
-    b.addEventListener("click", function () {
-      var u = document.getElementById("urlbar");
-      u.value = "syndicate://ai";
-      u.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    });
-    ntp.appendChild(b);
-  }
-
   // ---- Profile picker (startup page) -------------------------------------
   function goNewTab() {
     var u = document.getElementById("urlbar");
@@ -325,6 +244,6 @@
       u.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     } catch (e) {}
   }
-  setInterval(function () { aiPage(); addAiShortcut(); profilesPage(); startAtProfiles(); }, 600);
+  setInterval(function () { profilesPage(); startAtProfiles(); }, 600);
   setTimeout(function () { startAtProfiles(); }, 150);
 })();
