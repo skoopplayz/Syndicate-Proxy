@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<script src="/assets/js/nozoom.js" defer></script>
 <title>Ottaplay via Stratus</title>
 <style>
 :root{color-scheme:dark light}
@@ -46,6 +47,7 @@ grid.addEventListener('click',function(ev){
       for(var i=0;i<lines.length;i++){ if(!lines[i].trim()) continue; var m=JSON.parse(lines[i]);
         if(m.status==='error') throw new Error(m.error||'Session error');
         setStatus(STATUS[m.status]||m.status,'Session '+String(m.uuid||'').slice(0,8)+' · queue position '+(m.queue_pos||'-'));
+        if(m.status==='queue'){ fetch('/cloud/v1/getQueue?uuid='+encodeURIComponent(m.uuid)).catch(function(){}); }
         if(m.status==='finished_queue'){ return m.uuid; }
       } return pump(); }); }
     return pump();
