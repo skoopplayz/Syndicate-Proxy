@@ -97,6 +97,45 @@ app.get("/api/cloud/embed-data", async (req, reply) => {
   } catch { return reply.code(502).send({ error: "Stratus backend is not running" }); }
 });
 
+// GM Shelf catalog: reads the four gmshelf game lists and serves them from jsDelivr.
+const GS_REPOS = ["truffled", "ugs", "seraph", "ckv"];
+let gsCache: { at: number; games: any[] } | null = null;
+async function gmshelf(): Promise<any[]> {
+  if (gsCache && Date.now() - gsCache.at < 3600000) return gsCache.games;
+  const cdn = (r: string) => `https://cdn.jsdelivr.net/gh/gmshelf/${r}@main`;
+  const out: any[] = [];
+  for (const r of GS_REPOS) {
+    try {
+      const res = await fetch(`https://raw.githubusercontent.com/gmshelf/${r}/main/${r}.json`, { signal: AbortSignal.timeout(20000) });
+      if (!res.ok) continue;
+      const data: any = await res.json();
+      const arr: any[] = Array.isArray(data) ? data : (data.games || []);
+      for (const g of arr) {
+        if (!g || !g.url || !g.name) continue;
+        const url = String(g.url);
+        const parts = url.split("?")[0].split("/").filter(Boolean);
+        let base = (parts.pop() || "").replace(/\.html?$/i, "");
+        if ((!base || base === "index") && parts.length) base = parts[parts.length - 1];
+        let img = String(g.img || "");
+        if (!img || img.includes("placeholder")) {
+          const ext = r === "truffled" ? "webp" : "jpg";
+          img = (r === "ugs") ? "" : `https://cdn.jsdelivr.net/gh/gmshelf/${r === "ckv" ? "seraph" : r}@main/covers/${encodeURIComponent(base)}.${ext}`;
+        } else if (img.startsWith("/")) img = cdn(r) + img;
+        out.push({ name: String(g.name).trim(), url: cdn(r) + (url.startsWith("/") ? url : "/" + url), img, src: r });
+      }
+    } catch {}
+  }
+  gsCache = { at: Date.now(), games: out };
+  return out;
+}
+app.get("/api/gmshelf", async (req, reply) => {
+  const games = await gmshelf();
+  const q = String((req.query as any).q || "").trim().toLowerCase().slice(0, 60);
+  const source = String((req.query as any).source || "").trim().toLowerCase();
+  const list = games.filter((g) => (!source || g.src === source) && (!q || g.name.toLowerCase().includes(q)));
+  return { total: games.length, count: list.length, games: list };
+});
+
 // AI page: free text completion through Pollinations (no API key needed).
 app.post("/api/ai", async (req, reply) => {
   const body = (req.body || {}) as any;

@@ -1,14 +1,14 @@
-// Syndicate extras: Interstellar-style apps, gaming sources, Ottaplay cloud
-// gaming, AI page at syndicate://ai, Developer mode and the startup profiles page.
+// Syndicate extras: apps grid, GM Shelf games catalog, Ottaplay cloud gaming,
+// AI page at syndicate://ai, Developer mode and the startup profiles page.
 (function () {
   try {
     var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/assets/css/aipage.css"; document.head.appendChild(l);
     var l2 = document.createElement("link"); l2.rel = "stylesheet"; l2.href = "/assets/css/profiles.css"; document.head.appendChild(l2);
+    var l3 = document.createElement("link"); l3.rel = "stylesheet"; l3.href = "/assets/css/gmshelf.css"; document.head.appendChild(l3);
   } catch (e) {}
   var APPS = [
     ["Discord", "https://discord.com/app", "Chat and voice for communities."],
     ["Spotify", "https://open.spotify.com/", "Music and podcasts."],
-    ["now.gg", "https://now.gg/", "Play mobile games in the cloud."],
     ["YouTube", "https://www.youtube.com/", "Videos and live streams."],
     ["Twitch", "https://www.twitch.tv/", "Live streaming."],
     ["Reddit", "https://www.reddit.com/", "Communities and posts."],
@@ -19,16 +19,88 @@
     ["Pinterest", "https://www.pinterest.com/", "Ideas and boards."],
     ["WhatsApp", "https://web.whatsapp.com/", "Messages on the web."],
     ["Telegram", "https://web.telegram.org/", "Messages on the web."],
+    ["Messenger", "https://www.messenger.com/", "Chat with friends."],
     ["Gmail", "https://mail.google.com/", "Email in the browser."],
+    ["Outlook", "https://outlook.live.com/mail/", "Email from Microsoft."],
     ["Google Drive", "https://drive.google.com/", "Files in the cloud."],
+    ["Google Docs", "https://docs.google.com/", "Documents in the browser."],
+    ["Google Sheets", "https://sheets.google.com/", "Spreadsheets in the browser."],
+    ["Notion", "https://www.notion.so/", "Notes and planning."],
+    ["Trello", "https://trello.com/", "Boards and tasks."],
+    ["Slack", "https://app.slack.com/client", "Team chat."],
+    ["Zoom", "https://app.zoom.us/wc", "Video meetings."],
+    ["Canva", "https://www.canva.com/", "Posters, slides and graphics."],
+    ["Figma", "https://www.figma.com/", "Design and prototype."],
+    ["Excalidraw", "https://excalidraw.com/", "Hand-drawn whiteboard."],
+    ["Tldraw", "https://www.tldraw.com/", "Quick shared whiteboard."],
+    ["Photopea", "https://www.photopea.com/", "Image editor."],
+    ["GitHub", "https://github.com/", "Code and projects."],
+    ["Stack Overflow", "https://stackoverflow.com/", "Answers for programmers."],
+    ["CodePen", "https://codepen.io/pen/", "Front-end playground."],
+    ["Replit", "https://replit.com/", "Code in the browser."],
+    ["Wikipedia", "https://www.wikipedia.org/", "Free encyclopedia."],
+    ["Google Maps", "https://maps.google.com/", "Maps and directions."],
+    ["Google Translate", "https://translate.google.com/", "Translate text."],
+    ["Duolingo", "https://www.duolingo.com/", "Learn languages."],
+    ["Khan Academy", "https://www.khanacademy.org/", "Free lessons."],
     ["SoundCloud", "https://soundcloud.com/", "Music and audio."],
     ["Netflix", "https://www.netflix.com/", "Films and series."],
+    ["Hulu", "https://www.hulu.com/", "Films and TV."],
+    ["Prime Video", "https://www.primevideo.com/", "Films and TV from Amazon."],
+    ["Disney+", "https://www.disneyplus.com/", "Films and series."],
     ["Roblox", "https://www.roblox.com/", "Games and worlds."],
-    ["Notion", "https://www.notion.so/", "Notes and planning."],
-    ["Excalidraw", "https://excalidraw.com/", "Hand-drawn whiteboard."],
-    ["Photopea", "https://www.photopea.com/", "Image editor."],
-    ["Figma", "https://www.figma.com/", "Design and prototype."],
+    ["now.gg", "https://now.gg/", "Play mobile games in the cloud."],
+    ["Itch.io", "https://itch.io/", "Indie games."],
+    ["IMDb", "https://www.imdb.com/", "Films and ratings."],
+    ["Letterboxd", "https://letterboxd.com/", "Film diary and lists."],
+    ["Amazon", "https://www.amazon.com/", "Online shop."],
+    ["eBay", "https://www.ebay.com/", "Online marketplace."],
   ];
+  var GS_SOURCES = [["all", "All"], ["truffled", "Truffled"], ["ugs", "UGS"], ["seraph", "Seraph"], ["ckv", "CKV"], ["cloud", "Cloud gaming"]];
+  var gsData = null, gsLoading = null;
+  function gsLoad() {
+    if (gsData) return Promise.resolve(gsData);
+    if (!gsLoading) gsLoading = fetch("/api/gmshelf").then(function (r) { return r.json(); }).then(function (d) { gsData = (d && d.games) || []; return gsData; }).catch(function (e) { gsLoading = null; throw e; });
+    return gsLoading;
+  }
+  function gsCard(g) {
+    var letter = (g.name || "?").charAt(0).toUpperCase() || "?";
+    var img = g.img ? '<img loading="lazy" src="' + esc(g.img) + '" alt="" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'gs-noimg\')">' : "";
+    return '<button class="app-card gs-card" data-url="' + esc(g.url) + '" title="' + esc(g.name) + '"><span class="gs-cover' + (g.img ? "" : " gs-noimg") + '">' + img + '<span class="gs-fb">' + esc(letter) + '</span></span><span class="app-text"><span class="app-name">' + esc(g.name) + '</span><span class="app-desc">' + esc(g.src) + '</span></span></button>';
+  }
+  function gsInit(grid) {
+    grid.innerHTML = '<div class="gs-bar"><div class="searchbox gs-search"><input class="gs-q" type="search" placeholder="Search games" aria-label="Search games"></div><span class="gs-count">Loading games…</span></div>' +
+      '<div class="games-tabs gs-tabs">' + GS_SOURCES.map(function (s, i) { return '<button class="games-tab' + (i === 0 ? " on" : "") + '" data-gtab="' + s[0] + '" data-gs-src="' + s[0] + '">' + esc(s[1]) + '</button>'; }).join("") + '</div>' +
+      '<div class="gs-grid" data-gs-grid></div><div class="gs-more-wrap"><button class="btn gs-more" data-gs-more hidden>Show more games</button></div>';
+    var qEl = grid.querySelector(".gs-q"), gEl = grid.querySelector("[data-gs-grid]"), cEl = grid.querySelector(".gs-count"), moreEl = grid.querySelector("[data-gs-more]");
+    var st = { src: "all", q: "", shown: 120 };
+    function draw() {
+      if (st.src === "cloud") {
+        gEl.innerHTML = GAME_SOURCES[2][1].map(card).join("");
+        cEl.textContent = GAME_SOURCES[2][1].length + " cloud services";
+        moreEl.hidden = true;
+        return;
+      }
+      if (!gsData) return;
+      var q = st.q.toLowerCase();
+      var list = gsData.filter(function (g) { return (st.src === "all" || g.src === st.src) && (!q || g.name.toLowerCase().indexOf(q) >= 0); });
+      cEl.textContent = list.length + (list.length === 1 ? " game" : " games");
+      gEl.innerHTML = list.slice(0, st.shown).map(gsCard).join("") || '<div class="empty">No games match that search.</div>';
+      moreEl.hidden = list.length <= st.shown;
+      moreEl.textContent = "Show more games (" + Math.max(0, list.length - st.shown) + " left)";
+    }
+    gsLoad().then(function () { draw(); }).catch(function (e) { cEl.textContent = "Could not load games"; gEl.innerHTML = '<div class="empty">Could not load the GM Shelf catalog: ' + esc(String((e && e.message) || e)) + '</div>'; });
+    qEl.addEventListener("input", function () { st.q = qEl.value.trim(); st.shown = 120; draw(); });
+    grid.querySelector(".gs-tabs").addEventListener("click", function (ev) {
+      var t = ev.target.closest ? ev.target.closest("[data-gs-src]") : null;
+      if (!t) return;
+      ev.stopPropagation();
+      st.src = t.getAttribute("data-gs-src"); st.shown = 120;
+      grid.querySelectorAll("[data-gs-src]").forEach(function (b) { b.classList.toggle("on", b === t); });
+      draw();
+    }, true);
+    moreEl.addEventListener("click", function () { st.shown += 180; draw(); });
+  }
   var OFFHOST = ["syndicate-proxy.onrender.com"];
   var GAME_SOURCES = [
     ["Play instantly", [
@@ -105,19 +177,7 @@
     if (title === "Apps") {
       grid.innerHTML = APPS.map(card).join("");
     } else if (title === "Games") {
-      grid.innerHTML = '<div class="games-tabs">' + GAME_SOURCES.map(function (g, i) {
-        return '<button class="games-tab' + (i === 0 ? " on" : "") + '" data-gtab="' + i + '">' + esc(g[0]) + '</button>';
-      }).join("") + '</div>' + GAME_SOURCES.map(function (g, i) {
-        return '<div class="game-group" data-gsrc="' + i + '"' + (i === 0 ? "" : " hidden") + '>' + g[1].map(card).join("") + '</div>';
-      }).join("");
-      grid.addEventListener("click", function (ev) {
-        var t = ev.target.closest ? ev.target.closest("[data-gtab]") : null;
-        if (!t) return;
-        ev.stopPropagation();
-        var n = t.getAttribute("data-gtab");
-        grid.querySelectorAll("[data-gtab]").forEach(function (b) { b.classList.toggle("on", b === t); });
-        grid.querySelectorAll(".game-group").forEach(function (g) { g.hidden = g.getAttribute("data-gsrc") !== n; });
-      }, true);
+      gsInit(grid);
     }
   }
   document.addEventListener("click", function (ev) {
