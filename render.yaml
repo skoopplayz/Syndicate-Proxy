@@ -1,0 +1,29 @@
+# Render Blueprint for Syndicate Proxy.
+# Deploy: Render dashboard -> New -> Blueprint -> pick the Syndicate-Proxy repo.
+# Render installs dependencies (pnpm), runs the build (which hydrates upstream media and
+# builds the obfuscated dist/), then starts the Node server with Wisp + abhi checks.
+services:
+  - type: web
+    name: syndicate-proxy
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    buildCommand: pnpm build
+    startCommand: node src/server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      # Required by abhi: signs browser passes. Render generates a strong value on first deploy.
+      - key: ABHI_SECRET
+        generateValue: true
+      # Render terminates TLS in front of the app, so trust exactly one proxy hop.
+      - key: ABHI_TRUST_PROXY
+        value: "1"
+      # Optional: set a password to enable the read-only abhi panel at /.abhi/panel.
+      - key: ABHI_PANEL_PASSWORD
+        sync: false
