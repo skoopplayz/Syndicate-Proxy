@@ -110,7 +110,7 @@
   ];
   function devMode() { try { return localStorage.getItem("syndicate.devMode") === "1"; } catch (e) { return false; } }
   function setDevMode(on) { try { localStorage.setItem("syndicate.devMode", on ? "1" : "0"); } catch (e) {} }
-  function getProfiles() { try { var p = JSON.parse(localStorage.getItem("syndicate.profiles") || "[]"); if (Array.isArray(p) && p.length) return p; } catch (e) {} return [{ id: "p1", name: "Person 1", color: "#1a73e8" }]; }
+  function getProfiles() { try { var p = JSON.parse(localStorage.getItem("syndicate.profiles") || "[]"); if (Array.isArray(p)) return p; } catch (e) {} return []; }
   function saveProfiles(p) { try { localStorage.setItem("syndicate.profiles", JSON.stringify(p)); } catch (e) {} }
   function activeProfile() { try { return localStorage.getItem("syndicate.profileName") || ""; } catch (e) { return ""; } }
   function host(u) { try { return new URL(u).hostname; } catch (e) { return ""; } }
@@ -194,9 +194,9 @@
     var cur = activeProfile();
     el.innerHTML = '<div class="pf-wrap"><div class="pf-brand"><span class="mark"><i></i></span>Syndicate</div><h1>Who&#39;s using Syndicate?</h1>' +
       '<div class="pf-grid">' + list.map(function (p, i) {
-        var initial = (p.name || "?").trim().charAt(0).toUpperCase() || "?";
-        return '<button class="pf-card' + (cur && cur === p.name ? " on" : "") + '" data-pf-pick="' + i + '"><span class="pf-avatar" style="background:' + esc(p.color || "#1a73e8") + '">' + esc(initial) + '</span><span class="pf-name">' + esc(p.name) + '</span>' + (cur && cur === p.name ? '<span class="pf-cur">Current</span>' : '') + '</button>';
+        return '<button class="pf-card' + (cur && cur === p.name ? " on" : "") + '" data-pf-pick="' + i + '"><span class="pf-avatar pf-logo" role="img" aria-label="Chromium logo"></span><span class="pf-name">' + esc(p.name) + '</span>' + (cur && cur === p.name ? '<span class="pf-cur">Current</span>' : '') + '</button>';
       }).join("") + '<button class="pf-card pf-add" data-pf-add><span class="pf-avatar pf-plus">+</span><span class="pf-name">Add profile</span></button></div>' +
+      (list.length ? "" : '<div class="pf-empty">No profiles yet. Add a profile to get started.</div>') +
       '<div class="pf-foot"><button class="btn plain" data-pf-guest>Browse as guest</button></div></div>';
     el.querySelectorAll("[data-pf-pick]").forEach(function (b) {
       b.addEventListener("click", function () {
