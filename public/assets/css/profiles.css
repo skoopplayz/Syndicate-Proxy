@@ -2,15 +2,21 @@
 .pf-page { display: flex; justify-content: center; align-items: flex-start; padding: 56px 20px 24px; overflow: auto; }
 .pf-wrap { width: 100%; max-width: 720px; text-align: center; }
 .pf-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 600; margin-bottom: 10px; }
-.pf-brand .mark { width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(#ea4335 0 25%, #fbbc04 0 50%, #34a853 0 75%, #4285f4 0); display: inline-flex; align-items: center; justify-content: center; }
-.pf-brand .mark i { width: 12px; height: 12px; border-radius: 50%; background: #fff; display: block; }
+/* Official Chromium logo (same art as the New Tab wordmark). */
+.pf-brand .mark, .pf-logo {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M5.81 13.5A21 21 0 0 1 42.19 13.5L33.53 18.5A11 11 0 0 0 14.47 18.5Z'/%3E%3Cpath fill='%23D93025' d='M24 45A21 21 0 0 1 5.81 34.5L14.47 29.5A11 11 0 0 0 24 35Z'/%3E%3Cpath fill='%23B3261E' d='M42.19 13.5A21 21 0 0 1 24 45L24 35A11 11 0 0 0 33.53 18.5Z'/%3E%3Ccircle cx='24' cy='24' r='9.6' fill='%23fff'/%3E%3Ccircle cx='24' cy='24' r='8.2' fill='%23EA4335'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.pf-brand .mark { width: 30px; height: 30px; border-radius: 0; display: inline-block; }
+.pf-brand .mark i { display: none; }
 .pf-wrap h1 { font-size: 26px; font-weight: 500; margin: 0 0 32px; }
 .pf-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-bottom: 30px; }
 .pf-card { width: 132px; background: transparent; border: 0; padding: 10px 6px; border-radius: 12px; cursor: pointer; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .pf-card:hover, .pf-card.on { background: rgba(128, 128, 128, .14); }
 .pf-avatar { width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 34px; font-weight: 500; }
+.pf-logo { background-color: #fff; background-size: 58%; box-shadow: 0 1px 3px rgba(60, 64, 67, .25); }
 .pf-add .pf-plus { background: transparent; border: 2px dashed #9aa0a6; color: #9aa0a6; font-size: 40px; font-weight: 300; }
 .pf-name { font-size: 14px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf-cur { font-size: 11px; color: #1a73e8; }
+.pf-empty { margin: -10px 0 26px; font-size: 13px; color: var(--cr-text-2, #5f6368); }
 .pf-foot { display: flex; justify-content: center; }
 .pf-switch { width: 18px; height: 18px; accent-color: #1a73e8; }
