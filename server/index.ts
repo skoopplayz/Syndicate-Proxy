@@ -88,6 +88,30 @@ app.get("/config.json", async (req, reply) => {
 
 app.get("/healthz", async () => ({ ok: true, service: "syndicate-proxy", abhi: Boolean(guard), build: buildId }));
 
+// ---- Chrome Web Store CRX download ------------------------------------
+// Fetches the extension file from the Web Store update service and passes it
+// to Sapphire in the browser. Only known-good catalogs call this, but the id
+// is still validated here.
+app.get("/api/crx/:id", async (req, reply) => {
+  const id = String((req.params as any).id || "");
+  if (!/^[a-p]{32}$/.test(id)) return reply.code(400).send({ error: "bad extension id" });
+  const x = `id=${id}&installsource=ondemand&uc`;
+  const url = `https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx2,crx3&prodversion=9999.0.0.0&x=${encodeURIComponent(x)}`;
+  try {
+    const res = await fetch(url, { redirect: "follow" });
+    if (!res.ok || !res.body) return reply.code(502).send({ error: "store fetch failed: " + res.status });
+    const buf = new Uint8Array(await res.arrayBuffer());
+    const magic = String.fromCharCode(buf[0] || 0, buf[1] || 0, buf[2] || 0, buf[3] || 0);
+    if (buf.length < 1000 || (magic !== "Cr24" && magic !== "Crx2" && magic !== "PK\x03\x04")) {
+      return reply.code(502).send({ error: "store did not return a CRX" });
+    }
+    reply.header("content-type", "application/x-chrome-extension").header("cache-control", "public, max-age=86400");
+    return reply.send(Buffer.from(buf));
+  } catch (err: any) {
+    return reply.code(502).send({ error: "store fetch error: " + (err?.message || err) });
+  }
+});
+
 app.setNotFoundHandler(async (req, reply) => {
   if (req.method === "GET" && !path.extname(req.url.split("?")[0])) {
     return reply.type("text/html; charset=utf-8").sendFile("index.html");
