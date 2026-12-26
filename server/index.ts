@@ -76,6 +76,52 @@ app.post("/api/ai", async (req, reply) => {
   }
 });
 
+// Chrome Web Store live search: reads the official search results page.
+const searchCache = new Map<string, { at: number; results: any[] }>();
+function decodeEntities(t: string) {
+  return t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#x27;/g, "'").replace(/&nbsp;/g, " ");
+}
+app.get("/api/store/search", async (req, reply) => {
+  const q = String((req.query as any).q || "").trim().slice(0, 80);
+  if (!q) return { results: [] };
+  const key = q.toLowerCase();
+  const hit = searchCache.get(key);
+  if (hit && Date.now() - hit.at < 600000) return { results: hit.results };
+  try {
+    const res = await fetch("https://chromewebstore.google.com/search/" + encodeURIComponent(q) + "?hl=en", {
+      headers: { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", "accept-language": "en-US,en;q=0.9" },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return reply.code(502).send({ error: "store search failed " + res.status });
+    const html = await res.text();
+    const results: any[] = [];
+    const seen = new Set<string>();
+    for (const part of html.split('data-item-id="').slice(1)) {
+      const id = part.slice(0, 32);
+      if (!/^[a-p]{32}$/.test(id) || seen.has(id)) continue;
+      const block = part.slice(0, 6000);
+      const nameM = block.match(/<h2[^>]*>([\s\S]*?)<\/h2>/);
+      if (!nameM) continue;
+      const name = decodeEntities(nameM[1].replace(/<[^>]+>/g, "").trim());
+      if (!name) continue;
+      let icon = "";
+      const imgs = block.match(/src="https:\/\/lh3\.googleusercontent\.com\/[^"]+"/g) || [];
+      for (const im of imgs) {
+        const src = im.slice(5, -1);
+        const tail = src.split("=").pop() || "";
+        if (/^s\d+$/.test(tail)) { icon = src.replace(/=s\d+$/, "=s128"); break; }
+      }
+      seen.add(id);
+      results.push({ id, name, icon, author: "Chrome Web Store", desc: "", category: "Chrome Web Store", mv: 3 });
+      if (results.length >= 18) break;
+    }
+    searchCache.set(key, { at: Date.now(), results });
+    return { results };
+  } catch (err: any) {
+    return reply.code(502).send({ error: "store search error: " + (err?.message || err) });
+  }
+});
+
 // Chrome Web Store CRX download
 app.get("/api/crx/:id", async (req, reply) => {
   const id = String((req.params as any).id || "");
