@@ -189,15 +189,26 @@
     u.value = "syndicate://newtab/";
     u.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
   }
+  function pickerStartup() { try { return localStorage.getItem("syndicate.pickerStartup") !== "0"; } catch (e) { return true; } }
+  function setPickerStartup(on) { try { localStorage.setItem("syndicate.pickerStartup", on ? "1" : "0"); } catch (e) {} }
+  var PF_PLUS = '<svg class="pf-plus-ic" viewBox="0 0 74 74" aria-hidden="true"><circle class="pf-plus-bg" cx="37" cy="37" r="37"/><path class="pf-plus-fg" d="M37 46.435a1.572 1.572 0 0 1-1.573-1.573v-6.29h-6.29a1.572 1.572 0 1 1 0-3.145h6.29v-6.29a1.572 1.572 0 1 1 3.145 0v6.29h6.29a1.572 1.572 0 1 1 0 3.145h-6.29v6.29A1.572 1.572 0 0 1 37 46.435Z"/></svg>';
+  var PF_GUEST = '<svg class="pf-guest-ic" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4.5 14.395a8.054 8.054 0 0 1 2.582-1.426 9.454 9.454 0 0 1 5.836-.012 7.729 7.729 0 0 1 2.582 1.438V4.5h-11Zm7.625-3.774A2.91 2.91 0 0 0 13 8.496c0-.832-.293-1.539-.879-2.121A2.91 2.91 0 0 0 9.996 5.5c-.832 0-1.539.293-2.121.879A2.91 2.91 0 0 0 7 8.504c0 .832.293 1.539.879 2.121a2.91 2.91 0 0 0 2.125.875c.832 0 1.539-.293 2.121-.879ZM4.5 17c-.414 0-.766-.148-1.059-.441A1.443 1.443 0 0 1 3 15.5v-11c0-.414.148-.766.441-1.059A1.443 1.443 0 0 1 4.5 3h11c.414 0 .766.148 1.059.441.293.293.441.645.441 1.059v11c0 .414-.148.766-.441 1.059A1.443 1.443 0 0 1 15.5 17Zm1.02-1.5h8.96a7.261 7.261 0 0 0-2.105-1.113A7.38 7.38 0 0 0 10 14c-.82 0-1.61.129-2.363.387A7.584 7.584 0 0 0 5.52 15.5Zm3.418-5.938A1.442 1.442 0 0 1 8.5 8.5c0-.418.145-.77.438-1.063A1.442 1.442 0 0 1 10 7c.418 0 .77.145 1.063.438.292.292.437.644.437 1.062 0 .418-.145.77-.438 1.063A1.442 1.442 0 0 1 10 10c-.418 0-.77-.145-1.063-.438ZM10 8.5Z"/></svg>';
   function mountProfiles(el) {
     var list = getProfiles();
-    var cur = activeProfile();
-    el.innerHTML = '<div class="pf-wrap"><div class="pf-brand"><span class="mark"><i></i></span>Syndicate</div><h1>Who&#39;s using Syndicate?</h1>' +
-      '<div class="pf-grid">' + list.map(function (p, i) {
-        return '<button class="pf-card' + (cur && cur === p.name ? " on" : "") + '" data-pf-pick="' + i + '"><span class="pf-avatar pf-logo" role="img" aria-label="Chromium logo"></span><span class="pf-name">' + esc(p.name) + '</span>' + (cur && cur === p.name ? '<span class="pf-cur">Current</span>' : '') + '</button>';
-      }).join("") + '<button class="pf-card pf-add" data-pf-add><span class="pf-avatar pf-plus">+</span><span class="pf-name">Add profile</span></button></div>' +
-      (list.length ? "" : '<div class="pf-empty">No profiles yet. Add a profile to get started.</div>') +
-      '<div class="pf-foot"><button class="btn plain" data-pf-guest>Browse as guest</button></div></div>';
+    var startup = pickerStartup();
+    el.innerHTML = '<div class="pf-app">' +
+      '<div class="pf-main"><div class="pf-center">' +
+        '<div class="pf-head"><span class="pf-logo" role="img" aria-label="Chrome"></span>' +
+          '<h1 class="pf-title">Who&#39;s using Syndicate?</h1>' +
+          '<p class="pf-sub">Use different profiles in Syndicate to separate work and personal browsing, or for different people who use this device.</p></div>' +
+        '<div class="pf-grid">' + list.map(function (p, i) {
+          return '<button class="pf-card" data-pf-pick="' + i + '" title="' + esc(p.name) + '"><span class="pf-avatar" role="img" aria-label="Chrome logo"></span><span class="pf-name">' + esc(p.name) + '</span></button>';
+        }).join("") +
+        '<button class="pf-add" data-pf-add aria-label="Add profile"><span class="pf-add-label">Add</span>' + PF_PLUS + '</button></div>' +
+      '</div></div>' +
+      '<div class="pf-footer"><button class="pf-guest" data-pf-guest>' + PF_GUEST + 'Guest mode</button>' +
+        (list.length >= 2 ? '<label class="pf-startup"><span>Show on startup</span><input type="checkbox" data-pf-startup' + (startup ? " checked" : "") + '></label>' : '') +
+      '</div></div>';
     el.querySelectorAll("[data-pf-pick]").forEach(function (b) {
       b.addEventListener("click", function () {
         var p = getProfiles()[Number(b.getAttribute("data-pf-pick"))];
@@ -210,8 +221,7 @@
       var name = window.prompt("Profile name");
       if (!name || !name.trim()) return;
       var list2 = getProfiles();
-      var colors = ["#1a73e8", "#d93025", "#188038", "#f29900", "#9334e6", "#12b5cb"];
-      list2.push({ id: "p" + Date.now(), name: name.trim().slice(0, 40), color: colors[list2.length % colors.length] });
+      list2.push({ id: "p" + Date.now(), name: name.trim().slice(0, 40) });
       saveProfiles(list2);
       mountProfiles(el);
     });
@@ -219,6 +229,8 @@
       try { localStorage.removeItem("syndicate.profileName"); sessionStorage.setItem("syndicate.started", "1"); } catch (e) {}
       goNewTab();
     });
+    var s = el.querySelector("[data-pf-startup]");
+    if (s) s.addEventListener("change", function () { setPickerStartup(s.checked); });
   }
   function profilesPage() {
     var panes = document.querySelectorAll("#viewport .pane.active .page");
@@ -235,6 +247,7 @@
   function startAtProfiles() {
     try {
       if (sessionStorage.getItem("syndicate.started")) return;
+      if (!pickerStartup()) { sessionStorage.setItem("syndicate.started", "1"); return; }
       var ntp = document.querySelector("#viewport .pane.active .ntp");
       if (!ntp) return;
       var u = document.getElementById("urlbar");
