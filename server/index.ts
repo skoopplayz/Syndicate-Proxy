@@ -1,4 +1,4 @@
-// Syndicate Proxy server: Bun + Fastify + Wisp relay + Kyro-Cloud (Ottaplay) proxy.
+// Syndicate Proxy server: Bun + Fastify + Wisp relay + Kyro-Cloud and stratus-api (Ottaplay) proxies.
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
 import { server as wisp } from "@mercuryworkshop/wisp-js/server";
@@ -16,6 +16,9 @@ const HOST = process.env.HOST || "0.0.0.0";
 const trustProxy = process.env.TRUST_PROXY === "1" || process.env.TRUST_PROXY === "true";
 const WISP_VERSION = process.env.WISP_VERSION || "2";
 const KYRO_PORT = Number(process.env.KYRO_PORT || 3012);
+const STRATUS_PORT = Number(process.env.STRATUS_PORT || 3001);
+const STRATUS_DIR = process.env.STRATUS_DIR || "/opt/stratus";
+const STRATUS_API_KEY = process.env.STRATUS_API_KEY || "sk_live_name_here";
 const buildId = process.env.BUILD_ID || "dev";
 const app = Fastify({ logger: false, trustProxy });
 
@@ -55,6 +58,44 @@ async function proxyKyro(req: any, reply: any) {
 for (const url of ["/kyro", "/kyro/*", "/otta/*"]) {
   app.route({ method: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], url, handler: proxyKyro });
 }
+
+// stratus-api (RaccoonGame) proxy: account pool, session launch, signalling relay.
+let stratusGames: any = null;
+app.get("/cloud/games", async (req, reply) => {
+  if (!stratusGames) {
+    try { stratusGames = JSON.parse(await Bun.file(path.join(STRATUS_DIR, "cloud.json")).text()); }
+    catch { return reply.code(503).send({ error: "Stratus game list is not available" }); }
+  }
+  return stratusGames;
+});
+async function proxyStratus(req: any, reply: any) {
+  try {
+    const headers: any = {
+      "content-type": "application/json",
+      "x-api-key": STRATUS_API_KEY,
+      host: String(req.headers.host || ""),
+      "x-forwarded-proto": String(req.headers["x-forwarded-proto"] || "https"),
+    };
+    const init: any = { method: req.method, headers, signal: AbortSignal.timeout(900000) };
+    if (req.method !== "GET" && req.method !== "HEAD") init.body = JSON.stringify(req.body ?? {});
+    const r = await fetch(`http://127.0.0.1:${STRATUS_PORT}${req.raw.url}`, init);
+    reply.hijack();
+    reply.raw.writeHead(r.status, { "content-type": r.headers.get("content-type") || "application/json", "cache-control": "no-cache" });
+    if (r.body) {
+      const reader = (r.body as any).getReader();
+      for (;;) { const { done, value } = await reader.read(); if (done) break; reply.raw.write(Buffer.from(value)); }
+    }
+    reply.raw.end();
+  } catch { if (!reply.raw.headersSent) reply.code(502).send({ error: "Stratus backend is not running" }); }
+}
+app.route({ method: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], url: "/cloud/v1/*", handler: proxyStratus });
+app.get("/api/cloud/embed-data", async (req, reply) => {
+  try {
+    const q = (req.raw.url || "").split("?")[1] || "";
+    const r = await fetch(`http://127.0.0.1:${STRATUS_PORT}/cloud/v1/embed-data?${q}`);
+    return reply.code(r.status).header("content-type", "application/json").send(await r.text());
+  } catch { return reply.code(502).send({ error: "Stratus backend is not running" }); }
+});
 
 // AI page: free text completion through Pollinations (no API key needed).
 app.post("/api/ai", async (req, reply) => {
@@ -199,9 +240,10 @@ server.on("upgrade", async (req: any, socket: any, head: any) => {
   const url: string = req.url || "";
   if (url.startsWith("/wisp/")) {
     try { (wisp as any).routeRequest(req, socket, head); } catch (err) { console.error("wisp upgrade failed", err); socket.destroy(); }
-  } else if (url.startsWith("/otta/") || url.startsWith("/kyro/")) {
-    // Kyro-Cloud WebRTC signalling socket: pipe raw to the Kyro server.
-    const conn = net.connect(KYRO_PORT, "127.0.0.1", () => {
+  } else if (url.startsWith("/otta/") || url.startsWith("/kyro/") || url.startsWith("/cloud/")) {
+    // WebRTC signalling socket: pipe raw to the Kyro (3012) or Stratus (3001) backend.
+    const port = url.startsWith("/cloud/") ? STRATUS_PORT : KYRO_PORT;
+    const conn = net.connect(port, "127.0.0.1", () => {
       const headers = Object.entries(req.headers || {}).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join("\r\n");
       conn.write(`${req.method} ${req.url} HTTP/${req.httpVersion}\r\n${headers}\r\n\r\n`);
       if (head && head.length) conn.write(head);

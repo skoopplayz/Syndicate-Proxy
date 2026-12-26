@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ottaplay via Stratus</title>
+<style>
+:root{color-scheme:dark light}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#e8eaed}
+header{position:sticky;top:0;display:flex;gap:12px;align-items:center;padding:14px 20px;background:#0f1115ee;backdrop-filter:blur(8px);border-bottom:1px solid #242833}
+h1{font-size:18px;margin:0 12px 0 0;font-weight:600}
+input{flex:1;max-width:420px;height:40px;border-radius:20px;border:1px solid #333a48;background:#171b23;color:inherit;padding:0 16px;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:20px}
+.card{background:#171b23;border:1px solid #242833;border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;color:inherit;font:inherit;padding:0}
+.card:hover{border-color:#8ab4f8}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#222}
+.card .t{padding:10px 12px 12px}
+.card .n{font-weight:600;font-size:14px;margin-bottom:4px}
+.card .k{color:#9aa0a6;font-size:12px}
+#status{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0f1115e6;backdrop-filter:blur(6px);z-index:5;text-align:center;padding:24px}
+#status.on{display:flex}
+#status .box{max-width:520px}
+#status h2{margin:0 0 8px;font-size:20px}
+#status p{color:#9aa0a6;margin:0}
+.err{color:#f28b82}
+</style></head>
+<body>
+<header><h1>Ottaplay · Stratus</h1><input id="q" placeholder="Search games" aria-label="Search games"><span id="count" style="color:#9aa0a6"></span></header>
+<div class="grid" id="grid"></div>
+<div id="status"><div class="box"><h2 id="st">Starting…</h2><p id="sd">Creating a fresh account and finding a stream.</p></div></div>
+<script>
+var games=[], grid=document.getElementById('grid'), q=document.getElementById('q'), count=document.getElementById('count');
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]});}
+function draw(){var t=q.value.trim().toLowerCase();var list=games.filter(function(g){return !t||(g.name||'').toLowerCase().includes(t)||(g.game_key||'').toLowerCase().includes(t);});
+count.textContent=list.length+' games';
+grid.innerHTML=list.map(function(g){return '<button class="card" data-key="'+esc(g.game_key)+'"><img loading="lazy" src="'+esc(g.image)+'" alt=""><div class="t"><div class="n">'+esc(g.name)+'</div><div class="k">'+esc(g.game_key)+'</div></div></button>';}).join('');}
+fetch('/cloud/games').then(function(r){return r.json();}).then(function(d){games=Array.isArray(d)?d:(d.games||[]);draw();}).catch(function(e){grid.innerHTML='<p class="err">Could not load games: '+esc(e.message)+'</p>';});
+q.addEventListener('input',draw);
+function setStatus(title,text,isErr){var b=document.getElementById('status');b.classList.add('on');document.getElementById('st').textContent=title;var d=document.getElementById('sd');d.textContent=text||'';d.className=isErr?'err':'';}
+var STATUS={creating_account:'Creating a fresh account…',account_ready:'Account ready. Requesting the game…',requesting_game:'Requesting the game…',finished_queue:'Game is ready. Starting stream…'};
+grid.addEventListener('click',function(ev){
+  var c=ev.target.closest('.card'); if(!c) return;
+  var key=c.getAttribute('data-key'); setStatus('Connecting…','Opening a session for '+key+'.');
+  fetch('/cloud/v1/createSession',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({game_key:key})})
+  .then(function(res){ if(!res.ok||!res.body) return res.text().then(function(t){throw new Error(t||('HTTP '+res.status));});
+    var reader=res.body.getReader(), dec=new TextDecoder(), buf='';
+    function pump(){return reader.read().then(function(r){ if(r.done) throw new Error('Session stream ended.'); buf+=dec.decode(r.value,{stream:true}); var lines=buf.split('\n'); buf=lines.pop();
+      for(var i=0;i<lines.length;i++){ if(!lines[i].trim()) continue; var m=JSON.parse(lines[i]);
+        if(m.status==='error') throw new Error(m.error||'Session error');
+        setStatus(STATUS[m.status]||m.status,'Session '+String(m.uuid||'').slice(0,8)+' · queue position '+(m.queue_pos||'-'));
+        if(m.status==='finished_queue'){ return m.uuid; }
+      } return pump(); }); }
+    return pump();
+  }).then(function(uuid){ setStatus('Starting stream…','Launching the game.'); return fetch('/cloud/v1/startGame',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({uuid:uuid})}).then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error(t||('HTTP '+r.status));}); location.href='/cloud/v1/embed?id='+encodeURIComponent(uuid); }); })
+  .catch(function(e){ setStatus('Could not launch',String(e.message||e),true); });
+});
+</script></body></html>

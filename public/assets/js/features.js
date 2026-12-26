@@ -26,6 +26,7 @@
     ["Photopea", "https://www.photopea.com/", "Image editor."],
     ["Figma", "https://www.figma.com/", "Design and prototype."],
   ];
+  var OFFHOST = ["syndicate-proxy.onrender.com"];
   var GAME_SOURCES = [
     ["Play instantly", [
       ["2048", "https://play2048.co/", "Join the tiles and reach 2048."],
@@ -47,6 +48,7 @@
     ]],
     ["Cloud gaming", [
       ["Ottaplay (Kyro Cloud)", "https://syndicate-proxy.onrender.com/kyro/launcher.html", "Stream games through Kyro Cloud."],
+      ["Ottaplay (Stratus)", "https://syndicate-proxy.onrender.com/stratus.html", "RaccoonGame sessions through Stratus."],
       ["Xbox Cloud Gaming", "https://www.xbox.com/play", "Xbox games on any screen."],
       ["GeForce NOW", "https://play.geforcenow.com/", "Stream your PC games."],
       ["Amazon Luna", "https://luna.amazon.com/", "Cloud games from Amazon."],
@@ -98,10 +100,11 @@
     var c = ev.target && ev.target.closest ? ev.target.closest("[data-url]") : null;
     if (!c) return;
     var u = c.getAttribute("data-url") || "";
-    if (u.indexOf("/kyro/launcher.html") < 0) return;
+    var h = host(u);
+    if (OFFHOST.indexOf(h) < 0) return;
     ev.preventDefault();
     ev.stopImmediatePropagation();
-    window.open(location.origin + "/kyro/launcher.html", "_blank", "noopener");
+    window.open(location.origin + (window.location.hostname === h ? new URL(u).pathname : new URL(u).pathname), "_blank", "noopener");
   }, true);
   var timer = 0;
   function schedule() { clearTimeout(timer); timer = setTimeout(inject, 60); }
