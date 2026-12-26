@@ -6,6 +6,7 @@ import path from "node:path";
 import net from "node:net";
 import tls from "node:tls";
 import { existsSync } from "node:fs";
+import { getIPv4 } from "./net";
 
 const root = path.resolve(import.meta.dir, "..");
 const publicDir = path.join(root, "public");
@@ -201,16 +202,30 @@ app.get("/api/suggest", async (req, reply) => {
   const hit = suggestCache.get(key);
   if (hit && Date.now() - hit.at < 600000) return { q, suggestions: hit.list };
   try {
-    const res = await fetch("https://duckduckgo.com/ac/?q=" + encodeURIComponent(q) + "&type=list", {
-      headers: {
-        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
-        "accept": "application/json, text/javascript, */*; q=0.01",
-        "referer": "https://duckduckgo.com/",
-      },
-      signal: AbortSignal.timeout(6000),
-    });
-    if (!res.ok) return reply.code(502).send({ error: "suggest failed " + res.status });
-    const raw: any = await res.json();
+    const url = "https://duckduckgo.com/ac/?q=" + encodeURIComponent(q) + "&type=list";
+    const headers: Record<string, string> = {
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+      "accept": "application/json, text/javascript, */*; q=0.01",
+      "referer": "https://duckduckgo.com/",
+    };
+    let text = "";
+    let lastErr = "";
+    // Prefer an IPv4-only connection (servers without IPv6 routes can hang on IPv6-first hosts).
+    try {
+      const r4 = await getIPv4(url, 6000, headers);
+      if (r4.status >= 200 && r4.status < 300) text = r4.body.toString("utf8");
+      else lastErr = "IPv4 status " + r4.status;
+    } catch (e: any) { lastErr = String(e?.message || e); }
+    if (!text) {
+      try {
+        const res = await fetch(url, { headers, signal: AbortSignal.timeout(6000) });
+        if (res.ok) text = await res.text();
+        else lastErr = "status " + res.status;
+      } catch (e: any) { lastErr = String(e?.message || e); }
+    }
+    if (!text) return reply.code(502).send({ error: "suggest failed: " + lastErr });
+    let raw: any;
+    try { raw = JSON.parse(text); } catch { return reply.code(502).send({ error: "suggest bad response" }); }
     // type=list answers [query, [suggestion, ...]]; the default form answers [{phrase}, ...].
     const arr: any[] = Array.isArray(raw) ? (raw.length === 2 && Array.isArray(raw[1]) ? raw[1] : raw) : [];
     const list: string[] = [];
