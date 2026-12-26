@@ -1,22 +1,86 @@
-/* Chromium-style profile picker (startup page) */
-.pf-page { display: flex; justify-content: center; align-items: flex-start; padding: 56px 20px 24px; overflow: auto; }
-.pf-wrap { width: 100%; max-width: 720px; text-align: center; }
-.pf-brand { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 600; margin-bottom: 10px; }
-/* Official Chromium logo (same art as the New Tab wordmark). */
-.pf-brand .mark, .pf-logo {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M5.81 13.5A21 21 0 0 1 42.19 13.5L33.53 18.5A11 11 0 0 0 14.47 18.5Z'/%3E%3Cpath fill='%23D93025' d='M24 45A21 21 0 0 1 5.81 34.5L14.47 29.5A11 11 0 0 0 24 35Z'/%3E%3Cpath fill='%23B3261E' d='M42.19 13.5A21 21 0 0 1 24 45L24 35A11 11 0 0 0 33.53 18.5Z'/%3E%3Ccircle cx='24' cy='24' r='9.6' fill='%23fff'/%3E%3Ccircle cx='24' cy='24' r='8.2' fill='%23EA4335'/%3E%3C/svg%3E") center / contain no-repeat;
+/* Chrome-style profile picker (startup page).
+   Layout and sizes follow Chrome's refreshed profile picker. */
+.pf-page { overflow: hidden; }
+.pf-app {
+  /* Official Chrome logo (google.com/chrome). */
+  --pf-chrome-logo: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20xmlns%3Axlink%3D%22http%3A%2F%2Fwww.w3.org%2F1999%2Fxlink%22%20viewBox%3D%220%200%2048%2048%22%20height%3D%2248%22%20width%3D%2248%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%223.2173%22%20y1%3D%2215%22%20x2%3D%2244.7812%22%20y2%3D%2215%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d93025%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ea4335%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22b%22%20x1%3D%2220.7219%22%20y1%3D%2247.6791%22%20x2%3D%2241.5039%22%20y2%3D%2211.6837%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fcc934%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fbbc04%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22c%22%20x1%3D%2226.5981%22%20y1%3D%2246.5015%22%20x2%3D%225.8161%22%20y2%3D%2210.506%22%20gradientUnits%3D%22userSpaceOnUse%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231e8e3e%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2334a853%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2223.9947%22%20r%3D%2212%22%20style%3D%22fill%3A%23fff%22%2F%3E%3Cpath%20d%3D%22M3.2154%2C36A24%2C24%2C0%2C1%2C0%2C12%2C3.2154%2C24%2C24%2C0%2C0%2C0%2C3.2154%2C36ZM34.3923%2C18A12%2C12%2C0%2C1%2C1%2C18%2C13.6077%2C12%2C12%2C0%2C0%2C1%2C34.3923%2C18Z%22%20style%3D%22fill%3Anone%22%2F%3E%3Cpath%20d%3D%22M24%2C12H44.7812a23.9939%2C23.9939%2C0%2C0%2C0-41.5639.0029L13.6079%2C30l.0093-.0024A11.9852%2C11.9852%2C0%2C0%2C1%2C24%2C12Z%22%20style%3D%22fill%3Aurl(%23a)%22%2F%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%229.5%22%20style%3D%22fill%3A%231a73e8%22%2F%3E%3Cpath%20d%3D%22M34.3913%2C30.0029%2C24.0007%2C48A23.994%2C23.994%2C0%2C0%2C0%2C44.78%2C12.0031H23.9989l-.0025.0093A11.985%2C11.985%2C0%2C0%2C1%2C34.3913%2C30.0029Z%22%20style%3D%22fill%3Aurl(%23b)%22%2F%3E%3Cpath%20d%3D%22M13.6086%2C30.0031%2C3.218%2C12.006A23.994%2C23.994%2C0%2C0%2C0%2C24.0025%2C48L34.3931%2C30.0029l-.0067-.0068a11.9852%2C11.9852%2C0%2C0%2C1-20.7778.007Z%22%20style%3D%22fill%3Aurl(%23c)%22%2F%3E%3C%2Fsvg%3E");
+  --pf-card-bg: #f8f9fa;
+  --pf-card-hover: #f1f3f4;
+  --pf-add-border: #dadce0;
+  --pf-plus-bg: #f1f3f4;
+  --pf-plus-fg: #5f6368;
+  --pf-switch-off: #bdc1c6;
+  --pf-switch-thumb: #fff;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--cr-bg);
+  color: var(--cr-text);
 }
-.pf-brand .mark { width: 30px; height: 30px; border-radius: 0; display: inline-block; }
-.pf-brand .mark i { display: none; }
-.pf-wrap h1 { font-size: 26px; font-weight: 500; margin: 0 0 32px; }
-.pf-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; margin-bottom: 30px; }
-.pf-card { width: 132px; background: transparent; border: 0; padding: 10px 6px; border-radius: 12px; cursor: pointer; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.pf-card:hover, .pf-card.on { background: rgba(128, 128, 128, .14); }
-.pf-avatar { width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 34px; font-weight: 500; }
-.pf-logo { background-color: #fff; background-size: 58%; box-shadow: 0 1px 3px rgba(60, 64, 67, .25); }
-.pf-add .pf-plus { background: transparent; border: 2px dashed #9aa0a6; color: #9aa0a6; font-size: 40px; font-weight: 300; }
-.pf-name { font-size: 14px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pf-cur { font-size: 11px; color: #1a73e8; }
-.pf-empty { margin: -10px 0 26px; font-size: 13px; color: var(--cr-text-2, #5f6368); }
-.pf-foot { display: flex; justify-content: center; }
+.pf-main { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; padding: 30px 20px 20px; }
+.pf-center { margin: auto; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 30px; }
+.pf-head { max-width: 490px; text-align: center; }
+.pf-logo { display: block; width: 44px; height: 44px; margin: 0 auto; background: var(--pf-chrome-logo) center / contain no-repeat; }
+.pf-title { font-size: 30px; line-height: 38px; font-weight: 400; margin: 20px 0; color: var(--cr-text); }
+.pf-sub { margin: 0; font-size: 15px; line-height: 22px; color: var(--cr-text-2); }
+.pf-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; max-width: 736px; }
+.pf-card {
+  position: relative; width: 162px; height: 178px; flex: 0 0 162px;
+  border-radius: 8px; background: var(--pf-card-bg);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cr-text); font: inherit; transition: background-color .1s;
+}
+.pf-card:hover { background: var(--pf-card-hover); }
+.pf-card:focus-visible { outline: 2px solid var(--cr-blue); outline-offset: 2px; }
+.pf-avatar { width: 74px; height: 74px; border-radius: 50%; background: #fff var(--pf-chrome-logo) center / contain no-repeat; }
+.pf-name {
+  position: absolute; left: 0; right: 0; bottom: 16px; height: 20px; line-height: 20px;
+  padding: 0 16px; font-size: 15px; font-weight: 500; text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.pf-add {
+  position: relative; width: 162px; height: 178px; flex: 0 0 162px;
+  border-radius: 8px; background: transparent; border: 1px dashed var(--pf-add-border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--cr-text); font: inherit; transition: background-color .1s;
+}
+.pf-add:hover { background: var(--pf-card-hover); }
+.pf-add-label { position: absolute; top: 16px; left: 0; right: 0; height: 20px; line-height: 20px; font-size: 15px; font-weight: 500; text-align: center; }
+.pf-plus-ic { width: 74px; height: 74px; display: block; }
+.pf-plus-bg { fill: var(--pf-plus-bg); }
+.pf-plus-fg { fill: var(--pf-plus-fg); }
+.pf-footer { display: flex; align-items: center; gap: 16px; padding: 40px; }
+.pf-guest {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px;
+  border-radius: 18px; color: var(--cr-blue); font-size: 15px; font-weight: 500;
+}
+.pf-guest:hover { background: color-mix(in srgb, var(--cr-blue) 10%, transparent); }
+.pf-guest-ic { width: 20px; height: 20px; flex: 0 0 20px; }
+.pf-startup { display: inline-flex; align-items: center; gap: 14px; margin-left: auto; font-size: 15px; color: var(--cr-text-2); cursor: pointer; user-select: none; }
+.pf-startup input {
+  appearance: none; -webkit-appearance: none; position: relative;
+  width: 34px; height: 20px; flex: 0 0 34px; margin: 0; border-radius: 10px;
+  background: var(--pf-switch-off); cursor: pointer; transition: background-color .15s;
+}
+.pf-startup input::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--pf-switch-thumb); transition: transform .15s;
+}
+.pf-startup input:checked { background: var(--cr-blue); }
+.pf-startup input:checked::after { transform: translateX(14px); }
 .pf-switch { width: 18px; height: 18px; accent-color: #1a73e8; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pf-app {
+    --pf-card-bg: #292a2d; --pf-card-hover: #3c4043; --pf-add-border: #5f6368;
+    --pf-plus-bg: #3c4043; --pf-plus-fg: #9aa0a6; --pf-switch-off: #5f6368; --pf-switch-thumb: #e8eaed;
+  }
+  :root:not([data-theme="light"]) .pf-startup input:checked { background: #8ab4f8; }
+  :root:not([data-theme="light"]) .pf-startup input:checked::after { background: #202124; }
+}
+:root[data-theme="dark"] .pf-app {
+  --pf-card-bg: #292a2d; --pf-card-hover: #3c4043; --pf-add-border: #5f6368;
+  --pf-plus-bg: #3c4043; --pf-plus-fg: #9aa0a6; --pf-switch-off: #5f6368; --pf-switch-thumb: #e8eaed;
+}
+:root[data-theme="dark"] .pf-startup input:checked { background: #8ab4f8; }
+:root[data-theme="dark"] .pf-startup input:checked::after { background: #202124; }
