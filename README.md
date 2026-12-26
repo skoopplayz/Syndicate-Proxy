@@ -50,8 +50,9 @@ The repo ships a [Render Blueprint](render.yaml):
    `node src/server.js`, health check `/healthz`, and generates `ABHI_SECRET` automatically.
 3. Set `ABHI_PANEL_PASSWORD` if you want the abhi panel, then deploy.
 
-Render runs `pnpm install` (dependencies are pinned in `package.json`; the bare-mux patch is included)
-and then `pnpm build`, which hydrates upstream files and builds the obfuscated `dist/`.
+Render runs `pnpm install` (dependencies are pinned in `package.json`) and then `pnpm build`, which
+hydrates the upstream files, re-applies the upstream bare-mux worker-recovery fix to `node_modules`,
+and builds the obfuscated `dist/`.
 
 ## Run locally
 
@@ -65,7 +66,7 @@ ABHI_SECRET=change-me-please-0123456789 pnpm start
 
 Useful commands:
 
-- `pnpm hydrate` – download the pinned upstream files (`UseInterstellar/Interstellar@825340d`) and patch `src/build.js`.
+- `pnpm hydrate` – download the pinned upstream files (`UseInterstellar/Interstellar@825340d`), patch `src/build.js`, and patch bare-mux in `node_modules`.
 - `ABHI_DISABLED=1 pnpm start` – run without the abhi check screen (for preview screenshots/tests).
 - `pnpm build:netlify` / `pnpm build:cloudflare-pages` / `pnpm build:workers` – the upstream alternative targets still work (static hosts fall back to a configurable Wisp URL).
 
@@ -82,7 +83,8 @@ Syndicate Proxy is a redesign overlay on Interstellar `825340d`:
   icons, favicons, decoy pages, Font Awesome webfonts, theme CSS, JSON catalogs, the
   remaining scripts, worker/filtering code, `config.js`, and `src/build.js` (patched with
   this project's two changes: 12 page-route literals and opaque-routing of `href="/..."` links).
-  Files already present in the repo are never overwritten.
+  Files already present in the repo are never overwritten. Hydrate also applies the upstream
+  bare-mux@2.1.9 worker-recovery fix directly to `node_modules` after install.
 
 The upstream build then randomises asset paths, page routes, vendor chunks and proxy scopes,
 obfuscates HTML/JS, and verifies the result before `dist/` is written.

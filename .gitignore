@@ -17,6 +17,7 @@ static/decoy/*
 static/favicon.ico
 static/favicon.png
 src/build.js
+patches/
 vendor/
 .hydrate-test/
 

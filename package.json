@@ -57,9 +57,6 @@
       "fast-uri@<3.1.9": "3.1.9",
       "brace-expansion@<1.1.22": "1.1.22",
       "proxy-addr@<2.0.8": "2.0.8"
-    },
-    "patchedDependencies": {
-      "@mercuryworkshop/bare-mux@2.1.9": "patches/@mercuryworkshop__bare-mux@2.1.9.patch"
     }
   },
   "description": "Clean ungoogled Chromium-style web proxy UI, built on the open-source Interstellar project."

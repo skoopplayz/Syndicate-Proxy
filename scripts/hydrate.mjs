@@ -16,7 +16,7 @@
 //
 // Usage: node scripts/hydrate.mjs            (offline-safe: skips what is already present)
 //        HYDRATE_TARGET=some/dir node scripts/hydrate.mjs    (hydrate a copy, for tests)
-import { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import fs, { existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createGunzip } from "node:zlib";
 import { Readable, Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
@@ -37,7 +37,7 @@ const SKIP_PREFIXES = ["static/assets/media/background/", "static/assets/vendor/
 // Paths copied even though they are binary/large.
 const FORCE_PREFIXES = ["static/assets/media/icons/", "static/assets/media/favicon/", "static/decoy/"];
 
-const stats = { kept: 0, written: 0, media: 0, buildJs: 0, skipped: 0 };
+const stats = { kept: 0, written: 0, media: 0, buildJs: 0, skipped: 0, bareMux: 0 };
 
 function patchUpstreamBuild(source) {
   let out = source;
@@ -158,6 +158,44 @@ class TarStream {
   }
 }
 
+// Upstream patches bare-mux@2.1.9 so a dead SharedWorker is replaced under a fresh name.
+// The same fix is applied here directly to node_modules after install, so no binary patch file
+// has to live in this repo.
+function patchBareMux() {
+  const target = path.join(ROOT, "node_modules/@mercuryworkshop/bare-mux/dist/index.mjs");
+  if (!existsSync(target)) return;
+  let code = fs.readFileSync(target, "utf8");
+  if (code.includes("__bmRecoverName")) {
+    stats.bareMux = 1;
+    return;
+  }
+  const edits = [
+    [
+      'const e=20,t=globalThis.fetch',
+      'function __bmRecoverName(){try{return "bare-mux-worker-"+crypto.randomUUID()}catch(_){return "bare-mux-worker-"+Date.now()+"-"+Math.random().toString(36).slice(2)}}\nconst e=20,t=globalThis.fetch',
+    ],
+    ['function l(e,t){const a=new r(e,"bare-mux-worker")', 'function l(e,t,n){const w=n||"bare-mux-worker";const a=new r(e,w)'],
+    ["createChannel(e,t){if(self.clients)", "createChannel(e,t,n){if(self.clients)"],
+    [
+      'this.port=l(e,t),console.debug("bare-mux: setting localStorage bare-mux-path to",e)',
+      'this.workerPath=e,this.port=l(e,t,n),console.debug("bare-mux: setting localStorage bare-mux-path to",e)',
+    ],
+    ['localStorage.");this.port=l(e,t)}}}', 'localStorage.");this.workerPath=e,this.port=l(e,t,n)}}}'],
+    ['const a=new r(e,"bare-mux-worker");o.call(t.data.port', 'const a=new r(e,w);o.call(t.data.port'],
+    ["this.createChannel(),await this.sendMessage(e,t)", "this.createChannel(this.workerPath,!0,__bmRecoverName()),await this.sendMessage(e,t)"],
+  ];
+  for (const [from, to] of edits) {
+    if (!code.includes(from)) {
+      console.warn(`  ! bare-mux patch anchor not found (version changed?): ${from.slice(0, 40)}`);
+      return;
+    }
+    code = code.split(from).join(to);
+  }
+  fs.writeFileSync(target, code);
+  stats.bareMux = 1;
+  console.log("  + patched node_modules/@mercuryworkshop/bare-mux (worker recovery fix)");
+}
+
 async function downloadFonts() {
   const dir = path.join(ROOT, "static/assets/vendor/fontawesome/webfonts");
   for (const name of FONT_FILES) {
@@ -195,12 +233,13 @@ async function main() {
   if (tar.state !== "done") throw new Error(`hydrate: tarball ended early (state ${tar.state}, ${tar.rest.length} bytes unread)`);
 
   await downloadFonts();
+  patchBareMux();
 
   // nav.css is replaced by chrome.css in the Chromium redesign.
   rmSync(path.join(ROOT, "static/assets/css/nav.css"), { force: true });
 
   console.log(
-    `Hydration done: ${stats.written} upstream files added, ${stats.media} media files present, ${stats.kept} repo files kept, build.js ${stats.buildJs ? "hydrated + patched" : "already present"}`,
+    `Hydration done: ${stats.written} upstream files added, ${stats.media} media files present, ${stats.kept} repo files kept, build.js ${stats.buildJs ? "hydrated + patched" : "already present"}, bare-mux ${stats.bareMux ? "patched" : "not installed"}`,
   );
 
   for (const required of ["package.json", "src/build.js", "src/server.js", "static/home.html", "static/settings.html", "static/assets/css/chrome.css", "static/assets/js/chrome.js"]) {
