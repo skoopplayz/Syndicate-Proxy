@@ -1,8 +1,6 @@
-// Syndicate Proxy server: Bun + Fastify + abhi verification + Wisp relay.
+// Syndicate Proxy server: Bun + Fastify + Wisp relay.
 import Fastify from "fastify";
 import fastifyStatic from "@fastify/static";
-import { abhi } from "@astrine-works/abhi";
-import { harden } from "@astrine-works/abhi/node";
 import { server as wisp } from "@mercuryworkshop/wisp-js/server";
 import path from "node:path";
 import { existsSync } from "node:fs";
@@ -14,32 +12,17 @@ const scramjetDist = path.join(nm, "@mercuryworkshop/scramjet/dist");
 const controllerDist = path.join(nm, "@mercuryworkshop/scramjet-controller/dist");
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "0.0.0.0";
-const ABHI_DISABLED = process.env.ABHI_DISABLED === "1";
-const trustProxy = process.env.ABHI_TRUST_PROXY === "1" || process.env.ABHI_TRUST_PROXY === "true";
+const trustProxy = process.env.TRUST_PROXY === "1" || process.env.TRUST_PROXY === "true";
 const WISP_VERSION = process.env.WISP_VERSION || "2";
 const buildId = process.env.BUILD_ID || "dev";
 const app = Fastify({ logger: false, trustProxy });
 
-let guard: ReturnType<typeof abhi> | null = null;
-if (!ABHI_DISABLED) {
-  const secret = process.env.ABHI_SECRET;
-  if (!secret || secret.length < 16) {
-    console.error("ABHI_SECRET must be set (>= 16 chars) or set ABHI_DISABLED=1 for local preview.");
-    process.exit(1);
-  }
-  guard = abhi({ secret, shield: true, trustProxy, allowSearchEngines: false, title: "Syndicate", detectFilters: true, panel: process.env.ABHI_PANEL_PASSWORD ? { password: process.env.ABHI_PANEL_PASSWORD } : undefined, log: (e: any) => { if (e?.type === "block") console.log(`[abhi] block ${e.path || ""} (${e.ua || e.reason || ""})`); } });
-  await guard.preload();
-  console.log("abhi verification is on");
-}
-
 app.addHook("onRequest", async (req, reply) => {
-  if (!guard) return;
-  if (req.url === "/healthz" || req.url.startsWith("/healthz?") || req.url.startsWith("/.abhi/")) return;
-  if (reply.raw.writableEnded) return;
-  try { if (await guard.isVerified(req.raw as any)) return; } catch {}
-  const mw = guard.node();
-  await mw(req.raw as any, reply.raw as any, () => {});
-  if (reply.raw.writableEnded || reply.raw.headersSent) reply.hijack();
+  if (trustProxy) {
+    // Render terminates TLS in front of the app; keep client IP and protocol sane.
+    const proto = (req.headers["x-forwarded-proto"] as string)?.split(",")[0]?.trim();
+    if (proto) (req as any).protocol = proto;
+  }
 });
 
 if (!existsSync(publicDir)) { console.error("public/ is missing. Run `bun run build` first."); process.exit(1); }
@@ -55,9 +38,9 @@ app.get("/config.json", async (req, reply) => {
   reply.header("cache-control", "no-store");
   return { wisp: wispUrl, prefix: "/~/sj/", scramjetPath: "/scramjet/scramjet.js", injectPath: "/controller/controller.inject.js", wasmPath: "/scramjet/scramjet.wasm", build: buildId };
 });
-app.get("/healthz", async () => ({ ok: true, service: "syndicate-proxy", abhi: Boolean(guard), build: buildId }));
+app.get("/healthz", async () => ({ ok: true, service: "syndicate-proxy", build: buildId }));
 
-// AI sidebar: free text completion through Pollinations (no API key needed).
+// AI page: free text completion through Pollinations (no API key needed).
 app.post("/api/ai", async (req, reply) => {
   const body = (req.body || {}) as any;
   const msgs: { role: string; content: string }[] = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
@@ -196,11 +179,9 @@ app.setNotFoundHandler(async (req, reply) => {
 });
 
 const server = app.server as any;
-if (guard) harden(server, guard);
 server.on("upgrade", async (req: any, socket: any, head: any) => {
   const url: string = req.url || "";
   if (url.startsWith("/wisp/")) {
-    if (guard) { try { if (!(await guard.isVerified(req))) { socket.destroy(); return; } } catch { socket.destroy(); return; } }
     try { (wisp as any).routeRequest(req, socket, head); } catch (err) { console.error("wisp upgrade failed", err); socket.destroy(); }
   } else { socket.destroy(); }
 });

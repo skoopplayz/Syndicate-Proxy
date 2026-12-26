@@ -11,7 +11,6 @@
     "dev": "bun --watch server/index.ts"
   },
   "dependencies": {
-    "@astrine-works/abhi": "0.7.0",
     "@fastify/static": "^11.0.0",
     "@mercuryworkshop/epoxy-transport": "3.0.2",
     "@mercuryworkshop/scramjet": "2.1.0",

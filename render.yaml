@@ -8,9 +8,5 @@ services:
     healthCheckPath: /healthz
     autoDeploy: true
     envVars:
-      - key: ABHI_SECRET
-        generateValue: true
-      - key: ABHI_TRUST_PROXY
+      - key: TRUST_PROXY
         value: "1"
-      - key: ABHI_PANEL_PASSWORD
-        sync: false
