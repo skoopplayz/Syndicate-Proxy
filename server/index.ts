@@ -74,6 +74,33 @@ app.get("/api/crx/:id", async (req, reply) => {
   } catch (err: any) { return reply.code(502).send({ error: "store fetch error: " + (err?.message || err) }); }
 });
 
+// Favicon proxy (bookmarks + tabs): DuckDuckGo icon service, Google fallback.
+const favCache = new Map<string, { type: string; body: Buffer }>();
+app.get("/api/favicon", async (req, reply) => {
+  let host = String((req.query as any).u || "").trim().toLowerCase();
+  try { if (host.includes("://")) host = new URL(host).hostname; } catch {}
+  host = host.replace(/^www\./, "").replace(/[^a-z0-9.-]/g, "");
+  if (!host || !host.includes(".")) return reply.code(400).send({ error: "bad host" });
+  const hit = favCache.get(host);
+  if (hit) { reply.header("content-type", hit.type).header("cache-control", "public, max-age=604800"); return reply.send(hit.body); }
+  const sources = [`https://icons.duckduckgo.com/ip3/${host}.ico`, `https://www.google.com/s2/favicons?domain=${host}&sz=64`];
+  for (const src of sources) {
+    try {
+      const res = await fetch(src, { redirect: "follow" });
+      if (!res.ok) continue;
+      const body = Buffer.from(await res.arrayBuffer());
+      if (body.length < 40) continue;
+      const ct = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+      if (!ct.startsWith("image/") && !ct.includes("icon")) continue;
+      const type = ct.startsWith("image/") ? ct : (body[0] === 0x89 ? "image/png" : "image/x-icon");
+      favCache.set(host, { type, body });
+      reply.header("content-type", type).header("cache-control", "public, max-age=604800");
+      return reply.send(body);
+    } catch {}
+  }
+  return reply.code(404).send({ error: "no favicon" });
+});
+
 // Chrome Web Store official icon (reads the listing's og:image)
 const iconCache = new Map<string, { type: string; body: Buffer }>();
 app.get("/api/store/icon/:id", async (req, reply) => {
