@@ -18,6 +18,8 @@
 .ws-actions { display: flex; }
 .ws-actions .btn { flex: 0 0 auto; }
 .ws-note { margin-top: 18px; font-size: 12px; color: var(--cr-text-2); }
+.ws-install { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.ws-install .searchbox { flex: 1 1 280px; margin: 0; }
 .ext-pin img { width: 18px; height: 18px; border-radius: 3px; display: block; object-fit: cover; }
 .ext-icon { width: 24px; height: 24px; border-radius: 4px; flex: 0 0 24px; object-fit: cover; }
 #pinned-exts { display: flex; align-items: center; }
@@ -25,3 +27,12 @@
 .tab .favicon { position: relative; overflow: hidden; }
 .tab .favicon .fav-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 2px; }
 .bm .bfav { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; }
+.fav-fb { display: inline-grid; place-items: center; width: 16px; height: 16px; font-size: 10px; font-weight: 600; line-height: 1; }
+.app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.app-card { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--cr-card-border); border-radius: 10px; background: var(--cr-card); text-align: left; }
+.app-card:hover { background: var(--cr-hover); }
+.app-card .favicon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; background: var(--cr-chip); flex: 0 0 32px; overflow: hidden; }
+.app-card .fav-img { width: 20px; height: 20px; }
+.app-text { display: flex; flex-direction: column; min-width: 0; }
+.app-name { font-size: 13px; font-weight: 500; }
+.app-desc { font-size: 11px; color: var(--cr-text-2); }
