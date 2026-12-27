@@ -2,8 +2,7 @@
 
 /* Toolbar: a pinch thicker, omnibox slightly taller */
 html body #toolbar { height: 46px !important; padding: 0 8px !important; }
-html body #omnibox-wrap { display: flex; align-items: center; }
-html body #omnibox { height: 38px !important; border-radius: 19px !important; }
+html body #omnibox { flex: 1 1 auto !important; height: 38px !important; border-radius: 19px !important; }
 html body #urlbar { height: 32px !important; }
 html body .tb { width: 36px; height: 36px; flex: 0 0 36px; }
 html body #menu.popup { top: 92px !important; right: 10px !important; }
