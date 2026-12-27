@@ -3,7 +3,8 @@
 // Material 3 top bar, search and game grid.
 (function () {
   "use strict";
-  var ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" fill="currentColor"/></svg>';
+  var LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#EA4335"/><circle cx="24" cy="24" r="11" fill="#fff"/><circle cx="24" cy="24" r="8.6" fill="#EA4335"/><path d="M24 3a21 21 0 0121 21h-9a12 12 0 00-12-12z" fill="#B3261E"/></svg>';
+  var ICON = LOGO.replace("<svg ", '<svg class="ic" width="16" height="16" ');
   var PAGE = '<div class="cloud-wrap">' +
     '<iframe class="cloud-frame" src="/assets/cloud.html" title="Syndicate Cloud" allow="autoplay; fullscreen; pointer-lock; gamepad; microphone; camera" allowfullscreen></iframe>' +
     '<div class="cloud-load" aria-hidden="true"><span class="cloud-spin"></span></div>' +
@@ -38,7 +39,21 @@
     page.innerHTML = PAGE;
     var wrap = page.querySelector(".cloud-wrap");
     var fr = page.querySelector(".cloud-frame");
-    var done = function () { if (wrap) wrap.classList.add("ready"); };
+    var brand = function () {
+      try {
+        var d = fr.contentDocument; if (!d) return;
+        if (!d.getElementById("synd-cloud-brand")) {
+          var st2 = d.createElement("style"); st2.id = "synd-cloud-brand";
+          st2.textContent = ".brand-ic,.lb-mark{background:transparent!important;border-radius:0!important;padding:0!important;display:grid!important;place-items:center}.brand-ic{width:32px!important;height:32px!important}.brand-ic svg{width:32px!important;height:32px!important}.lb-mark{width:30px!important;height:30px!important}.lb-mark svg{width:30px!important;height:30px!important}";
+          d.head.appendChild(st2);
+        }
+        var svgs = d.querySelectorAll(".brand-ic svg, .lb-mark svg");
+        for (var i = 0; i < svgs.length; i++) if (!svgs[i].getAttribute("data-synd-logo")) { svgs[i].outerHTML = LOGO.replace("<svg ", '<svg data-synd-logo="1" '); }
+        var fav = d.querySelector('link[rel="icon"]');
+        if (fav) fav.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='21' fill='%23EA4335'/%3E%3Ccircle cx='24' cy='24' r='11' fill='%23fff'/%3E%3Ccircle cx='24' cy='24' r='8.6' fill='%23EA4335'/%3E%3C/svg%3E";
+      } catch (e) {}
+    };
+    var done = function () { brand(); if (wrap) wrap.classList.add("ready"); };
     fr.addEventListener("load", done);
     setTimeout(done, 8000);
   }
