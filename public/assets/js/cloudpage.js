@@ -1,16 +1,25 @@
-// Syndicate Cloud page: shows the cloud gaming page inside the browser at
-// syndicate://cloud. It reuses the backend launcher script in a same-origin frame.
+// Syndicate Cloud page: the cloud gaming page at syndicate://cloud. The page is
+// a full-bleed frame around /assets/cloud.html (same origin), which carries the
+// Material 3 top bar, search and game grid.
 (function () {
   "use strict";
   var ICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" fill="currentColor"/></svg>';
-  var PAGE = '<div class="cp cloud-wrap"><div class="cp-head">' + ICON + '<h1>Syndicate Cloud</h1></div>' +
-    '<iframe class="cloud-frame" src="/assets/cloud.html" title="Syndicate Cloud" allow="autoplay; fullscreen; pointer-lock; gamepad; microphone; camera" allowfullscreen></iframe></div>';
+  var PAGE = '<div class="cloud-wrap">' +
+    '<iframe class="cloud-frame" src="/assets/cloud.html" title="Syndicate Cloud" allow="autoplay; fullscreen; pointer-lock; gamepad; microphone; camera" allowfullscreen></iframe>' +
+    '<div class="cloud-load" aria-hidden="true"><span class="cloud-spin"></span></div>' +
+    '</div>';
   try {
     var st = document.createElement("style");
-    st.textContent = ".cloud-wrap{max-width:none;padding:0;height:100%;display:flex;flex-direction:column}" +
-      ".cloud-wrap .cp-head{flex:0 0 auto;gap:10px;padding:16px 24px 12px;margin:0;border-bottom:1px solid var(--cr-sep)}" +
-      ".cloud-wrap .cp-head .ic{width:22px;height:22px;color:var(--cr-text-2)}" +
-      ".cloud-frame{flex:1 1 auto;width:100%;min-height:0;border:0;display:block;background:var(--cr-bg)}";
+    st.id = "synd-cloud-style";
+    st.textContent =
+      ".cloud-wrap{position:relative;flex:1 1 auto;height:100%;min-height:0;display:flex;flex-direction:column;width:100%;max-width:none;margin:0;padding:0;background:var(--cr-bg)}" +
+      ".cloud-frame{flex:1 1 auto;width:100%;min-height:0;border:0;display:block;background:var(--cr-bg);opacity:0;transition:opacity .28s var(--m3-ease, ease)}" +
+      ".cloud-wrap.ready .cloud-frame{opacity:1}" +
+      ".cloud-load{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:var(--cr-bg);transition:opacity .28s ease}" +
+      ".cloud-wrap.ready .cloud-load{opacity:0;pointer-events:none}" +
+      ".cloud-spin{width:38px;height:38px;border-radius:50%;border:3px solid color-mix(in srgb,var(--cr-primary,#0b57d0) 22%,transparent);border-top-color:var(--cr-primary,#0b57d0);animation:syndCloudSpin .8s linear infinite}" +
+      "@keyframes syndCloudSpin{to{transform:rotate(360deg)}}" +
+      "@media (prefers-reduced-motion: reduce){.cloud-spin{animation:none}}";
     document.head.appendChild(st);
   } catch (e) {}
   function isCloud() {
@@ -24,8 +33,14 @@
     if (!panes.length) return;
     var page = panes[panes.length - 1];
     if (page.querySelector(".cloud-wrap")) return;
-    page.className = "page";
+    page.className = "page cloud-page";
+    page.style.padding = "0";
     page.innerHTML = PAGE;
+    var wrap = page.querySelector(".cloud-wrap");
+    var fr = page.querySelector(".cloud-frame");
+    var done = function () { if (wrap) wrap.classList.add("ready"); };
+    fr.addEventListener("load", done);
+    setTimeout(done, 8000);
   }
   function labelTab() {
     if (!isCloud()) return;

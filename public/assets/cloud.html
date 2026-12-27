@@ -11,15 +11,31 @@
 <script src="/kyro/launcher.js" defer onerror="var m=document.getElementById('meta');if(m)m.textContent='Syndicate Cloud is not available right now. Reload the page to try again.';"></script>
 </head>
 <body>
-  <header id="top">
-    <div class="search">
+  <header id="top" class="topbar">
+    <div class="brand">
+      <span class="brand-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" fill="currentColor"/></svg></span>
+      <div class="brand-text">
+        <h1>Syndicate Cloud</h1>
+        <p>Stream PC games right in your browser</p>
+      </div>
+    </div>
+    <div class="search" role="search">
       <svg class="s-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg>
       <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search games" aria-label="Search games">
+      <kbd class="s-kbd" aria-hidden="true">/</kbd>
     </div>
-    <div id="meta" class="meta">Loading games...</div>
+    <div id="meta" class="meta" aria-live="polite">Loading games…</div>
   </header>
 
   <main>
+    <div id="skeleton" class="grid sk-grid" aria-hidden="true">
+      <div class="sk-card"><span class="sk-cover"></span><span class="sk-line w70"></span><span class="sk-line w40"></span></div>
+      <div class="sk-card"><span class="sk-cover"></span><span class="sk-line w60"></span><span class="sk-line w35"></span></div>
+      <div class="sk-card"><span class="sk-cover"></span><span class="sk-line w75"></span><span class="sk-line w45"></span></div>
+      <div class="sk-card"><span class="sk-cover"></span><span class="sk-line w55"></span><span class="sk-line w30"></span></div>
+      <div class="sk-card"><span class="sk-cover"></span><span class="sk-line w70"></span><span class="sk-line w40"></span></div>
+      <div class="sk-card"><span class="sk-cover"></span><span class="sk-line w65"></span><span class="sk-line w35"></span></div>
+    </div>
     <div id="grid" class="grid" aria-live="polite"></div>
   </main>
 
@@ -51,7 +67,7 @@
       <div id="launchPanel" class="panel">
         <div class="launch-brand"><span class="lb-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" fill="currentColor"/></svg></span>Syndicate Cloud</div>
         <div id="launchSpinner" class="spinner"></div>
-        <h2 id="launchTitle">Creating account...</h2>
+        <h2 id="launchTitle">Creating account…</h2>
         <p id="launchText"></p>
         <p id="launchSub" class="muted"></p>
         <div id="launchActions" class="actions" hidden>
@@ -64,13 +80,14 @@
         <video id="stream" autoplay playsinline muted disablepictureinpicture disableremoteplayback></video>
         <div id="connecting" class="connecting">
           <div class="spinner"></div>
-          <p id="connectingText">Connecting to the game...</p>
+          <p id="connectingText">Connecting to the game…</p>
         </div>
         <button id="audioBtn" class="audio-btn" type="button" hidden>Click to allow audio</button>
         <div id="focusHint" class="focus-hint" hidden>Click the game screen to capture mouse and keyboard. Hold Esc for 1.2s to release.</div>
       </div>
 
       <div id="endedPanel" class="panel" hidden>
+        <div class="panel-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" fill="currentColor"/></svg></div>
         <h2 id="endedTitle">Session ended</h2>
         <p id="endedText"></p>
         <div class="actions">
@@ -81,5 +98,30 @@
 
     <div id="toast" class="toast" hidden></div>
   </div>
+
+  <script>
+  (function () {
+    var grid = document.getElementById("grid");
+    var sk = document.getElementById("skeleton");
+    if (grid && sk) {
+      var check = function () { if (grid.children.length) sk.hidden = true; };
+      new MutationObserver(check).observe(grid, { childList: true });
+      check();
+      new MutationObserver(function () {
+        for (var i = 0; i < grid.children.length; i++) {
+          var c = grid.children[i];
+          if (!c.style.getPropertyValue("--i")) c.style.setProperty("--i", Math.min(i, 14));
+        }
+      }).observe(grid, { childList: true });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "/" && document.activeElement !== document.getElementById("q")) {
+        e.preventDefault();
+        var q = document.getElementById("q");
+        if (q) q.focus();
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
