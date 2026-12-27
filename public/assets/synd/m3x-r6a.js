@@ -72,12 +72,14 @@
     try { slot(); } catch (e) {}
     try { menuBtn(); } catch (e) {}
     try {
+      var tb = document.getElementById("toolbar");
+      var btm = tb ? Math.round(tb.getBoundingClientRect().bottom) : 86;
+      var px = btm + "px";
+      if (document.documentElement.style.getPropertyValue("--r6-tb") !== px) document.documentElement.style.setProperty("--r6-tb", px);
       var m = document.getElementById("menu");
       if (m && !m.hidden) {
-        var tb = document.getElementById("toolbar");
-        var top = Math.round((tb ? tb.getBoundingClientRect().bottom : 86) + 6);
-        if (m.style.top !== top + "px") m.style.top = top + "px";
-        if (m.style.right !== "10px") m.style.right = "10px";
+        m.style.setProperty("top", (btm + 6) + "px", "important");
+        m.style.setProperty("right", "10px", "important");
       }
     } catch (e) {}
   }
