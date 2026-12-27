@@ -1,0 +1,143 @@
+/* Chrome 2025 layer (Material 3 + Chrome Refresh): motion, ripples, toggles,
+   internal page cards and buttons. Loaded after chrome.css and polish.css. */
+:root {
+  --cr-ease: cubic-bezier(0.2, 0, 0, 1);
+  --cr-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --cr-m3-card: var(--cr-card);
+  --cr-m3-outline: var(--cr-card-border);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cr-tab-active: #3c3c3c;
+    --cr-toolbar: #3c3c3c;
+    --cr-bg: #1b1b1d;
+    --cr-ntp-bg: #1b1b1d;
+    --cr-card: #242427;
+    --cr-chip: #2c2c30;
+    --cr-omnibox: #2b2b2f;
+    --cr-omnibox-hover: #343438;
+  }
+}
+:root[data-theme="dark"] {
+  --cr-tab-active: #3c3c3c;
+  --cr-toolbar: #3c3c3c;
+  --cr-bg: #1b1b1d;
+  --cr-ntp-bg: #1b1b1d;
+  --cr-card: #242427;
+  --cr-chip: #2c2c30;
+  --cr-omnibox: #2b2b2f;
+  --cr-omnibox-hover: #343438;
+}
+
+/* ---- motion ------------------------------------------------------------- */
+@keyframes crTabIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes crPageIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes crBarIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes crNtpIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes crRipple {
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+.tab.cr-tab-in { animation: crTabIn 0.2s var(--cr-ease-out) both; }
+.tab.cr-tab-out {
+  transition: opacity 0.14s var(--cr-ease), transform 0.14s var(--cr-ease),
+    flex-basis 0.15s var(--cr-ease), width 0.15s var(--cr-ease), min-width 0.15s var(--cr-ease), padding 0.15s var(--cr-ease);
+  flex-basis: 0 !important; width: 0 !important; min-width: 0 !important; padding-left: 0 !important; padding-right: 0 !important;
+  overflow: hidden; opacity: 0; transform: translateY(5px);
+}
+.tab.cr-tab-out .title, .tab.cr-tab-out .favicon, .tab.cr-tab-out .tclose { opacity: 0; transition: opacity 0.08s linear; }
+.pane.active .page { animation: crPageIn 0.2s var(--cr-ease-out) both; }
+#bookmarks-bar:not(:empty) { animation: crBarIn 0.18s var(--cr-ease-out) both; }
+.ntp > * { animation: crNtpIn 0.36s var(--cr-ease-out) both; }
+.ntp > *:nth-child(2) { animation-delay: 0.04s; }
+.ntp > *:nth-child(3) { animation-delay: 0.08s; }
+.ntp > *:nth-child(4) { animation-delay: 0.12s; }
+.ntp > *:nth-child(5) { animation-delay: 0.16s; }
+.popup:not([hidden]), #ext-popup { animation-duration: 0.16s; }
+.tab { transition: background-color 0.18s var(--cr-ease), color 0.18s var(--cr-ease); }
+#omnibox { transition: background-color 0.18s var(--cr-ease), box-shadow 0.2s var(--cr-ease); }
+#omnibox:focus-within { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), 0 4px 10px rgba(0, 0, 0, 0.1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #omnibox:focus-within { background: #242427; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35); }
+}
+
+/* ---- ripple ------------------------------------------------------------- */
+.cr-ripple {
+  position: absolute; border-radius: 50%; background: currentColor; opacity: 0.16;
+  transform: scale(0); pointer-events: none; animation: crRipple 0.45s var(--cr-ease-out) forwards;
+  z-index: 0;
+}
+.tb, .om-btn, .strip-btn, .btn, .mi, .ai-icon-btn, .ai-send, .ai-model-item, .theme-card, .shortcut, .ai-copy, .ai-model-btn { overflow: hidden; }
+.popup .mi { position: relative; }
+
+/* ---- Material 3 toggles -------------------------------------------------- */
+.cp input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; flex: 0 0 auto;
+  width: 40px; height: 24px; margin: 0; border-radius: 12px; padding: 0;
+  background: var(--cr-chip); box-shadow: inset 0 0 0 2px var(--cr-text-2);
+  position: relative; cursor: pointer; transition: background-color 0.16s var(--cr-ease), box-shadow 0.16s var(--cr-ease);
+}
+.cp input[type="checkbox"]::after {
+  content: ""; position: absolute; left: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--cr-text-2); transition: transform 0.18s var(--cr-ease), background-color 0.16s var(--cr-ease), width 0.12s, height 0.12s;
+}
+.cp input[type="checkbox"]:checked { background: var(--cr-blue); box-shadow: inset 0 0 0 2px var(--cr-blue); }
+.cp input[type="checkbox"]:checked::after { transform: translateX(16px); background: #fff; }
+
+/* ---- internal chrome pages (chrome:// look) ------------------------------ */
+.cp { max-width: 1040px; padding: 26px 28px 72px; font-size: 13px; }
+.cp-head { gap: 10px; margin-bottom: 18px; align-items: center; }
+.cp-head h1 { font-size: 24px; font-weight: 500; letter-spacing: -0.01em; color: var(--cr-text); }
+.cp-sub { font-size: 13px; font-weight: 500; color: var(--cr-text-2); margin: -8px 0 10px; }
+.cp .card {
+  background: var(--cr-m3-card); border: 1px solid var(--cr-m3-outline); border-radius: 16px;
+  padding: 6px 20px; margin-bottom: 14px;
+}
+.cp .card > .row:first-child { border-top: 0; }
+.cp .row { padding: 14px 0; gap: 14px; }
+.cp .row + .row { border-top: 1px solid var(--cr-sep); }
+.cp .rname { font-size: 14px; font-weight: 500; }
+.cp .rdesc { font-size: 12px; margin-top: 3px; color: var(--cr-text-2); }
+.cp .btn {
+  height: 36px; padding: 0 18px; border-radius: 18px; font-weight: 500; font-size: 13px;
+  transition: background-color 0.14s var(--cr-ease), box-shadow 0.14s var(--cr-ease), transform 0.1s var(--cr-ease);
+}
+.cp .btn:active { transform: scale(0.97); }
+.cp .btn.primary { background: var(--cr-blue); color: #fff; }
+.cp .btn.plain:hover { background: var(--cr-hover); }
+.cp .searchbox {
+  height: 40px; border-radius: 20px; background: var(--cr-omnibox); margin-bottom: 16px;
+  transition: background-color 0.16s var(--cr-ease), box-shadow 0.16s var(--cr-ease);
+}
+.cp .searchbox:focus-within { background: var(--cr-card); box-shadow: var(--cr-elev-1); }
+.cp .select { height: 36px; border-radius: 10px; }
+.cp .theme-card { border-radius: 14px; padding: 8px; transition: transform 0.12s var(--cr-ease), border-color 0.14s; }
+.cp .theme-card:active { transform: scale(0.97); }
+.cp .theme-card.on { border-color: var(--cr-blue); background: color-mix(in srgb, var(--cr-blue) 8%, transparent); }
+
+/* Extension rows as Chrome cards: round icon, name, pill buttons below. */
+.cp .card .row:has(.ext-icon) { flex-wrap: wrap; row-gap: 10px; padding: 16px 0; }
+.cp .card .row .ext-icon { width: 36px; height: 36px; border-radius: 9px; object-fit: contain; flex: 0 0 36px; }
+.cp .card .row:has(.ext-icon) .rtext { flex: 1 1 calc(100% - 64px); }
+.cp .card .row:has(.ext-icon) .btn { height: 32px; padding: 0 14px; font-size: 12.5px; }
+.cp .card .row:has(.ext-icon) .btn:first-of-type { margin-left: 50px; }
+
+.ext-pin { border-radius: 10px; }
+.ext-pin:hover { background: var(--cr-hover); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab.cr-tab-in, .pane.active .page, #bookmarks-bar:not(:empty), .ntp > *, .cr-ripple { animation: none !important; }
+  .tab, #omnibox, .popup, #ext-popup, .cp .btn, .cp .theme-card { transition: none !important; }
+}
