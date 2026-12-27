@@ -1,0 +1,68 @@
+/* ===== Round 6c: Syndicate Web Store — theme-aware M3 look, brand, categories, detail pages ===== */
+html body .zcp.z-ws { background: var(--z-panel, #fff) !important; color: var(--z-text, #1f1f1f) !important; position: relative; }
+html body .zcp.z-ws .ws-top { padding: 16px clamp(20px, 2.6vw, 40px) 8px !important; gap: 16px !important; }
+html body .zcp.z-ws .ws-brand { gap: 10px !important; }
+html body .zcp.z-ws .ws-logo.r6-logo {
+  width: 36px !important; height: 36px !important; border-radius: 12px !important;
+  background: transparent !important; border: 0 !important;
+  color: #e2554d !important; display: grid; place-items: center;
+}
+html body .zcp.z-ws .ws-logo.r6-logo svg { width: 32px; height: 32px; display: block; }
+html body .zcp.z-ws .ws-top h1 { font-size: clamp(19px, 1.7vw, 24px) !important; font-weight: 600 !important; letter-spacing: -0.01em; color: var(--z-text, #1f1f1f) !important; }
+html body .zcp.z-ws .ws-search {
+  height: 44px !important; border-radius: 22px !important; max-width: 560px !important;
+  background: var(--z-field, #f1f3f4) !important; border: 1px solid transparent !important;
+}
+html body .zcp.z-ws .ws-search:focus-within { border-color: var(--m3-primary, var(--cr-primary, #0b57d0)) !important; box-shadow: none !important; background: var(--z-field, #f3f4f4) !important; }
+html body .zcp.z-ws .ws-search input { color: var(--z-text, #1f1f1f) !important; font-family: inherit; }
+html body .zcp.z-ws .ws-search input::placeholder { color: var(--z-text-2, #5f6368); }
+html body .zcp.z-ws .ws-search .ic { color: var(--z-text-2, #5f6368) !important; }
+
+/* Tabs: Discover / Extensions / Themes */
+html body .zcp.z-ws .ws-tabs { display: flex; gap: 6px; padding: 8px clamp(20px, 2.6vw, 40px) 0 !important; border-bottom: 1px solid var(--z-border, #e8eaed) !important; }
+html body .zcp.z-ws .ws-tabs button {
+  position: relative; height: 44px; padding: 0 16px; border: 0; border-radius: 22px 22px 0 0;
+  background: transparent; color: var(--z-text-2, #5f6368);
+  font: 500 14px "Google Sans Text", Roboto, "Segoe UI", system-ui, sans-serif; cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+html body .zcp.z-ws .ws-tabs button:hover { background: var(--z-hover, rgba(128, 128, 128, 0.12)); color: var(--z-text, #1f1f1f); }
+html body .zcp.z-ws .ws-tabs button.on { color: var(--m3-primary, var(--cr-primary, #0b57d0)) !important; }
+html body .zcp.z-ws .ws-tabs button.on::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--m3-primary, var(--cr-primary, #0b57d0)) !important; }
+
+/* Hero: theme-aware tonal panel */
+html body .zcp.z-ws .ws-hero {
+  margin: 22px clamp(20px, 2.6vw, 40px) 8px !important; padding: clamp(28px, 3.4vw, 48px) 24px !important;
+  border-radius: 24px !important; text-align: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--m3-primary, #0b57d0) 13%, var(--z-panel, #fff)), color-mix(in srgb, var(--m3-primary, #0b57d0) 6%, var(--z-panel, #fff))) !important;
+  color: var(--z-text, #1f1f1f) !important;
+  border: 1px solid color-mix(in srgb, var(--m3-primary, #0b57d0) 16%, transparent) !important;
+}
+html body .zcp.z-ws .ws-hero h1 { font-size: clamp(24px, 3.2vw, 38px) !important; font-weight: 700 !important; letter-spacing: -0.02em; margin: 0 0 10px !important; color: var(--z-text, #1f1f1f) !important; }
+html body .zcp.z-ws .ws-hero p { font-size: 15px !important; color: var(--z-text-2, #5f6368) !important; margin: 0 0 22px !important; }
+html body .zcp.z-ws .ws-app { background: var(--z-card, #f1f3f4) !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16); }
+html body .zcp.z-ws .ws-see { color: var(--z-text, #1f1f1f) !important; border: 1px solid var(--z-border, #747775) !important; background: transparent !important; height: 40px !important; border-radius: 20px !important; padding: 0 24px !important; font-weight: 500; cursor: pointer; }
+html body .zcp.z-ws .ws-see:hover { background: var(--z-hover, rgba(128, 128, 128, 0.12)) !important; }
+
+/* Top categories: M3 tonal cards, readable in light and dark */
+html body .zcp.z-ws .ws-topcats { padding: 16px clamp(20px, 2.6vw, 40px) 0 !important; }
+html body .zcp.z-ws .ws-topcats h2 { font-size: clamp(19px, 1.7vw, 24px) !important; font-weight: 600 !important; margin: 8px 0 14px !important; color: var(--z-text, #1f1f1f) !important; }
+html body .zcp.z-ws .ws-catgrid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important; gap: 14px !important; }
+html body .zcp.z-ws .ws-cat {
+  height: 88px !important; padding: 0 20px !important; border-radius: 20px !important;
+  background: color-mix(in srgb, var(--b, #dbe1ff) 42%, var(--z-card, #f1f3f4)) !important;
+  color: var(--z-text, #1f1f1f) !important;
+  font: 500 15px "Google Sans Text", Roboto, "Segoe UI", system-ui, sans-serif !important;
+  border: 1px solid var(--z-border, transparent) !important;
+  align-items: center; justify-content: flex-start; transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+html body .zcp.z-ws .ws-cat:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
+html body .zcp.z-ws .ws-sec { padding: 12px clamp(20px, 2.6vw, 40px) 24px !important; }
+html body .zcp.z-ws .ws-sec h2 { font-size: clamp(18px, 1.6vw, 22px) !important; font-weight: 600 !important; color: var(--z-text, #1f1f1f) !important; margin: 12px 0 12px !important; }
+html body .zcp.z-ws.r6-list .ws-hero, html body .zcp.z-ws.r6-list .ws-topcats { display: none !important; }
+
+/* Browse cards on the store grid */
+html body .zcp.z-ws .ws-grid { gap: 12px !important; }
+html body .zcp.z-ws .ws-card { cursor: pointer; border-radius: 16px !important; transition: background-color 0.12s ease; }
+html body .zcp.z-ws .ws-install { margin: 8px clamp(20px, 2.6vw, 40px) 0 !important; }
+html body .zcp.z-ws .ws-note { margin: 16px clamp(20px, 2.6vw, 40px) 40px !important; color: var(--z-text-2, #5f6368) !important; }
