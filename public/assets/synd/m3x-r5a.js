@@ -54,6 +54,11 @@
       qa(".sp-color", side).forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-acc") === a); });
     }
   }
+  function footFix() {
+    var ft = false; try { ft = localStorage.getItem("syndicate.ntpHideFoot") === "1"; } catch (e) {}
+    var want = ft ? "none" : "flex";
+    qa(".ntp .ntp-foot").forEach(function (e) { if (e.style.display !== want) e.style.display = want; });
+  }
   function dockEdit() {
     var eds = qa(".ntp-edit");
     if (!q(".ntp")) { eds.forEach(function (b) { b.remove(); }); return; }
@@ -67,6 +72,7 @@
     try { sidebar(); } catch (e) {}
     try { syncLook(); } catch (e) {}
     try { dockEdit(); } catch (e) {}
+    try { footFix(); } catch (e) {}
   }
   setInterval(tick, 200);
   setTimeout(tick, 150);
