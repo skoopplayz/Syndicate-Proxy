@@ -17,3 +17,11 @@ html body .ntp .ntp-shortcuts .syn-sc .sc-ic .ic { width: 24px !important; heigh
 html[data-theme="dark"] body .ntp .ntp-shortcuts .syn-sc { color: #e8eaed; }
 html[data-theme="dark"] body .ntp .ntp-shortcuts .syn-sc .sc-ic { background: rgba(255, 255, 255, 0.1) !important; color: #e8eaed !important; }
 html[data-theme="dark"] body .ntp .ntp-shortcuts .syn-sc:hover .sc-ic { background: rgba(255, 255, 255, 0.2) !important; }
+
+/* AI page: Zodiac full-width single column; Chats becomes a drawer (not a fixed column) */
+html body .ai-page .zai-main { display: flex !important; flex-direction: column !important; grid-template-columns: none !important; grid-template-rows: none !important; column-gap: normal !important; }
+html body .ai-page .zai-chats { position: absolute !important; top: 58px !important; right: 20px !important; bottom: 16px !important; left: auto !important; z-index: 30 !important; width: min(320px, calc(100% - 32px)) !important; height: auto !important; min-height: 0 !important; margin: 0 !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; border-radius: 16px !important; grid-column: auto !important; grid-row: auto !important; }
+html body .ai-page .zai-chats[hidden] { display: none !important; }
+html body .ai-page .zai-chats-x { display: grid !important; place-items: center; }
+html body .ai-page .ai-chats { display: inline-flex !important; align-items: center; gap: 6px; }
+html body .ai-page .zai-body { grid-column: auto !important; grid-row: auto !important; justify-content: center !important; width: 100% !important; }
