@@ -70,6 +70,7 @@
     var id = ++sg.reqId;
     var q = v.trim();
     if (!q || looksLikeUrl(q)) { closeSuggest(); return; }
+    // Show the search row at once; autocomplete rows replace it when they arrive.
     ensureBox();
     sg.items = [{ first: true, engine: engine().id, label: engine().name, text: q }];
     sg.sel = 0;
@@ -106,7 +107,7 @@
     sg.typed = v;
     sg.sel = 0;
     clearTimeout(sg.timer);
-    requestSuggest(v);
+    clearTimeout(sg.timer); requestSuggest(v);
   }
   function onKey(ev) {
     if (!sg.box) return;
@@ -152,8 +153,6 @@
       var wrap = document.getElementById("omnibox");
       if (wrap) bindSuggest(t, wrap, "omni");
       else bindSuggest(t, t, "omni");
-    } else if (t.tagName === "INPUT" && t.closest && t.closest(".ntp-search")) {
-      bindSuggest(t, t.closest(".ntp-search"), "ntp");
     }
   }, true);
   document.addEventListener("mousedown", function (ev) {
