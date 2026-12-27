@@ -143,13 +143,41 @@ async function gmshelf(): Promise<any[]> {
           const ext = r === "truffled" ? "webp" : "jpg";
           img = (r === "ugs") ? "" : `https://cdn.jsdelivr.net/gh/gmshelf/${r === "ckv" ? "seraph" : r}@main/covers/${encodeURIComponent(base)}.${ext}`;
         } else if (img.startsWith("/")) img = cdn(r) + img;
-        out.push({ name: String(g.name).trim(), url: cdn(r) + (url.startsWith("/") ? url : "/" + url), img, src: r });
+        // Games go through /gm/ on this server: jsDelivr sends .html as text/plain,
+        // so the browser would show source code instead of the game.
+        const gmPath = (url.startsWith("/") ? url : "/" + url).replace(/^\/+/, "");
+        out.push({ name: String(g.name).trim(), url: `/gm/${r}/${gmPath}`, img, src: r });
       }
     } catch {}
   }
   gsCache = { at: Date.now(), games: out };
   return out;
 }
+// GM Shelf game files: same files as the jsDelivr catalog, but with real content types.
+const GM_REPOS = new Set(["truffled", "ugs", "seraph", "ckv"]);
+app.get("/gm/:repo/*", async (req, reply) => {
+  const params = req.params as any;
+  const repo = String(params.repo || "").toLowerCase();
+  const rest = String(params["*"] || "");
+  if (!GM_REPOS.has(repo) || !rest || rest.includes("..")) return reply.code(400).send({ error: "bad game path" });
+  const rawUrl = req.raw.url || "";
+  const qs = rawUrl.includes("?") ? rawUrl.slice(rawUrl.indexOf("?")) : "";
+  const headers: Record<string, string> = {};
+  if (req.headers.range) { headers.range = String(req.headers.range); headers["accept-encoding"] = "identity"; }
+  let r: Response;
+  try {
+    r = await fetch(`https://cdn.jsdelivr.net/gh/gmshelf/${repo}@main/${rest}${qs}`, { headers, signal: AbortSignal.timeout(30000) });
+  } catch { return reply.code(502).send({ error: "game file fetch failed" }); }
+  if (r.status === 404) return reply.code(404).send({ error: "game file not found" });
+  if (!r.ok && r.status !== 206) return reply.code(502).send({ error: "game file fetch failed" });
+  let ct = r.headers.get("content-type") || "application/octet-stream";
+  if (/\.html?$/i.test(rest)) ct = "text/html; charset=utf-8";
+  reply.code(r.status).header("content-type", ct).header("cache-control", "public, max-age=3600").header("access-control-allow-origin", "*");
+  const cr = r.headers.get("content-range"); if (cr) reply.header("content-range", cr);
+  const ar = r.headers.get("accept-ranges"); if (ar) reply.header("accept-ranges", "bytes");
+  const len = r.headers.get("content-length"); if (len && !r.headers.get("content-encoding")) reply.header("content-length", len);
+  return reply.send(r.body);
+});
 app.get("/api/gmshelf", async (req, reply) => {
   const games = await gmshelf();
   const q = String((req.query as any).q || "").trim().toLowerCase().slice(0, 60);
