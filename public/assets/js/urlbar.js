@@ -27,6 +27,14 @@
     var m = /^(?:https?:\/\/[^/]+)?(\/gm\/[^?#]+)/.exec(String(u || ""));
     return m ? m[1] : "";
   }
+  // A game is addressed internally as syndicate://gmshelf?u=<game link>.
+  var GM_RE = /^syndicate:\/\/gmshelf\?(?:.*&)?u=([^&]+)/i;
+  function gmAbs(u) {
+    u = String(u || "").trim();
+    var m = GM_RE.exec(u);
+    if (m) { try { u = decodeURIComponent(m[1]); } catch (e) { return ""; } }
+    return gmPath(u) ? u.split("#")[0] : "";
+  }
   function slugName(p) {
     var parts = p.split("/").filter(Boolean);
     var seg = parts.pop() || "";
@@ -45,10 +53,11 @@
     var focused = document.activeElement === bar;
     // A new value in the bar (new game, new page, or typed text) replaces the old state.
     if (!shown.name || shown.tab !== tab || (val !== shown.name && val !== shown.url)) {
-      var p0 = gmPath(val);
-      shown = { tab: tab, url: val, name: p0 ? (gameNames[p0] || slugName(p0)) : "" };
+      var abs = gmAbs(val);
+      var p0 = gmPath(abs);
+      shown = { tab: tab, url: abs || val, name: p0 ? (gameNames[p0] || slugName(p0)) : "" };
     }
-    if (!shown.name) { bar.removeAttribute("title"); return; }
+    if (!shown.name) { bar.removeAttribute("title"); bar.removeAttribute("data-game-url"); return; }
     var p = gmPath(shown.url);
     if (p) {
       loadCatalog();
@@ -64,6 +73,7 @@
     }
     if (val !== shown.name) bar.value = shown.name;
     bar.title = shown.url;
+    bar.setAttribute("data-game-url", shown.url);
   }
 
   function engineName() {
@@ -90,12 +100,11 @@
     syncGame(bar);
   }
 
-  // GM Shelf cards carry a relative /gm/ link. Make it absolute before the page click handler opens it.
-  document.addEventListener("click", function (e) {
-    var c = e.target && e.target.closest ? e.target.closest(".gs-card[data-url]") : null;
-    if (!c) return;
-    var u = c.getAttribute("data-url") || "";
-    if (u.indexOf("/gm/") === 0) c.setAttribute("data-url", location.origin + u);
+  // A typed or pasted game link opens through the internal game address.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || !e.target || e.target.id !== "urlbar") return;
+    var abs = gmAbs(e.target.value);
+    if (abs) e.target.value = "syndicate://gmshelf?u=" + encodeURIComponent(abs);
   }, true);
 
   setInterval(sync, 80);
