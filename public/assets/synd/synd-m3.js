@@ -16,6 +16,23 @@
     var t = ev.target; if (!t || !t.closest) return;
     if (t.closest('.ntp [data-url="syndicate://ai"]')) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); document.dispatchEvent(new CustomEvent("synd:toggle-side")); }
   }, true);
+  // New Tab shortcuts: only Games, Cloud, AI, Apps by default.
+  try {
+    if (localStorage.getItem("syndicate.ntpFix3") !== "1") {
+      localStorage.setItem("syndicate.ntpShortcuts", JSON.stringify([
+        { label: "Games", url: "syndicate://games", icon: "games" },
+        { label: "Cloud", url: "syndicate://cloud", icon: "cloud" },
+        { label: "AI", url: "syndicate://ai", icon: "spark" },
+        { label: "Apps", url: "syndicate://apps", icon: "apps" }
+      ]));
+      localStorage.setItem("syndicate.ntpFix3", "1");
+    }
+  } catch (e) {}
+  // Settings > Edit shortcuts uses the shortcut editor from the New Tab layer.
+  document.addEventListener("synd:edit-shortcuts", function () {
+    var b = document.createElement("button"); b.setAttribute("data-shortcut-edit", "1"); b.style.display = "none";
+    document.body.appendChild(b); b.click(); b.remove();
+  });
   load("m3c", 3).then(function (css) { if (document.getElementById("synd-m3-css")) return; var s = document.createElement("style"); s.id = "synd-m3-css"; s.textContent = css; document.head.appendChild(s); }).catch(function (e) { console.warn("synd-m3 css", e); });
   load("m3", 4).then(function (js) { (new Function(js))(); }).catch(function (e) { console.warn("synd-m3 js", e); });
 })();
