@@ -40,3 +40,4 @@
   load("m3c", 6).then(function (css) { if (document.getElementById("synd-m3-css")) return; var s = document.createElement("style"); s.id = "synd-m3-css"; s.textContent = css; document.head.appendChild(s); }).catch(function (e) { console.warn("synd-m3 css", e); });
   load("m3", 6).then(function (js) { (new Function(js))(); }).catch(function (e) { console.warn("synd-m3 js", e); });
 })();
+/* m3x-loader */ (function(){var s=document.createElement("link");s.rel="stylesheet";s.href="/assets/synd/m3x.css";document.head.appendChild(s);var j=document.createElement("script");j.src="/assets/synd/m3x.js";document.head.appendChild(j);})();
