@@ -1,0 +1,7 @@
+/* ===== Round 6b2: Games page — narrow screens ===== */
+@media (max-width: 640px) {
+  html body .sxg-head { gap: 10px; }
+  html body .sxg-search { order: 4; flex: 1 1 100%; }
+  html body .sxg-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important; }
+  html body .sxg-tile, html body .sxg-cov, html body .sxg-skel { border-radius: 15px !important; }
+}
