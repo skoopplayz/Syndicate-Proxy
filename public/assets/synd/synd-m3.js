@@ -14,7 +14,10 @@
   }
   window.addEventListener("click", function (ev) {
     var t = ev.target; if (!t || !t.closest) return;
-    if (t.closest('.ntp [data-url="syndicate://ai"]')) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); document.dispatchEvent(new CustomEvent("synd:toggle-side")); }
+    if (t.closest('.ntp [data-url="syndicate://ai"]')) {
+      ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+      var b = document.getElementById("urlbar"); if (b) { b.value = "syndicate://ai"; b.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); }
+    }
   }, true);
   // Tor is removed: clear any old Tor state.
   try { localStorage.removeItem("syndicate.tor"); document.documentElement.classList.remove("tor-on"); } catch (e) {}
@@ -36,5 +39,5 @@
     document.body.appendChild(b); b.click(); b.remove();
   });
   load("m3c", 4).then(function (css) { if (document.getElementById("synd-m3-css")) return; var s = document.createElement("style"); s.id = "synd-m3-css"; s.textContent = css; document.head.appendChild(s); }).catch(function (e) { console.warn("synd-m3 css", e); });
-  load("m3", 4).then(function (js) { (new Function(js))(); }).catch(function (e) { console.warn("synd-m3 js", e); });
+  load("m3", 3).then(function (js) { (new Function(js))(); }).catch(function (e) { console.warn("synd-m3 js", e); });
 })();
