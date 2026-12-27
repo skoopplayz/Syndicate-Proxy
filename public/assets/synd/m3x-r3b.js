@@ -70,7 +70,6 @@
   }, true);
 
   function tick() {
-    try { keepChats(); } catch (e) {}
     try { qa("#viewport .pane[data-gm] .page, #viewport .page[data-gm]").forEach(gameBar); } catch (e) {}
     try { qa("#viewport .page[data-gm]").forEach(gameBar); } catch (e) {}
   }
