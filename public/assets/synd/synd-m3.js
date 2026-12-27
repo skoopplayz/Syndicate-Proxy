@@ -12,6 +12,11 @@
     var jobs = []; for (var i = 0; i < n; i++) jobs.push(fetch("/assets/synd/" + pre + "-" + i + ".txt", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("missing " + pre + " part"); return r.text(); }));
     return Promise.all(jobs).then(function (a) { return dec(a.join("")); });
   }
+  // AI tile on New Tab opens the AI side panel (window capture runs before page handlers).
+  window.addEventListener("click", function (ev) {
+    var t = ev.target; if (!t || !t.closest) return;
+    if (t.closest('.ntp [data-url="syndicate://ai"]')) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); document.dispatchEvent(new CustomEvent("synd:toggle-side")); }
+  }, true);
   load("m3c", 2).then(function (css) { if (document.getElementById("synd-m3-css")) return; var s = document.createElement("style"); s.id = "synd-m3-css"; s.textContent = css; document.head.appendChild(s); }).catch(function (e) { console.warn("synd-m3 css", e); });
   load("m3", 4).then(function (js) { (new Function(js))(); }).catch(function (e) { console.warn("synd-m3 js", e); });
 })();
