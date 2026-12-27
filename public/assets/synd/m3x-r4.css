@@ -1,0 +1,60 @@
+/* ===== Round 4: real logos, Material icons, Zodiac scale, Stadia games, Web Store ===== */
+/* AI company logos in the model button and the model menu */
+.ai-model-btn .ai-dot { display: inline-grid !important; place-items: center; overflow: hidden; background: transparent !important; }
+.ai-model-btn .ai-dot img, .ai-log { width: 18px; height: 18px; border-radius: 50%; object-fit: contain; display: block; background: #fff; }
+.ai-model-item { display: flex !important; align-items: center; gap: 10px; }
+.ai-model-item .ai-log { width: 20px; height: 20px; flex: 0 0 20px; }
+.ai-model-item .ai-mi-txt { display: flex; flex-direction: column; }
+
+/* AI Mode pill inside the omnibox (Zodiac search bar style) */
+.aim-pill { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px 0 9px; margin: 0 4px; border: 0; border-radius: 14px; background: linear-gradient(90deg, #1a73e8, #8e5cf7 55%, #d96570); color: #fff; font: 500 12px/1 Roboto, "Segoe UI", system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex: 0 0 auto; box-shadow: 0 1px 2px rgba(0,0,0,.18); transition: filter .14s ease, transform .12s ease; }
+.aim-pill:hover { filter: brightness(1.08); }
+.aim-pill:active { transform: scale(.96); }
+.aim-pill svg { width: 14px; height: 14px; }
+
+/* Material icons (cloud loader, timer, quality, site controls) */
+.mat-ic { width: 20px; height: 20px; flex: 0 0 20px; display: inline-block; vertical-align: middle; fill: currentColor; }
+.mat-spin { animation: matSpin 1s linear infinite; }
+@keyframes matSpin { to { transform: rotate(360deg); } }
+.cloud-spin.mat-host { width: 44px; height: 44px; border: 0 !important; border-radius: 0 !important; background: transparent !important; animation: none !important; display: grid; place-items: center; color: var(--cr-primary, #0b57d0); }
+.cloud-spin.mat-host .mat-ic { width: 42px; height: 42px; }
+#launchSpinner.mat-host, .connecting .spinner.mat-host { width: 44px; height: 44px; border: 0 !important; background: transparent !important; animation: none !important; display: grid; place-items: center; color: #a8c7fa; }
+#launchSpinner.mat-host::after, .connecting .spinner.mat-host::after { display: none !important; }
+#timer .mat-ic { width: 16px; height: 16px; margin-right: 4px; flex: 0 0 16px; }
+#timer.mat-host { display: inline-flex; align-items: center; }
+.quality-wrap .mat-ic { width: 16px; height: 16px; flex: 0 0 16px; }
+#site-ctl .mat-ic { width: 18px; height: 18px; }
+#site-ctl .ic.old-site-ic { display: none !important; }
+
+/* Chrome / Zodiac scaling: UI grows with very wide windows */
+@media (min-width: 1360px) { #tabs, #toolbar, #bookmarks-bar { zoom: 1.06; } }
+@media (min-width: 1680px) { #tabs, #toolbar, #bookmarks-bar { zoom: 1.12; } }
+@media (min-width: 2100px) { #tabs, #toolbar, #bookmarks-bar { zoom: 1.2; } }
+
+/* syndicate://games -> Google Stadia style */
+.cp:has(.zgames), .zgames { background: #0d0e12 !important; color: #e8eaed !important; }
+.zgames .zapps-head { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; padding: 26px clamp(16px, 4vw, 44px) 18px; margin: 0; min-height: 150px; border-radius: 0 0 24px 24px; background: linear-gradient(120deg, #161a26 0%, #1e2740 50%, #2a1f3d 100%); overflow: hidden; }
+.zgames .zapps-head::before { content: ""; position: absolute; inset: 0; background: var(--stadia-art, none) center/cover no-repeat; opacity: .28; filter: blur(2px) saturate(1.2); }
+.zgames .zapps-head > * { position: relative; z-index: 1; }
+.zgames .zapps-head h1 { font-size: clamp(28px, 5vw, 46px); font-weight: 700; letter-spacing: -0.02em; }
+.zgames .zapps-ic { display: none; }
+.zgames .zapps-search { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 24px; color: #fff; }
+.zgames .zapps-search input { color: #fff; }
+.zgames .zapps-count { color: rgba(232, 234, 237, 0.72); font-size: 13px; }
+.zgames .zapps-tabs { padding: 14px clamp(16px, 4vw, 44px) 4px; gap: 8px; }
+.zgames .zapps-tab { height: 34px; padding: 0 18px; border-radius: 17px; border: 1px solid rgba(255, 255, 255, 0.16); background: transparent; color: #c8ccd4; font-weight: 500; font-size: 13px; }
+.zgames .zapps-tab.sel, .zgames .zapps-tab.on { background: #fff; border-color: #fff; color: #0d0e12; }
+.zgames .gs-grid, .zgames .gm2-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important; gap: 18px 16px !important; padding: 14px clamp(16px, 4vw, 44px) 34px !important; width: 100%; box-sizing: border-box; }
+.zgames .gs-card, .zgames .gm2-card { position: relative; display: flex; flex-direction: column; gap: 8px; background: transparent !important; border: 0 !important; padding: 0 !important; border-radius: 16px; text-align: left; color: inherit; cursor: pointer; transform: none !important; box-shadow: none !important; }
+.zgames .gs-cover, .zgames .gm2-thumb { aspect-ratio: 3 / 4; border-radius: 16px; background: #1c1f28; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+.zgames .gm2-thumb { overflow: hidden; display: block; }
+.zgames .gm2-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zgames .gs-overlay, .zgames .gm2-thumb::after { content: ""; position: absolute; pointer-events: none; }
+.zgames .gs-cover::after, .zgames .gm2-thumb::after { content: ""; position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(to top, rgba(0,0,0,.62), rgba(0,0,0,0) 46%); pointer-events: none; }
+.zgames .gm2-thumb { position: relative; }
+.zgames .gs-card:hover .gs-cover, .zgames .gm2-card:hover .gm2-thumb { transform: translateY(-4px) scale(1.025); box-shadow: 0 16px 36px rgba(0, 0, 0, .6); }
+.zgames .gs-cover, .zgames .gm2-thumb { transition: transform .22s cubic-bezier(.2, 0, 0, 1), box-shadow .22s ease; }
+.zgames .gs-card .app-name, .zgames .gm2-name { font-size: 14px; font-weight: 600; color: #f1f3f4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zgames .gs-card .app-desc { display: none; }
+.zgames .gs-more, .zgames .gs-more-wrap { color: #8ab4f8; }
+.zgames .zapps-nores, .zgames .empty { color: #9aa0a6; }
