@@ -1,0 +1,21 @@
+name: Restore and wire M3
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Restore old m3 parts and wire m3x loader
+        run: |
+          set -e
+          git checkout 698a66b -- public/assets/synd/m3-0.txt public/assets/synd/m3-1.txt public/assets/synd/m3-2.txt public/assets/synd/m3-3.txt public/assets/synd/m3-4.txt public/assets/synd/m3-5.txt
+          grep -q m3x-loader public/assets/synd/synd-m3.js || printf '%s\n' '/* m3x-loader */ (function(){var s=document.createElement("link");s.rel="stylesheet";s.href="/assets/synd/m3x.css";document.head.appendChild(s);var j=document.createElement("script");j.src="/assets/synd/m3x.js";document.head.appendChild(j);})();' >> public/assets/synd/synd-m3.js
+          git config user.name "Syndicate Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add public/assets/synd
+          git commit -m "Restore m3 parts; load m3x JS/CSS" || true
+          git push
