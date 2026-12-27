@@ -6,6 +6,11 @@
 @import url("/assets/synd/m3x-r3a.css");
 @import url("/assets/synd/m3x-r3b.css");
 @import url("/assets/synd/m3x-r5b.css");
+@import url("/assets/synd/m3x-r6a.css");
+@import url("/assets/synd/m3x-r6b.css");
+@import url("/assets/synd/m3x-r6b2.css");
+@import url("/assets/synd/m3x-r6c.css");
+@import url("/assets/synd/m3x-r6c2.css");
 /* Round 2 polish: popups, suggestions, AI model logo */
 #menu.popup { border-radius: 16px !important; outline: 0 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 12px 30px rgba(0, 0, 0, 0.24) !important; }
 .eng-menu, #eng-menu, .eng-menu.popup { outline: 0 !important; border-radius: 14px !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 12px 30px rgba(0, 0, 0, 0.22) !important; }
@@ -16,3 +21,4 @@ html body #cr-suggest .sg-row .oi-ic { width: 18px; height: 18px; flex: 0 0 18px
 html body #cr-suggest .sg-row em { font-style: normal; opacity: 0.65; }
 .ai-model-btn .ai-dot { width: 16px; height: 16px; border-radius: 50%; flex: 0 0 16px; display: inline-grid; place-items: center; color: #fff; font-size: 9px; font-weight: 700; line-height: 1; margin-right: 1px; }
 .ai-model-btn { gap: 6px; }
+

@@ -31,4 +31,5 @@
   setTimeout(tick, 120);
 })();
 
-(function(){Promise.all(["/assets/synd/m3x-r3a.js","/assets/synd/m3x-r3b.js","/assets/synd/m3x-r4a.js","/assets/synd/m3x-r4b.js","/assets/synd/m3x-r4c.js","/assets/synd/m3x-r5a.js","/assets/synd/m3x-r5b.js","/assets/synd/m3x-r5c.js"].map(function(u){return fetch(u).then(function(r){return r.text();});})).then(function(a){try{(new Function(a.join("\n")))();}catch(e){console.warn("m3x r3",e);}});})();
+
+(function(){Promise.all(["/assets/synd/m3x-r3a.js","/assets/synd/m3x-r3b.js","/assets/synd/m3x-r4a.js","/assets/synd/m3x-r4b.js","/assets/synd/m3x-r4c.js","/assets/synd/m3x-r5a.js","/assets/synd/m3x-r5b.js","/assets/synd/m3x-r5c.js","/assets/synd/m3x-r6a.js","/assets/synd/m3x-r6a2.js","/assets/synd/m3x-r6b.js","/assets/synd/m3x-r6b2.js","/assets/synd/m3x-r6c.js","/assets/synd/m3x-r6c2.js"].map(function(u){return fetch(u).then(function(r){return r.text();});})).then(function(a){try{(new Function(a.join("\n")))();}catch(e){console.warn("m3x r3",e);}});})();
