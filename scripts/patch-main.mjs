@@ -13,8 +13,8 @@ const RULES_ = [
     'type Settings = { theme: "system" | "light" | "dark"; search: string; bookmarksBar: boolean; homepage?: string };',
   ],
   [
-    'let settings: Settings = { theme: "system", search: "ddg", bookmarksBar: true, ...store.get("settings", {}) };',
-    'let settings: Settings = { theme: "system", search: "google", bookmarksBar: true, ...store.get("settings", {}) };\n// Older builds defaulted to DuckDuckGo. Move people who never picked an engine to Google.\nif (!store.get("searchPicked", false) && settings.search === "ddg") settings.search = "google";',
+    'let settings: Settings = { theme: "system", search: "google", bookmarksBar: true, ...store.get("settings", {}) };',
+    'let settings: Settings = { theme: "system", search: "google", bookmarksBar: true, ...store.get("settings", {}) };\n// Older builds defaulted to DuckDuckGo. Move people who never picked an engine to Google.\nif (!store.get("searchPicked", false) && settings.search === "ddg") { settings.search = "google"; store.set("settings", settings); }',
   ],
   [
     '  "syndicate://apps": "Apps", "syndicate://apps/": "Apps", "syndicate://games": "Games", "syndicate://games/": "Games",\n};',
