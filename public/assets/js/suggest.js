@@ -23,7 +23,7 @@
     if (!sg.box || !sg.anchor) return;
     var r = sg.anchor.getBoundingClientRect();
     sg.box.style.left = r.left + "px";
-    sg.box.style.top = r.bottom + "px";
+    sg.box.style.top = (r.bottom - 1) + "px";
     sg.box.style.width = r.width + "px";
   }
   function drawSuggest() {
@@ -100,7 +100,7 @@
     sg.typed = v;
     sg.sel = 0;
     clearTimeout(sg.timer);
-    sg.timer = setTimeout(function () { requestSuggest(v); }, 120);
+    requestSuggest(v);
   }
   function onKey(ev) {
     if (!sg.box) return;
