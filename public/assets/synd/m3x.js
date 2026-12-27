@@ -30,3 +30,5 @@
   setInterval(function () { try { tick(); } catch (e) {} }, 200);
   setTimeout(tick, 120);
 })();
+
+(function(){["/assets/synd/m3x-r3a.js","/assets/synd/m3x-r3b.js"].forEach(function(u){var s=document.createElement("script");s.src=u;document.head.appendChild(s);});})();
