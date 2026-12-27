@@ -47,7 +47,7 @@
       '<section class="sp-card"><h2>Shortcuts</h2>' + row("Show shortcuts", "ntpHideShortcuts") + '</section>' +
       '<section class="sp-card"><h2>Cards</h2>' + row("Show footer", "ntpHideFoot") + '</section>' +
       '</div>';
-    ntp.appendChild(side);
+    document.body.appendChild(side);
     var tb = document.getElementById("toolbar") || document.getElementById("tabs");
     var top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
     side.style.top = top + "px";
@@ -90,7 +90,7 @@
     if (!q(".ntp-edit", ntp)) {
       var b = document.createElement("button"); b.type = "button"; b.className = "ntp-edit"; b.title = "Customize Syndicate"; b.setAttribute("aria-label", "Customize Syndicate");
       b.innerHTML = PENCIL + "<span>Customize</span>";
-      b.addEventListener("click", function () { if (q(".ntp-side", ntp)) q(".ntp-side", ntp).remove(); else buildSide(ntp); });
+      b.addEventListener("click", function () { if (q(".ntp-side")) q(".ntp-side").remove(); else buildSide(ntp); });
       ntp.appendChild(b);
     }
     toggles();
