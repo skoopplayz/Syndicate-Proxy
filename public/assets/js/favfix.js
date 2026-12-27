@@ -27,6 +27,12 @@ document.addEventListener("error", function (e) {
     l.href = "/assets/css/zodiac.css";
     document.head.appendChild(l);
   }
+  if (!document.querySelector('link[href="/assets/css/m3.css"]')) {
+    var m = document.createElement("link");
+    m.rel = "stylesheet";
+    m.href = "/assets/css/m3.css";
+    document.head.appendChild(m);
+  }
   function load(src) {
     if (document.querySelector('script[src="' + src + '"]')) return;
     var s = document.createElement("script");

@@ -6,7 +6,7 @@
   try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   if (reduce) return;
 
-  var RIPPLE = ".tb, .om-btn, .strip-btn, .btn, .mi, .ai-icon-btn, .ai-send, .ai-model-item, .theme-card, .shortcut, .ai-copy, .ai-model-btn, .cp-nav, .cp-btn, .ws-chip, .ws-add, .zai-idea, .zai-model";
+  var RIPPLE = ".tb, .om-btn, .strip-btn, .btn, .mi, .ai-icon-btn, .ai-send, .ai-model-item, .theme-card, .shortcut, .ai-copy, .ai-model-btn, .cp-nav, .cp-btn, .ws-chip, .ws-add, .zai-idea, .zai-model, .ep-pin, .ep-dots, .ep-close, .zapps-tab, .zai-ib";
   document.addEventListener("pointerdown", function (e) {
     var el = e.target && e.target.closest ? e.target.closest(RIPPLE) : null;
     if (!el || el.disabled) return;
@@ -88,6 +88,30 @@
     } catch (e) {}
     syncOmni();
   }
+
+  // Loading bar: a thin M3 progress indicator shows while a web tab loads.
+  (function () {
+    var frame = document.getElementById("frame");
+    var viewport = document.getElementById("viewport");
+    var tabsHost = document.getElementById("tabs");
+    if (!frame || !viewport || !tabsHost) return;
+    var bar = document.createElement("div");
+    bar.id = "cr-progress";
+    frame.appendChild(bar);
+    function place() {
+      var top = viewport.getBoundingClientRect().top - frame.getBoundingClientRect().top;
+      bar.style.top = Math.max(0, Math.round(top)) + "px";
+    }
+    function syncBusy() {
+      var busy = !!document.querySelector("#tabs .tab.loading");
+      bar.classList.toggle("on", busy);
+      frame.classList.toggle("cr-busy", busy);
+      place();
+    }
+    new MutationObserver(syncBusy).observe(tabsHost, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", place);
+    syncBusy();
+  })();
 
   // Mobile: keep the page still when a search field gets focus.
   document.addEventListener("focusin", function (ev) {
