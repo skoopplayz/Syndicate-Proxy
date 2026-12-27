@@ -171,7 +171,8 @@
       if (busy || !text) return;
       busy = true; sendBtn.disabled = true;
       addUser(text);
-      var context = "";
+      var bar = document.getElementById("urlbar");
+      var context = bar && bar.value && /^https?:\/\//i.test(bar.value) ? " (Current page: " + bar.value + ")" : "";
       history.push({ role: "user", content: text + context });
       var bubble = addBot();
       function finish(reply, isError) {
