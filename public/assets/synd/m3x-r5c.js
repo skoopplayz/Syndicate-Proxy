@@ -8,13 +8,13 @@
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function snap() {
-    var wins = read("syndicate.windows", []), used = {};
+    var wins = read("syndicate.windows", []), used = {}, meta = window.__synTabMeta || {};
     return qa("#tabs .tab").map(function (t) {
       var ti = t.querySelector(".title, .tab-title");
       var title = ti ? ti.textContent.trim() : (t.title || "");
-      var w = null;
-      for (var i = 0; i < wins.length; i++) if (!used[i] && wins[i] && wins[i].title === title) { w = wins[i]; used[i] = 1; break; }
-      return { id: t.getAttribute("data-id"), title: title, url: w ? (w.url || "") : "" };
+      var id = t.getAttribute("data-id"), m = meta[id], w = null;
+      if (!m) for (var i = 0; i < wins.length; i++) if (!used[i] && wins[i] && wins[i].title === title) { w = wins[i]; used[i] = 1; break; }
+      return { id: id, title: title, url: m ? (m.url || "") : (w ? (w.url || "") : "") };
     }).filter(function (x) { return x.title; });
   }
   var last = [];

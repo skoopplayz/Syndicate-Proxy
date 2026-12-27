@@ -55,12 +55,6 @@
     });
     rtxFor = bar;
   }
-  document.addEventListener("focusin", function (ev) {
-    var b = ev.target;
-    if (!b || b.id !== "urlbar") return;
-    if ((b.value || "").trim()) return;
-    setTimeout(function () { if (document.activeElement === b && !(b.value || "").trim()) openRtx(b); }, 60);
-  }, true);
   document.addEventListener("input", function (ev) { if (ev.target && ev.target.id === "urlbar") closeRtx(); }, true);
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeRtx(); }, true);
   document.addEventListener("mousedown", function (ev) {
