@@ -1,10 +1,19 @@
-/* Chrome 2025 layer (Material 3 + Chrome Refresh): motion, ripples, toggles,
-   internal page cards and buttons. Loaded after chrome.css and polish.css. */
+/* Chrome 2025 layer (Google Material 3 / Chrome Refresh): color tokens, motion,
+   ripples, toggles, search engine logo, internal page cards and mobile fixes.
+   Loaded after chrome.css, polish.css and polish-pages.css. */
 :root {
   --cr-ease: cubic-bezier(0.2, 0, 0, 1);
   --cr-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --cr-blue: #0b57d0;
+  --cr-primary: #0b57d0;
+  --cr-on-primary: #ffffff;
+  --cr-primary-container: #d3e3fd;
+  --cr-on-primary-container: #041e49;
   --cr-m3-card: var(--cr-card);
   --cr-m3-outline: var(--cr-card-border);
+  --cr-synd-logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M5.81 13.5A21 21 0 0 1 42.19 13.5L33.53 18.5A11 11 0 0 0 14.47 18.5Z'/%3E%3Cpath fill='%23D93025' d='M24 45A21 21 0 0 1 5.81 34.5L14.47 29.5A11 11 0 0 0 24 35Z'/%3E%3Cpath fill='%23B3261E' d='M42.19 13.5A21 21 0 0 1 24 45L24 35A11 11 0 0 0 33.53 18.5Z'/%3E%3Ccircle cx='24' cy='24' r='9.6' fill='%23fff'/%3E%3Ccircle cx='24' cy='24' r='8.2' fill='%23EA4335'/%3E%3C/svg%3E");
+  --cr-google-g: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23EA4335' d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'/%3E%3Cpath fill='%234285F4' d='M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z'/%3E%3Cpath fill='%23FBBC05' d='M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z'/%3E%3Cpath fill='%2334A853' d='M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z'/%3E%3C/svg%3E");
+  --cr-font: "Google Sans Text", "Google Sans", Roboto, "Segoe UI", system-ui, Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -16,6 +25,15 @@
     --cr-chip: #2c2c30;
     --cr-omnibox: #2b2b2f;
     --cr-omnibox-hover: #343438;
+    --cr-text: #e3e3e3;
+    --cr-text-2: #9aa0a6;
+    --cr-blue: #a8c7fa;
+    --cr-primary: #a8c7fa;
+    --cr-on-primary: #062e6f;
+    --cr-primary-container: #0842a0;
+    --cr-on-primary-container: #d3e3fd;
+    --cr-sep: #3c4043;
+    --cr-card-border: #3c4043;
   }
 }
 :root[data-theme="dark"] {
@@ -27,7 +45,33 @@
   --cr-chip: #2c2c30;
   --cr-omnibox: #2b2b2f;
   --cr-omnibox-hover: #343438;
+  --cr-text: #e3e3e3;
+  --cr-text-2: #9aa0a6;
+  --cr-blue: #a8c7fa;
+  --cr-primary: #a8c7fa;
+  --cr-on-primary: #062e6f;
+  --cr-primary-container: #0842a0;
+  --cr-on-primary-container: #d3e3fd;
+  --cr-sep: #3c4043;
+  --cr-card-border: #3c4043;
 }
+
+/* ---- red Syndicate logo (New Tab, AI page) ------------------------------- */
+.ntp-logo::before { background-image: var(--cr-synd-logo); }
+#viewport .ai-mark, #viewport .ai-orb, #viewport .ai-avatar { background: var(--cr-synd-logo) center / contain no-repeat; }
+
+/* ---- search engine logo in the search bars ------------------------------- */
+#omnibox::before {
+  content: ""; width: 18px; height: 18px; flex: 0 0 18px; margin: 0 4px 0 8px;
+  background: var(--cr-google-g) center / contain no-repeat;
+}
+#omnibox:not(.cr-search)::before { display: none; }
+#omnibox.cr-search #site-ctl { display: none; }
+.ntp-search::after {
+  content: ""; width: 20px; height: 20px; flex: 0 0 20px; margin-left: 4px;
+  background: var(--cr-google-g) center / contain no-repeat;
+}
+.sg-row .sg-logo { width: 16px; height: 16px; flex: 0 0 16px; background: var(--cr-google-g) center / contain no-repeat; }
 
 /* ---- motion ------------------------------------------------------------- */
 @keyframes crTabIn {
@@ -73,6 +117,14 @@
   :root:not([data-theme="light"]) #omnibox:focus-within { background: #242427; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.35); }
 }
 
+/* ---- tab dragging ------------------------------------------------------- */
+.tab { touch-action: none; -webkit-user-select: none; user-select: none; }
+.tab.cr-dragging {
+  z-index: 6; transition: none !important; will-change: transform;
+  background: var(--cr-tab-active);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
 /* ---- ripple ------------------------------------------------------------- */
 .cr-ripple {
   position: absolute; border-radius: 50%; background: currentColor; opacity: 0.16;
@@ -93,8 +145,8 @@
   content: ""; position: absolute; left: 4px; top: 4px; width: 16px; height: 16px; border-radius: 50%;
   background: var(--cr-text-2); transition: transform 0.18s var(--cr-ease), background-color 0.16s var(--cr-ease), width 0.12s, height 0.12s;
 }
-.cp input[type="checkbox"]:checked { background: var(--cr-blue); box-shadow: inset 0 0 0 2px var(--cr-blue); }
-.cp input[type="checkbox"]:checked::after { transform: translateX(16px); background: #fff; }
+.cp input[type="checkbox"]:checked { background: var(--cr-primary); box-shadow: inset 0 0 0 2px var(--cr-primary); }
+.cp input[type="checkbox"]:checked::after { transform: translateX(16px); background: var(--cr-on-primary); }
 
 /* ---- internal chrome pages (chrome:// look) ------------------------------ */
 .cp { max-width: 1040px; padding: 26px 28px 72px; font-size: 13px; }
@@ -115,7 +167,7 @@
   transition: background-color 0.14s var(--cr-ease), box-shadow 0.14s var(--cr-ease), transform 0.1s var(--cr-ease);
 }
 .cp .btn:active { transform: scale(0.97); }
-.cp .btn.primary { background: var(--cr-blue); color: #fff; }
+.cp .btn.primary { background: var(--cr-primary); color: var(--cr-on-primary); }
 .cp .btn.plain:hover { background: var(--cr-hover); }
 .cp .searchbox {
   height: 40px; border-radius: 20px; background: var(--cr-omnibox); margin-bottom: 16px;
@@ -125,7 +177,7 @@
 .cp .select { height: 36px; border-radius: 10px; }
 .cp .theme-card { border-radius: 14px; padding: 8px; transition: transform 0.12s var(--cr-ease), border-color 0.14s; }
 .cp .theme-card:active { transform: scale(0.97); }
-.cp .theme-card.on { border-color: var(--cr-blue); background: color-mix(in srgb, var(--cr-blue) 8%, transparent); }
+.cp .theme-card.on { border-color: var(--cr-primary); background: color-mix(in srgb, var(--cr-primary) 8%, transparent); }
 
 /* Extension rows as Chrome cards: round icon, name, pill buttons below. */
 .cp .card .row:has(.ext-icon) { flex-wrap: wrap; row-gap: 10px; padding: 16px 0; }
@@ -136,6 +188,17 @@
 
 .ext-pin { border-radius: 10px; }
 .ext-pin:hover { background: var(--cr-hover); }
+
+/* ---- mobile: no page scroll or zoom when a search field is tapped -------- */
+html, body { overscroll-behavior: none; }
+body { position: fixed; inset: 0; width: 100%; }
+#frame { height: 100vh; height: 100dvh; }
+.pane .page { overscroll-behavior: contain; }
+@media (max-width: 640px) {
+  #urlbar, .ntp-search input, .cp .searchbox input, #ai-input { font-size: 16px; }
+  #omnibox { height: 38px; border-radius: 19px; }
+  #toolbar { padding: 0 4px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .tab.cr-tab-in, .pane.active .page, #bookmarks-bar:not(:empty), .ntp > *, .cr-ripple { animation: none !important; }

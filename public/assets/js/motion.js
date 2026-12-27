@@ -1,5 +1,6 @@
 // Chrome-feel motion: Material ripple on buttons, pop-in for new tabs, and a
-// short slide-out before a tab closes. Only runs when motion is allowed.
+// short slide-out before a tab closes, plus omnibox search state and a
+// mobile focus guard. Only runs when motion is allowed.
 (function () {
   var reduce = false;
   try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
@@ -59,4 +60,34 @@
     for (var i = 0; i < list.length; i++) live[list[i].getAttribute("data-id")] = 1;
     for (var k in seen) if (!live[k]) delete seen[k];
   }, 4000);
+
+  // Search vs URL state: show the Google G in the omnibox while the text is a
+  // search (or empty), and the site controls when it is an address.
+  function looksUrl(v) {
+    return /^[a-z][a-z0-9+.-]*:/i.test(v) || /^localhost(:\d+)?([\/?#]|$)/i.test(v) || /^[^\s]+\.[a-z]{2,}([\/?#:]\S*)?$/i.test(v);
+  }
+  var omni = document.getElementById("omnibox");
+  var bar = document.getElementById("urlbar");
+  function syncOmni() {
+    if (!omni || !bar) return;
+    var v = (bar.value || "").trim();
+    var internal = /^syndicate:\/\//i.test(v);
+    omni.classList.toggle("cr-search", !v || !looksUrl(v) || internal);
+  }
+  if (omni && bar) {
+    bar.addEventListener("input", syncOmni);
+    bar.addEventListener("focus", syncOmni);
+    bar.addEventListener("blur", function () { setTimeout(syncOmni, 0); });
+    setInterval(syncOmni, 350);
+    syncOmni();
+  }
+
+  // Mobile: keep the page still when a search field gets focus.
+  document.addEventListener("focusin", function (ev) {
+    var t = ev.target;
+    if (!t || !t.matches) return;
+    if (!t.matches("#urlbar, .ntp-search input, .searchbox input")) return;
+    try { window.scrollTo(0, 0); } catch (e) {}
+    setTimeout(function () { try { window.scrollTo(0, 0); } catch (e) {} }, 80);
+  }, true);
 })();
