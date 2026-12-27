@@ -1,6 +1,6 @@
 /* Syndicate M3 layer loader: M3 polish CSS + behavior (plain New Tab, old red
    logo, compact Chrome menu, query in the address bar, Games/Apps cards, AI
-   side panel shortcut). Source lives in /assets/synd/m3*-N.txt. */
+   page shortcut). Source lives in /assets/synd/m3*-N.txt. */
 (function () {
   "use strict";
   function dec(b64) {
@@ -38,6 +38,6 @@
     var b = document.createElement("button"); b.setAttribute("data-shortcut-edit", "1"); b.style.display = "none";
     document.body.appendChild(b); b.click(); b.remove();
   });
-  load("m3c", 4).then(function (css) { if (document.getElementById("synd-m3-css")) return; var s = document.createElement("style"); s.id = "synd-m3-css"; s.textContent = css; document.head.appendChild(s); }).catch(function (e) { console.warn("synd-m3 css", e); });
-  load("m3", 3).then(function (js) { (new Function(js))(); }).catch(function (e) { console.warn("synd-m3 js", e); });
+  load("m3c", 5).then(function (css) { if (document.getElementById("synd-m3-css")) return; var s = document.createElement("style"); s.id = "synd-m3-css"; s.textContent = css; document.head.appendChild(s); }).catch(function (e) { console.warn("synd-m3 css", e); });
+  load("m3", 4).then(function (js) { (new Function(js))(); }).catch(function (e) { console.warn("synd-m3 js", e); });
 })();
