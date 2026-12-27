@@ -1,0 +1,302 @@
+/* Zodiac-style layer: tokens, search engine icon + menu, suggestions, the
+   Extensions manager and Web Store pages, and the Apps and Games pages.
+   Loaded last, after chrome.css, store.css, polish*.css and chrome2025.css. */
+
+:root {
+  --z-bg: #ffffff;
+  --z-panel: #ffffff;
+  --z-card: #f1f3f4;
+  --z-text: #1f1f1f;
+  --z-text-2: #5f6368;
+  --z-field: #f1f3f4;
+  --z-border: #747775;
+  --z-nav-bg: #0b57d0;
+  --z-nav-text: #ffffff;
+  --z-hover: rgba(32, 33, 36, 0.08);
+  --z-sel: rgba(32, 33, 36, 0.1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --z-bg: #161618;
+    --z-panel: #1f1f1f;
+    --z-card: #292a2d;
+    --z-text: #e3e3e3;
+    --z-text-2: #c4c7c5;
+    --z-field: #2d2e30;
+    --z-border: #8e918f;
+    --z-nav-bg: #004a77;
+    --z-nav-text: #c2e7ff;
+    --z-hover: rgba(227, 227, 227, 0.08);
+    --z-sel: rgba(227, 227, 227, 0.12);
+  }
+}
+:root[data-theme="dark"] {
+  --z-bg: #161618;
+  --z-panel: #1f1f1f;
+  --z-card: #292a2d;
+  --z-text: #e3e3e3;
+  --z-text-2: #c4c7c5;
+  --z-field: #2d2e30;
+  --z-border: #8e918f;
+  --z-nav-bg: #004a77;
+  --z-nav-text: #c2e7ff;
+  --z-hover: rgba(227, 227, 227, 0.08);
+  --z-sel: rgba(227, 227, 227, 0.12);
+}
+
+/* ---- search engine icon in the search bars -------------------------------- */
+#omnibox::before, .ntp-search::after { display: none !important; }
+.eng-ic { width: 18px; height: 18px; display: block; object-fit: contain; border-radius: 50%; }
+.eng-google { background: var(--cr-google-g) center / contain no-repeat; }
+#om-engine, #om-ai { display: none; }
+#omnibox.cr-search #om-engine, #omnibox.cr-search #om-ai { display: grid; }
+.om-ai .ic { width: 18px; height: 18px; }
+.ntp-eng, .ntp-ai {
+  width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--cr-text-2); margin-right: -6px;
+}
+.ntp-ai { margin-right: 0; }
+.ntp-eng:hover, .ntp-ai:hover { background: var(--cr-hover); }
+.ntp-ai .ic { width: 18px; height: 18px; }
+
+.eng-menu {
+  position: fixed; z-index: 1700; min-width: 220px; padding: 6px; border-radius: 14px;
+  background: var(--z-panel); color: var(--z-text); border: 1px solid var(--cr-sep);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32); font: 14px var(--cr-font);
+  animation: crBarIn 0.14s var(--cr-ease-out) both;
+}
+.eng-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; height: 40px; padding: 0 12px;
+  border-radius: 10px; color: var(--z-text); font-size: 14px; text-align: left; position: relative;
+}
+.eng-item:hover, .eng-item.on { background: var(--z-hover); }
+.eng-logo { width: 20px; height: 20px; flex: 0 0 20px; display: grid; place-items: center; }
+.eng-logo .eng-ic { width: 20px; height: 20px; }
+.eng-name { flex: 1 1 auto; white-space: nowrap; }
+.eng-check { width: 16px; height: 16px; color: var(--cr-primary); }
+
+/* ---- suggestions (Zodiac omnibox dropdown) --------------------------------- */
+#cr-suggest.sg-box {
+  position: fixed; z-index: 1500; background: var(--z-panel); color: var(--z-text);
+  border-radius: 0 0 22px 22px; box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+  padding: 2px 9px 8px; max-height: min(70vh, 460px); overflow-y: auto; overflow-x: hidden;
+  font: 400 14px var(--cr-font);
+}
+#cr-suggest .sg-row {
+  display: flex; align-items: center; gap: 14px; height: 40px; padding: 0 6px 0 12px;
+  border-radius: 20px; cursor: pointer; white-space: nowrap; color: var(--z-text);
+  transition: background-color 0.1s linear;
+}
+#cr-suggest .sg-row:hover, #cr-suggest .sg-row.sel { background: var(--z-sel); }
+#cr-suggest .sg-row .oi-ic { width: 18px; height: 18px; flex: 0 0 18px; display: grid; place-items: center; color: var(--z-text-2); }
+#cr-suggest .sg-row .oi-ic .ic { width: 18px; height: 18px; color: inherit; }
+#cr-suggest .sg-row .oi-ic .eng-ic { width: 18px; height: 18px; }
+#cr-suggest .sg-t { overflow: hidden; text-overflow: ellipsis; font-size: 14px; line-height: 20px; color: var(--z-text); }
+#cr-suggest .sg-t b { font-weight: 700; }
+#cr-suggest .sg-t em { font-style: normal; color: var(--z-text-2); }
+
+/* ---- shared Zodiac page shell (Extensions, Web Store) ---------------------- */
+.zcp {
+  display: flex; flex-direction: column; height: 100%; max-width: none; margin: 0; padding: 0;
+  background: var(--z-panel); color: var(--z-text);
+  font-family: Roboto, "Segoe UI", system-ui, sans-serif; font-size: 13px;
+}
+.zcp .cp-toolbar { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 16px; flex: 0 0 auto; }
+.zcp .cp-toolbar-left { display: flex; align-items: center; min-width: 0; }
+.zcp .cp-toolbar h1 { font-size: 22px; font-weight: 500; margin: 0 0 0 6px; color: var(--z-text); line-height: 1.25; }
+.zcp .cp-toolbar-center { flex: 1 1 auto; display: flex; justify-content: center; min-width: 0; }
+.zcp .cp-search {
+  display: flex; align-items: center; gap: 8px; height: 40px; width: min(360px, 100%);
+  padding: 0 14px; border-radius: 999px; background: var(--z-field); color: var(--z-text-2); margin: 0;
+}
+.zcp .cp-search .ic { width: 18px; height: 18px; flex: 0 0 18px; }
+.zcp .cp-search input {
+  flex: 1 1 auto; min-width: 0; height: 36px; border: 0; outline: 0; background: transparent;
+  color: var(--z-text); font: 14px inherit; font-family: inherit; margin: 0; padding: 0;
+}
+.zcp .cp-toolbar-right { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.ex-devlabel { font-size: 13px; color: var(--z-text-2); white-space: nowrap; }
+.zcp .cp-toggle {
+  appearance: none; -webkit-appearance: none; position: relative; width: 34px; height: 14px; padding: 0;
+  flex: 0 0 34px; border: 0; border-radius: 7px; background: var(--z-border); cursor: pointer;
+  overflow: visible !important; text-indent: -9999px; font-size: 0; color: transparent; transition: background-color 0.16s ease;
+}
+.zcp .cp-toggle::after {
+  content: ""; position: absolute; top: 50%; left: -2px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--z-text-2); transform: translateY(-50%); transition: transform 0.16s var(--cr-ease), background-color 0.16s ease;
+}
+.zcp .cp-toggle.on { background: color-mix(in srgb, var(--cr-primary) 55%, transparent); }
+.zcp .cp-toggle.on::after { transform: translate(20px, -50%); background: var(--cr-primary); }
+.zcp .cp-main { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; }
+.zcp .cp-side { width: 224px; flex: 0 0 224px; display: flex; flex-direction: column; gap: 2px; padding: 8px 0 8px 0; overflow-y: auto; }
+.zcp .cp-nav {
+  display: flex; align-items: center; gap: 16px; height: 40px; padding: 0 16px 0 22px;
+  border-radius: 0 100px 100px 0; color: var(--z-text); font-size: 13px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; user-select: none; text-decoration: none;
+  transition: background-color 0.12s ease;
+}
+.zcp .cp-nav .ic { width: 20px; height: 20px; flex: 0 0 20px; }
+.zcp .cp-nav:hover { background: var(--z-hover); }
+.zcp .cp-nav.sel, .zcp .cp-nav.sel:hover { background: var(--z-nav-bg); color: var(--z-nav-text); }
+.zcp .cp-sep { height: 1px; background: var(--z-hover); margin: 10px 16px 10px 22px; flex: 0 0 auto; }
+.zcp .cp-content { flex: 1 1 auto; min-width: 0; overflow: auto; }
+.zcp .cp-load { height: 32px; padding: 0 14px; font-size: 12.5px; flex: 0 0 auto; }
+
+/* ---- Extensions manager ---------------------------------------------------- */
+.zcp .ex-wrap { padding: 20px 28px 64px; }
+.zcp .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.zcp .ex-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0;
+  background: var(--z-card); border: 0; border-radius: 8px; padding: 0; margin: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
+}
+.zcp .ex-card .ex-main { display: flex; gap: 16px; padding: 16px 20px; flex: 1 1 auto; }
+.zcp .ex-card .ex-iconw { width: 48px; height: 48px; padding: 6px; flex: 0 0 48px; display: grid; place-items: center; }
+.zcp .ex-card .ex-iconw img { width: 36px; height: 36px; border-radius: 6px; object-fit: contain; background: transparent; }
+.zcp .ex-card .ex-iconw .favicon { width: 36px; height: 36px; border-radius: 6px; background: transparent; }
+.zcp .ex-card .ex-iconw .favicon .ic { width: 28px; height: 28px; }
+.zcp .ex-card .ex-content { flex: 1 1 auto; min-width: 0; }
+.zcp .ex-card .rname { font-size: 14px; font-weight: 500; color: var(--z-text); line-height: 20px; margin: 0 8px 4px 0; }
+.zcp .ex-card .rdesc {
+  font-size: 13px; color: var(--z-text-2); line-height: 1.45; margin: 0; white-space: normal;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+}
+.zcp .ex-card .ex-strip { display: flex; align-items: center; gap: 8px; padding: 8px 20px 12px; border: 0; }
+.zcp .cp-spacer { flex: 1 1 auto; }
+.zcp .cp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 16px;
+  border-radius: 18px; border: 1px solid var(--z-border); background: transparent; color: var(--z-text);
+  font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; flex: 0 0 auto;
+  transition: background-color 0.12s ease;
+}
+.zcp .cp-btn:hover { background: var(--z-hover); }
+.zcp .cp-btn.primary { background: var(--cr-primary); border-color: transparent; color: var(--cr-on-primary); }
+.zcp .cp-btn:disabled { opacity: 0.45; cursor: default; }
+.zcp .ex-panel { padding: 20px 4px; color: var(--z-text-2); font-size: 14px; line-height: 1.6; max-width: 640px; }
+.zcp .ex-panel-h { font-size: 16px; font-weight: 500; color: var(--z-text); margin-bottom: 8px; }
+.zcp .ex-wrap .empty { padding: 48px 8px; color: var(--z-text-2); font-size: 14px; }
+.zcp .ex-wrap .ex-nores { padding: 28px 8px; }
+
+/* ---- Web Store ------------------------------------------------------------- */
+.zcp.z-ws .ws-top { display: flex; align-items: center; gap: 14px; padding: 14px 20px 6px; flex-wrap: wrap; border: 0; margin: 0; }
+.zcp.z-ws .ws-brand { display: flex; align-items: center; gap: 10px; }
+.zcp.z-ws .ws-logo { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--z-field); color: var(--z-text-2); }
+.zcp.z-ws .ws-logo .ic { width: 20px; height: 20px; }
+.zcp.z-ws .ws-top h1 { font-size: 22px; font-weight: 500; margin: 0; color: var(--z-text); }
+.zcp.z-ws .ws-search {
+  flex: 1 1 220px; height: 40px; margin: 0; padding: 0 14px; border-radius: 999px; background: var(--z-field);
+  max-width: 520px; box-shadow: none;
+}
+.zcp.z-ws .ws-search:focus-within { background: var(--z-field); box-shadow: 0 0 0 2px var(--cr-primary); }
+.zcp.z-ws .ws-search .ic { width: 18px; height: 18px; color: var(--z-text-2); }
+.zcp.z-ws .ws-search input { font-size: 14px; color: var(--z-text); font-family: inherit; }
+.zcp.z-ws .ws-cats { margin-left: auto; }
+.zcp.z-ws .ws-live { font-size: 12px; color: var(--z-text-2); }
+.zcp.z-ws .ws-chips { display: flex; gap: 8px; padding: 8px 20px 4px; flex-wrap: wrap; }
+.zcp.z-ws .ws-chip {
+  height: 32px; padding: 0 14px; border-radius: 16px; border: 0; background: var(--z-field); color: var(--z-text);
+  font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+  transition: background-color 0.12s ease;
+}
+.zcp.z-ws .ws-chip:hover { background: var(--z-hover); }
+.zcp.z-ws .ws-chip.sel, .zcp.z-ws .ws-chip.on { background: var(--z-nav-bg); color: var(--z-nav-text); }
+.zcp.z-ws .ws-sec { padding: 6px 20px 0; }
+.zcp.z-ws .ws-sec h2 { font-size: 13px; font-weight: 500; color: var(--z-text-2); margin: 14px 0 10px; letter-spacing: 0.2px; }
+.zcp.z-ws .ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.zcp.z-ws .ws-card {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "icon name add" "icon desc add";
+  column-gap: 14px; row-gap: 2px; align-items: center; background: var(--z-card); border: 0; border-radius: 14px;
+  padding: 14px 16px; min-height: 0; transform: none !important; box-shadow: none !important;
+}
+.zcp.z-ws .ws-card:hover { background: color-mix(in srgb, var(--z-card) 86%, var(--z-text) 14%); }
+.zcp.z-ws .ws-icon { grid-area: icon; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 10px; background: transparent; margin: 0; overflow: hidden; position: relative; }
+.zcp.z-ws .ws-icon img { border-radius: 10px; }
+.zcp.z-ws .ws-name { grid-area: name; align-self: end; font-size: 14px; font-weight: 500; color: var(--z-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zcp.z-ws .ws-author, .zcp.z-ws .ws-meta { display: none; }
+.zcp.z-ws .ws-desc {
+  grid-area: desc; align-self: start; font-size: 12.5px; color: var(--z-text-2); margin: 0; line-height: 1.4;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.zcp.z-ws .ws-actions { grid-area: add; display: flex; align-items: center; }
+.zcp.z-ws .ws-actions .btn { height: 32px; padding: 0 16px; border-radius: 16px; font-size: 13px; font-weight: 500; }
+.zcp.z-ws .ws-install { display: flex; gap: 8px; align-items: center; margin: 16px 20px 0; flex-wrap: wrap; }
+.zcp.z-ws .ws-install .searchbox { flex: 1 1 280px; height: 40px; border-radius: 20px; background: var(--z-field); margin: 0; padding: 0 14px; }
+.zcp.z-ws .ws-install .searchbox input { font-size: 13px; color: var(--z-text); }
+.zcp.z-ws .ws-note { margin: 16px 20px 40px; font-size: 12px; color: var(--z-text-2); line-height: 1.6; }
+
+/* ---- Apps and Games (Zodiac page layout) ----------------------------------- */
+.cp:has(.zapps) { max-width: none; padding: 0; margin: 0; background: var(--z-panel); color: var(--z-text); }
+.cp:has(.zapps) > .cp-head { display: none; }
+.zapps { display: block; background: var(--z-panel); color: var(--z-text); }
+.zapps-head { display: flex; align-items: center; gap: 12px; padding: 14px 20px 8px; flex-wrap: wrap; }
+.zapps-ic { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 12px; background: var(--z-field); color: var(--z-text-2); }
+.zapps-head h1 { font-size: 20px; font-weight: 500; margin: 0 4px 0 0; color: var(--z-text); }
+.zapps-search {
+  flex: 1 1 180px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px;
+  border-radius: 20px; background: var(--z-field); color: var(--z-text-2); min-width: 120px; max-width: 520px; margin: 0;
+}
+.zapps-search .ic { width: 18px; height: 18px; flex: 0 0 18px; }
+.zapps-search input { flex: 1 1 auto; min-width: 0; height: 36px; border: 0; outline: 0; background: transparent; color: var(--z-text); font-family: inherit; font-size: 14px; margin: 0; padding: 0; }
+.zapps-filter { height: 40px; border-radius: 12px; border: 0; background: var(--z-field); color: var(--z-text); padding: 0 12px; font-family: inherit; font-size: 13px; cursor: pointer; }
+.zapps-count { margin-left: auto; font-size: 12px; color: var(--z-text-2); padding-right: 4px; }
+.zapps-label { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--z-text-2); margin: 14px 20px 8px; }
+.zapps-list, .zapps .gs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; padding: 0 20px 40px; }
+.zapps .app-card.zapp {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 60px;
+  background: var(--z-card); border: 0; border-radius: 14px; text-align: left;
+  transform: none !important; box-shadow: none !important; transition: background-color 0.12s ease;
+}
+.zapps .app-card.zapp:hover { background: color-mix(in srgb, var(--z-card) 86%, var(--z-text) 14%); }
+.zapp-ic, .zapps .app-card .favicon { position: relative; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; background: var(--z-field); display: grid; place-items: center; overflow: hidden; padding: 0; }
+.zapp-ic .fav-img, .zapps .app-card .favicon .fav-img { width: 24px; height: 24px; }
+.zapp-fb { display: none; }
+.zapps .zapp, .zapps .app-card { text-decoration: none; color: var(--z-text); }
+.zapps .zapp .app-name { font-size: 13.5px; font-weight: 500; color: var(--z-text); }
+.zapps .app-card .app-text { display: flex; flex-direction: column; min-width: 0; }
+.zapps .zapp .app-desc { font-size: 11.5px; color: var(--z-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.zapps-tabs { display: flex; gap: 8px; padding: 8px 20px 10px; flex-wrap: wrap; margin: 0; }
+.zapps-tab {
+  height: 32px; padding: 0 14px; border-radius: 16px; border: 0; background: var(--z-field); color: var(--z-text);
+  font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; opacity: 1;
+}
+.zapps-tab:hover { background: var(--z-hover); }
+.zapps-tab.sel { background: var(--z-nav-bg); color: var(--z-nav-text); }
+.zapps .gs-grid { grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 14px; }
+.zapps .gs-card {
+  display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 0; min-height: 0;
+  background: transparent; border: 0; border-radius: 12px; text-align: left;
+  transform: none !important; box-shadow: none !important;
+}
+.zapps .gs-cover { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: var(--z-field); }
+.zapps .gs-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.zapps .gs-cover.gs-noimg img { display: none; }
+.zapps .gs-fb { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; font-weight: 600; color: var(--z-text-2); }
+.zapps .gs-card .app-text { padding: 0 2px; }
+.zapps .gs-card .app-name { font-size: 12.5px; font-weight: 500; color: var(--z-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zapps .gs-card .app-desc { display: none; }
+.zapps .gs-grid > .app-card:not(.gs-card) { background: var(--z-card); border: 0; border-radius: 12px; padding: 12px; transform: none !important; }
+.zapps .gs-grid > .app-card:not(.gs-card) .favicon { background: var(--z-field); }
+.zapps-more {
+  display: block; height: 36px; padding: 0 18px; margin: 0 auto 28px; border-radius: 18px; border: 0;
+  background: var(--z-field); color: var(--z-text); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.gs-more-wrap { display: flex; justify-content: center; }
+
+/* ---- narrow screens -------------------------------------------------------- */
+@media (max-width: 720px) {
+  .zcp .cp-side { width: 176px; flex-basis: 176px; }
+  .zcp .cp-nav { padding: 0 10px 0 14px; gap: 12px; }
+  .zcp .ex-wrap { padding: 12px 12px 48px; }
+  .zcp .ex-grid, .zcp.z-ws .ws-grid { grid-template-columns: 1fr; }
+  .zcp .cp-toolbar { flex-wrap: wrap; height: auto; padding: 8px 12px; }
+  .zcp .cp-toolbar-center { order: 3; flex-basis: 100%; }
+  .zcp .cp-search { width: 100%; max-width: none; }
+  .zcp.z-ws .ws-top { padding: 12px 12px 4px; }
+  .zcp.z-ws .ws-chips { padding: 8px 12px 4px; }
+  .zcp.z-ws .ws-sec { padding: 6px 12px 0; }
+  .zcp.z-ws .ws-note, .zcp.z-ws .ws-install { margin-left: 12px; margin-right: 12px; }
+  .zapps-head { padding: 12px 12px 6px; }
+  .zapps-list, .zapps .gs-grid { padding: 0 12px 32px; }
+  .zapps-label { margin-left: 12px; margin-right: 12px; }
+}
