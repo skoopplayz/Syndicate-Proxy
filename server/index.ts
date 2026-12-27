@@ -155,6 +155,8 @@ async function gmshelf(): Promise<any[]> {
 }
 // GM Shelf game files: same files as the jsDelivr catalog, but with real content types.
 const GM_REPOS = new Set(["truffled", "ugs", "seraph", "ckv"]);
+const gmOrder: Record<string, number[]> = {}; // repo -> source order that worked last
+const GM_MIME: Record<string, string> = { ".html": "text/html; charset=utf-8", ".htm": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".mjs": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".xml": "application/xml; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
 app.get("/gm/:repo/*", async (req, reply) => {
   const params = req.params as any;
   const repo = String(params.repo || "").toLowerCase();
@@ -164,14 +166,33 @@ app.get("/gm/:repo/*", async (req, reply) => {
   const qs = rawUrl.includes("?") ? rawUrl.slice(rawUrl.indexOf("?")) : "";
   const headers: Record<string, string> = {};
   if (req.headers.range) { headers.range = String(req.headers.range); headers["accept-encoding"] = "identity"; }
-  let r: Response;
-  try {
-    r = await fetch(`https://cdn.jsdelivr.net/gh/gmshelf/${repo}@main/${rest}${qs}`, { headers, signal: AbortSignal.timeout(30000) });
-  } catch { return reply.code(502).send({ error: "game file fetch failed" }); }
-  if (r.status === 404) return reply.code(404).send({ error: "game file not found" });
-  if (!r.ok && r.status !== 206) return reply.code(502).send({ error: "game file fetch failed" });
-  let ct = r.headers.get("content-type") || "application/octet-stream";
-  if (/\.html?$/i.test(rest)) ct = "text/html; charset=utf-8";
+  // jsDelivr rejects some repos as too large (403), and the versioned and unversioned
+  // paths fail for different repos. Try each source, then raw GitHub as a fallback.
+  const srcs = [
+    `https://cdn.jsdelivr.net/gh/gmshelf/${repo}@main/${rest}${qs}`,
+    `https://cdn.jsdelivr.net/gh/gmshelf/${repo}/${rest}${qs}`,
+    `https://raw.githubusercontent.com/gmshelf/${repo}/main/${rest}${qs}`,
+  ];
+  const order = gmOrder[repo] || [0, 1, 2];
+  let r: Response | null = null;
+  let lastErr = 0;
+  for (const i of order) {
+    try {
+      const res = await fetch(srcs[i], { headers, signal: AbortSignal.timeout(30000) });
+      if (res.ok || res.status === 206) { r = res; break; }
+      lastErr = res.status;
+      if (res.status !== 404 && res.status !== 403) break;
+    } catch { lastErr = 502; }
+  }
+  if (!r) {
+    if (lastErr === 404) return reply.code(404).send({ error: "game file not found" });
+    return reply.code(502).send({ error: "game file fetch failed" });
+  }
+  const used = srcs.indexOf((r as any).url || "");
+  if (used >= 0) gmOrder[repo] = [used, ...order.filter((x) => x !== used)];
+  const ext = ((rest.match(/\.[a-z0-9]+$/i) || [""])[0] || "").toLowerCase();
+  let ct = GM_MIME[ext] || r.headers.get("content-type") || "application/octet-stream";
+  if (!GM_MIME[ext] && ct.startsWith("text/plain") && ext !== ".txt") ct = "application/octet-stream";
   reply.code(r.status).header("content-type", ct).header("cache-control", "public, max-age=3600").header("access-control-allow-origin", "*");
   const cr = r.headers.get("content-range"); if (cr) reply.header("content-range", cr);
   const ar = r.headers.get("accept-ranges"); if (ar) reply.header("accept-ranges", "bytes");
