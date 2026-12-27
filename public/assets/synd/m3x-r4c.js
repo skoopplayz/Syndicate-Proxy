@@ -89,7 +89,7 @@
     if (!ntp) { var old = q(".ntp-side"); if (old) old.remove(); qa(".ntp-edit").forEach(function (x) { x.remove(); }); return; }
     if (!q(".ntp-edit")) {
       var b = document.createElement("button"); b.type = "button"; b.className = "ntp-edit"; b.title = "Customize Syndicate"; b.setAttribute("aria-label", "Customize Syndicate");
-      b.innerHTML = PENCIL + "<span>Customize</span>";
+      b.innerHTML = PENCIL;
       b.addEventListener("click", function () { if (q(".ntp-side")) q(".ntp-side").remove(); else buildSide(ntp); });
       document.body.appendChild(b);
     }
