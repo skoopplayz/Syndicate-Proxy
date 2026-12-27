@@ -41,4 +41,5 @@ document.addEventListener("error", function (e) {
   }
   load("/assets/js/searchengine.js");
   load("/assets/js/zodiac.js");
+  load("/assets/js/zodfix.js");
 })();
