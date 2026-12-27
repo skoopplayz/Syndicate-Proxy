@@ -1,10 +1,70 @@
-// Chromium-style address bar on the New Tab page: no URL shown, placeholder instead.
-// Placeholder follows the search engine chosen in Settings.
+// Chromium-style address bar tweaks:
+// - New Tab page: no URL shown, placeholder instead. The placeholder follows the search engine in Settings.
+// - GM Shelf games: the bar shows the game name instead of the /gm/ file link.
 (function () {
   "use strict";
   var ENGINES = { ddg: "DuckDuckGo", google: "Google", bing: "Bing" };
   var NEW_TAB = { "syndicate://newtab": 1, "syndicate://newtab/": 1 };
   var lastPlaceholder = "";
+
+  // ---- GM Shelf game names ----
+  var gameNames = Object.create(null); // "/gm/<repo>/<path>" -> game name
+  var catalogAsked = false;
+  var shown = { tab: "", url: "", name: "" }; // the game link and name the bar is showing
+
+  function loadCatalog() {
+    if (catalogAsked) return;
+    catalogAsked = true;
+    fetch("/api/gmshelf").then(function (r) { return r.json(); }).then(function (d) {
+      var list = (d && d.games) || [];
+      list.forEach(function (g) {
+        var u = String((g && g.url) || "").split("?")[0];
+        if (u.indexOf("/gm/") === 0 && g.name) gameNames[u] = String(g.name);
+      });
+    }).catch(function () { catalogAsked = false; });
+  }
+  function gmPath(u) {
+    var m = /^(?:https?:\/\/[^/]+)?(\/gm\/[^?#]+)/.exec(String(u || ""));
+    return m ? m[1] : "";
+  }
+  function slugName(p) {
+    var parts = p.split("/").filter(Boolean);
+    var seg = parts.pop() || "";
+    if (/^index(\.html?)?$/i.test(seg)) seg = parts.pop() || "";
+    try { seg = decodeURIComponent(seg); } catch (e) {}
+    seg = seg.replace(/\.html?$/i, "").replace(/[-_]+/g, " ").trim();
+    return seg ? seg.charAt(0).toUpperCase() + seg.slice(1) : "Game";
+  }
+  function activeTabId() {
+    var p = document.querySelector("#viewport .pane.active");
+    return (p && p.getAttribute("data-tab")) || "";
+  }
+  function syncGame(bar) {
+    var tab = activeTabId();
+    var val = (bar.value || "").trim();
+    var focused = document.activeElement === bar;
+    // A new value in the bar (new game, new page, or typed text) replaces the old state.
+    if (!shown.name || shown.tab !== tab || (val !== shown.name && val !== shown.url)) {
+      var p0 = gmPath(val);
+      shown = { tab: tab, url: val, name: p0 ? (gameNames[p0] || slugName(p0)) : "" };
+    }
+    if (!shown.name) { bar.removeAttribute("title"); return; }
+    var p = gmPath(shown.url);
+    if (p) {
+      loadCatalog();
+      if (gameNames[p]) shown.name = gameNames[p];
+    }
+    if (focused) {
+      // Let the user see, copy and edit the real link while the bar has focus.
+      if (val === shown.name && shown.url) {
+        bar.value = shown.url;
+        try { bar.setSelectionRange(0, bar.value.length); } catch (e) {}
+      }
+      return;
+    }
+    if (val !== shown.name) bar.value = shown.name;
+    bar.title = shown.url;
+  }
 
   function engineName() {
     try {
@@ -27,6 +87,7 @@
     }
     var ntpInput = document.querySelector("#viewport .pane.active .ntp-search input");
     if (ntpInput && ntpInput.placeholder !== ph) ntpInput.placeholder = ph;
+    syncGame(bar);
   }
 
   setInterval(sync, 80);
