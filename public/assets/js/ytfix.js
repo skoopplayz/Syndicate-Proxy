@@ -2,28 +2,36 @@
 // crashes on Document.startViewTransition inside a Scramjet frame. Scramjet's own workaround
 // (MercuryWorkshop/scramjet issue #222) is to proxy startViewTransition in every frame and
 // skip the transition. The Scramjet frame object is stored on its iframe element under the
-// global "controller frame handle" symbol, so catch that assignment and tap the frame's
-// init hook before the frame starts loading.
+// global "controller frame handle" symbol, so catch that assignment and add the workaround
+// to the frame's init hook before the frame starts loading.
 (function () {
   var sym = Symbol.for("controller frame handle");
   if (!sym) return;
 
+  function onInit(ctx) {
+    try {
+      if (!ctx || !ctx.client || !ctx.client.Proxy) return;
+      ctx.client.Proxy("Document.prototype.startViewTransition", {
+        apply(c) {
+          try {
+            var vt = c.call();
+            if (vt && typeof vt.skipTransition === "function") vt.skipTransition();
+          } catch (e) {}
+        },
+      });
+    } catch (e) {}
+  }
+
   function patch(frame) {
     try {
       if (!frame || frame.__vtPatched) return;
+      var hook = frame.hooks && frame.hooks.init && frame.hooks.init.post;
+      var bucket = hook && hook.tap && hook.tap.callbacks;
+      if (!bucket) return;
       frame.__vtPatched = true;
-      frame.hooks?.init?.post?.tap?.(function (ctx) {
-        try {
-          ctx.client.Proxy("Document.prototype.startViewTransition", {
-            apply(c) {
-              try {
-                var vt = c.call();
-                if (vt && typeof vt.skipTransition === "function") vt.skipTransition();
-              } catch (e) {}
-            },
-          });
-        } catch (e) {}
-      });
+      var key = hook.key || "post";
+      if (!bucket[key]) bucket[key] = [];
+      bucket[key].push({ callback: onInit, plugin: { name: "skip-view-transitions" }, order: {} });
     } catch (e) {}
   }
 
