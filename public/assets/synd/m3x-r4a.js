@@ -100,4 +100,14 @@
     });
   }
 
+  function tick() {
+    try { aiLogos(); } catch (e) {}
+    try { siteIcon(); } catch (e) {}
+    try { aiPill(); } catch (e) {}
+    try { noCloud(); } catch (e) {}
+    try { stadiaHero(); } catch (e) {}
+    try { materialCloud(); } catch (e) {}
+  }
+  setInterval(tick, 450);
+  setTimeout(tick, 350);
 })();
