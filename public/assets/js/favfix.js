@@ -44,4 +44,5 @@ document.addEventListener("error", function (e) {
   load("/assets/js/zodfix.js");
   load("/assets/js/synd-chrome.js");
   load("/assets/js/synd-side.js");
+  load("/assets/synd/synd-fix.js");
 })();
