@@ -32,7 +32,7 @@
     qa(".ntp .ntp-foot").forEach(function (e) { e.style.display = ft ? "none" : ""; });
   }
   function buildSide(ntp) {
-    if (q(".ntp-side", ntp)) return;
+    if (q(".ntp-side")) return;
     var cur = getSet().theme || "light";
     var side = document.createElement("aside"); side.className = "ntp-side";
     side.innerHTML = '<div class="ntp-side-head"><span>Customize Syndicate</span><button type="button" class="ntp-side-x" title="Close" aria-label="Close">' + X + '</button></div>' +
@@ -86,12 +86,12 @@
   function tick() {
     try { tinfoilFix(); } catch (e) {}
     var ntp = q(".ntp");
-    if (!ntp) { var old = q(".ntp-side"); if (old) old.remove(); return; }
-    if (!q(".ntp-edit", ntp)) {
+    if (!ntp) { var old = q(".ntp-side"); if (old) old.remove(); qa(".ntp-edit").forEach(function (x) { x.remove(); }); return; }
+    if (!q(".ntp-edit")) {
       var b = document.createElement("button"); b.type = "button"; b.className = "ntp-edit"; b.title = "Customize Syndicate"; b.setAttribute("aria-label", "Customize Syndicate");
       b.innerHTML = PENCIL + "<span>Customize</span>";
       b.addEventListener("click", function () { if (q(".ntp-side")) q(".ntp-side").remove(); else buildSide(ntp); });
-      ntp.appendChild(b);
+      document.body.appendChild(b);
     }
     toggles();
   }
