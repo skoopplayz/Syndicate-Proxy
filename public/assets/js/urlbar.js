@@ -90,6 +90,14 @@
     syncGame(bar);
   }
 
+  // GM Shelf cards carry a relative /gm/ link. Make it absolute before the page click handler opens it.
+  document.addEventListener("click", function (e) {
+    var c = e.target && e.target.closest ? e.target.closest(".gs-card[data-url]") : null;
+    if (!c) return;
+    var u = c.getAttribute("data-url") || "";
+    if (u.indexOf("/gm/") === 0) c.setAttribute("data-url", location.origin + u);
+  }, true);
+
   setInterval(sync, 80);
   document.addEventListener("focusout", function (e) {
     if (e.target && e.target.id === "urlbar") setTimeout(sync, 0);
