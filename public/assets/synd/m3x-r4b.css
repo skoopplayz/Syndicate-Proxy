@@ -31,3 +31,6 @@
 .ws-cat:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.14); }
 .zcp.z-ws .ws-sec { padding: 14px 20px 24px; }
 .zcp.z-ws .ws-sec h2 { font-size: 18px; font-weight: 600; color: inherit; margin: 12px 0 12px; }
+
+/* Round 4c: anchor Customize sidebar under the toolbar */
+.ntp-side { top: 87px !important; height: calc(100vh - 87px) !important; }
