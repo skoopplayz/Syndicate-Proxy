@@ -1,213 +1,312 @@
-// Syndicate AI page at syndicate://ai. Uses the Goose AI backend (DuckDuckGo AI chat).
-// The browser solves the duck.ai VQD challenge and sends it with each message.
+// Syndicate AI page (syndicate://ai). Layout: .zai-main (top bar, greeting, composer, idea chips).
+// Loaded by features.js. Talks to /api/ai.
 (function () {
+  "use strict";
   var MODELS = [
-    ["gpt-6-luna", "GPT-6 Luna", "OpenAI"],
-    ["claude-haiku-5-5", "Claude Haiku 5.5", "Anthropic"],
-    ["mistral-small-2603", "Mistral Small", "Mistral AI"],
-    ["gpt-5.4-mini", "GPT 5.4 Mini", "OpenAI"],
-    ["tinfoil/gemma4-31b", "Gemma 4 31B", "Google"],
-    ["tinfoil/gpt-oss-120b", "GPT OSS 120B", "Tinfoil"],
+    { id: "fast", label: "Syndicate Fast", prov: "Quick answers" },
+    { id: "smart", label: "Syndicate Smart", prov: "Better reasoning" }
   ];
-  var SPARK = '<svg class="ic ai-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" fill="currentColor"/><path d="M19 14l.9 2.1L22 17l-2.2.9L19 20l-.9-2.1L16 17l2.1-.9z" fill="currentColor" opacity=".85"/></svg>';
-  var SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l16-8L4 4v6l10 2-10 2z" fill="currentColor"/></svg>';
-  var CHEV = '<svg class="ai-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var PLUS = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>';
-  var COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" fill="currentColor"/></svg>';
-  var stored = "";
-  try { stored = localStorage.getItem("syndicate.ai.model") || ""; } catch (e) {}
-  var model = MODELS.some(function (m) { return m[0] === stored; }) ? stored : MODELS[0][0];
-  function modelInfo(id) { for (var i = 0; i < MODELS.length; i++) if (MODELS[i][0] === id) return MODELS[i]; return MODELS[0]; }
+  var ATTACH = [
+    "application/pdf", "text/plain", "text/markdown", "text/csv", "application/json",
+    "image/png", "image/jpeg", "image/webp", "image/gif"
+  ];
+  function model(id) { for (var i = 0; i < MODELS.length; i++) if (MODELS[i].id === id) return MODELS[i]; return MODELS[0]; }
+  function loadModel() { try { return localStorage.getItem("syndicate.ai.model") || "fast"; } catch (e) { return "fast"; } }
+  function saveModel(id) { try { localStorage.setItem("syndicate.ai.model", id); } catch (e) {} }
+
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function inlineMd(s) {
-    return s.replace(/`([^`\n]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  function inline(t) {
+    return esc(t)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/^###\s+(.+)$/gm, "<h4 class=\"ai-h\">$1</h4>")
+      .replace(/^##\s+(.+)$/gm, "<h4 class=\"ai-h\">$1</h4>")
+      .replace(/^#\s+(.+)$/gm, "<h4 class=\"ai-h\">$1</h4>");
   }
-  function renderMd(src) {
-    var text = String(src || "");
-    var out = "";
-    var parts = text.split(/```/);
-    for (var i = 0; i < parts.length; i++) {
-      if (i % 2 === 1) {
-        var code = parts[i].replace(/^[a-zA-Z0-9_+-]*\n/, "");
-        out += '<pre class="ai-code"><code>' + esc(code.replace(/\n$/, "")) + "</code></pre>";
-        continue;
+  function md(src) {
+    var lines = String(src || "").replace(/\r\n?/g, "\n").split("\n");
+    var out = [], inCode = false, code = [], para = [], list = null;
+    function flushPara() { if (para.length) { out.push('<p class="ai-p">' + inline(para.join("\n")) + "</p>"); para = []; } }
+    function flushList() { if (list) { out.push("<ul class=\"ai-list\">" + list.map(function (li) { return "<li>" + inline(li) + "</li>"; }).join("") + "</ul>"); list = null; } }
+    lines.forEach(function (ln) {
+      if (/^```/.test(ln)) {
+        if (!inCode) { flushPara(); flushList(); inCode = true; code = []; }
+        else { out.push('<pre class="ai-code"><code>' + esc(code.join("\n")) + "</code></pre>"); inCode = false; code = []; }
+        return;
       }
-      var lines = esc(parts[i]).split("\n");
-      var buf = [], list = null, listType = "";
-      function flush() {
-        if (buf.length) { out += '<p class="ai-p">' + buf.map(inlineMd).join("<br>") + "</p>"; buf = []; }
-        if (list) { out += "<" + listType + ' class="ai-list">' + list.map(function (li) { return "<li>" + inlineMd(li) + "</li>"; }).join("") + "</" + listType + ">"; list = null; }
-      }
-      for (var j = 0; j < lines.length; j++) {
-        var line = lines[j];
-        var ul = line.match(/^\s*[-*•]\s+(.*)$/);
-        var ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
-        var hd = line.match(/^\s*#{1,4}\s+(.*)$/);
-        if (ul || ol) {
-          if (buf.length) flush();
-          var type = ul ? "ul" : "ol";
-          if (list && listType !== type) flush();
-          if (!list) { list = []; listType = type; }
-          list.push((ul || ol)[1]);
-        } else if (hd) {
-          flush();
-          out += '<p class="ai-h">' + inlineMd(hd[1]) + "</p>";
-        } else if (!line.trim()) {
-          flush();
-        } else {
-          if (list) flush();
-          buf.push(line);
-        }
-      }
-      flush();
-    }
-    return out || "";
-  }
-  function sha256B64(input) {
-    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(input)).then(function (buf) {
-      var u = new Uint8Array(buf), s = "";
-      for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
-      return btoa(s);
+      if (inCode) { code.push(ln); return; }
+      if (/^\s*$/.test(ln)) { flushPara(); flushList(); return; }
+      var ol = /^\s*[-*]\s+(.+)$/.exec(ln);
+      if (ol) { flushPara(); (list = list || []).push(ol[1]); return; }
+      if (/^#{1,3}\s+/.test(ln)) { flushPara(); flushList(); out.push(inline(ln)); return; }
+      flushList(); para.push(ln);
     });
+    if (inCode) out.push('<pre class="ai-code"><code>' + esc(code.join("\n")) + "</code></pre>");
+    flushPara(); flushList();
+    return out.join("");
   }
-  function solveChallenge(challengeB64, feVersion, ua) {
-    var js = atob(challengeB64);
-    return new Promise(function (resolve, reject) {
-      var fn;
-      try { fn = new Function("return (async () => { const __r = await (" + js + "); return __r; })()"); }
-      catch (e) { reject(e); return; }
-      Promise.resolve().then(fn).then(function (r) {
-        r.client_hashes[0] = ua;
-        return Promise.all(r.client_hashes.map(function (h) { return sha256B64(h); })).then(function (hashes) {
-          r.client_hashes = hashes;
-          r.meta.origin = "https://duck.ai";
-          r.meta.stack = feVersion;
-          r.meta.duration = 5 + Math.floor(Math.random() * 35);
-          resolve(btoa(JSON.stringify(r)));
-        });
-      }).catch(reject);
-    });
-  }
-  function getVqd() {
-    return fetch("/api/ai/vqd").then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
-      if (!res.ok) throw new Error(res.j.error || "Could not start the AI");
-      return solveChallenge(res.j.challengeB64, res.j.feVersion, res.j.ua);
-    });
-  }
-  function buildShell(el) {
-    el.className = "page ai-page";
-    el.innerHTML = '<div class="ai-shell">' +
-      '<header class="ai-head">' +
-        '<div class="ai-brand"><span class="ai-mark">' + SPARK + '</span><div class="ai-brand-text"><div class="ai-title">Syndicate AI</div><div class="ai-sub">Powered by Goose AI</div></div></div>' +
-        '<div class="ai-head-actions">' +
-          '<div class="ai-model-wrap"><button class="ai-model-btn" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="ai-model-name">' + esc(modelInfo(model)[1]) + '</span>' + CHEV + '</button><div class="ai-model-menu" role="listbox" hidden>' +
-            MODELS.map(function (m) { return '<button class="ai-model-item' + (m[0] === model ? " on" : "") + '" type="button" role="option" data-ai-model="' + esc(m[0]) + '"><span class="ai-mi-name">' + esc(m[1]) + '</span><span class="ai-mi-prov">' + esc(m[2]) + '</span></button>'; }).join("") +
-          '</div></div>' +
-          '<button class="ai-icon-btn ai-new" type="button" title="New chat" aria-label="New chat">' + PLUS + '</button>' +
+  function attachUrl(b64, mime) { return "data:" + (mime || "application/octet-stream") + ";base64," + b64; }
+
+  var AI_PAGE = '' +
+    '<div class="zai-main" id="ai-app">' +
+      '<div class="zai-top">' +
+        '<button class="zai-ib ai-new" title="New chat" aria-label="New chat"><svg class="ic"><use href="#i-plus"/></svg></button>' +
+        '<div class="zai-brand"><span class="ai-mark"></span>Zodiac AI</div>' +
+      '</div>' +
+      '<div class="zai-body">' +
+        '<div class="zai-home"><div class="zai-hello"><h2>How can I help you today?</h2></div></div>' +
+        '<div class="zai-scroll" id="ai-messages" aria-live="polite"></div>' +
+      '</div>' +
+      '<div class="zai-composer">' +
+        '<div class="zai-box">' +
+          '<textarea id="ai-input" rows="1" placeholder="Message Zodiac AI" aria-label="Message Zodiac AI"></textarea>' +
+          '<div class="zai-box-row">' +
+            '<button class="zai-ib zai-plus" id="ai-attach" title="Add file or image" aria-label="Add file or image"><svg class="ic"><use href="#i-plus"/></svg></button>' +
+            '<span class="zai-grow"></span>' +
+            '<div class="ai-model-wrap">' +
+              '<button class="zai-model" id="ai-model-btn" aria-haspopup="listbox" aria-expanded="false" title="Change model"><span class="ai-model-name">Syndicate Fast</span><svg class="ic zai-chev"><use href="#i-chev"/></svg></button>' +
+              '<div class="zai-model-menu" id="ai-model-menu" role="listbox" hidden></div>' +
+            '</div>' +
+            '<button class="zai-send" id="ai-send" title="Send" aria-label="Send"><svg class="ic"><use href="#i-send"/></svg></button>' +
+          '</div>' +
         '</div>' +
-      '</header>' +
-      '<div class="ai-scroll" id="ai-msgs"><div class="ai-welcome"><div class="ai-orb">' + SPARK + '</div><h2>Where should we start?</h2><p>Ask a question below. The AI can read the address of the page you are on.</p></div></div>' +
-      '<div class="ai-composer"><form class="ai-form" id="ai-form"><textarea id="ai-input" rows="1" placeholder="Ask Syndicate AI" autocomplete="off" aria-label="Ask AI"></textarea><button class="ai-send" type="submit" aria-label="Send">' + SEND + '</button></form>' +
-      '<div class="ai-foot"><span class="ai-model-tag">' + esc(modelInfo(model)[1]) + '</span><span>Enter to send · Shift + Enter for a new line</span></div></div>' +
+        '<div class="zai-ideas">' +
+          '<button class="zai-idea">Summarize a page</button>' +
+          '<button class="zai-idea">Search the web</button>' +
+          '<button class="zai-idea">Find something</button>' +
+          '<button class="zai-idea">Explain something</button>' +
+        '</div>' +
+      '</div>' +
+      '<input type="file" id="ai-file" hidden accept="' + ATTACH.join(",") + '">' +
     '</div>';
-    var scroll = el.querySelector("#ai-msgs");
-    var form = el.querySelector("#ai-form");
+
+  function enhance(el) {
+    if (el.querySelector(".zai-main")) return;
+    el.innerHTML = AI_PAGE;
+    el.classList.add("ai-page");
+
+    var app = el.querySelector("#ai-app");
     var input = el.querySelector("#ai-input");
-    var sendBtn = el.querySelector(".ai-send");
-    var modelBtn = el.querySelector(".ai-model-btn");
-    var modelMenu = el.querySelector(".ai-model-menu");
+    var sendBtn = el.querySelector("#ai-send");
+    var msgs = el.querySelector("#ai-messages");
+    var modelBtn = el.querySelector("#ai-model-btn");
+    var modelMenu = el.querySelector("#ai-model-menu");
+    var modelName = el.querySelector(".ai-model-name");
+    var fileInput = el.querySelector("#ai-file");
     var history = [];
-    var busy = false;
-    function nearBottom() { return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120; }
-    function scrollDown(force) { if (force || nearBottom()) scroll.scrollTop = scroll.scrollHeight; }
-    function hideWelcome() { var w = scroll.querySelector(".ai-welcome"); if (w) w.remove(); }
-    function row(cls, html) { var d = document.createElement("div"); d.className = "ai-row " + cls; d.innerHTML = html; scroll.appendChild(d); scrollDown(true); return d; }
-    function addUser(text) {
-      hideWelcome();
-      var r = document.createElement("div"); r.className = "ai-row ai-row-user";
-      var b = document.createElement("div"); b.className = "ai-bubble ai-user"; b.textContent = text;
-      r.appendChild(b); scroll.appendChild(r); scrollDown(true);
+    var pending = null;
+
+    function curModel() { var m = model(loadModel()); modelName.textContent = m.label; return m; }
+    function setModel(id) {
+      saveModel(model(id).id);
+      curModel();
+      renderModelMenu();
+      modelMenu.hidden = true;
+      modelBtn.setAttribute("aria-expanded", "false");
+      try { el.dispatchEvent(new CustomEvent("synd:ai-model", { bubbles: true })); } catch (e) {}
+    }
+    function renderModelMenu() {
+      var cur = curModel().id;
+      modelMenu.innerHTML = MODELS.map(function (m) {
+        return '<button class="zai-model-item' + (m.id === cur ? " on" : "") + '" role="option" aria-selected="' + (m.id === cur) + '" data-model="' + m.id + '"><span class="zai-mi-name">' + esc(m.label) + '</span><span class="zai-mi-prov">' + esc(m.prov) + '</span></button>';
+      }).join("");
+    }
+    modelBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = modelMenu.hidden;
+      if (open) renderModelMenu();
+      modelMenu.hidden = !open;
+      modelBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    modelMenu.addEventListener("click", function (e) {
+      var it = e.target.closest ? e.target.closest("[data-model]") : null;
+      if (it) setModel(it.getAttribute("data-model"));
+    });
+    document.addEventListener("click", function (e) {
+      if (modelMenu.hidden) return;
+      if (!e.target.closest || !e.target.closest(".ai-model-wrap")) {
+        modelMenu.hidden = true;
+        modelBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+    curModel();
+
+    function fit() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 200) + "px"; }
+    function updateSend() { sendBtn.disabled = !(input.value || "").trim() && !pending; }
+    input.addEventListener("input", function () { fit(); updateSend(); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+    });
+    sendBtn.addEventListener("click", send);
+
+    function scrollEnd() { msgs.scrollTop = msgs.scrollHeight; }
+    function addUser(text, urls) {
+      var row = document.createElement("div");
+      row.className = "ai-row ai-row-user";
+      var b = document.createElement("div");
+      b.className = "ai-bubble ai-user";
+      b.textContent = text;
+      if (urls && urls.length) {
+        urls.forEach(function (u) {
+          if (u.mime === "image/png" || u.mime === "image/jpeg" || u.mime === "image/webp" || u.mime === "image/gif") {
+            var im = document.createElement("img");
+            im.src = u.url;
+            im.style.maxWidth = "180px";
+            im.style.borderRadius = "8px";
+            im.style.display = "block";
+            im.style.marginTop = "6px";
+            b.appendChild(im);
+          }
+        });
+      }
+      row.appendChild(b);
+      msgs.appendChild(row);
+      scrollEnd();
     }
     function addBot() {
-      hideWelcome();
-      var r = row("ai-row-ai", '<div class="ai-avatar">' + SPARK + '</div><div class="ai-bubble ai-bot"><div class="ai-typing"><i></i><i></i><i></i></div></div>');
-      return r.querySelector(".ai-bot");
+      var row = document.createElement("div");
+      row.className = "ai-row ai-row-bot";
+      var av = document.createElement("span");
+      av.className = "ai-avatar";
+      var b = document.createElement("div");
+      b.className = "ai-bubble ai-bot ai-md";
+      b.innerHTML = '<span class="ai-typing"><i></i><i></i><i></i></span>';
+      row.appendChild(av);
+      row.appendChild(b);
+      msgs.appendChild(row);
+      scrollEnd();
+      return b;
     }
-    function setModel(id) {
-      model = id;
-      try { localStorage.setItem("syndicate.ai.model", id); } catch (e) {}
-      modelBtn.querySelector(".ai-model-name").textContent = modelInfo(id)[1];
-      el.querySelector(".ai-model-tag").textContent = modelInfo(id)[1];
-      modelMenu.querySelectorAll(".ai-model-item").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ai-model") === id); });
-      modelMenu.hidden = true; modelBtn.setAttribute("aria-expanded", "false");
+    function addCopy(bubble, reply) {
+      var act = document.createElement("div");
+      act.className = "ai-actions";
+      var cb = document.createElement("button");
+      cb.type = "button";
+      cb.className = "ai-copy";
+      cb.innerHTML = '<svg class="ic"><use href="#i-copy"/></svg><span>Copy</span>';
+      cb.addEventListener("click", function () {
+        try {
+          if (navigator.clipboard) navigator.clipboard.writeText(reply);
+        } catch (e) {}
+        cb.classList.add("done");
+        cb.querySelector("span").textContent = "Copied";
+        setTimeout(function () { cb.classList.remove("done"); cb.querySelector("span").textContent = "Copy"; }, 1500);
+      });
+      act.appendChild(cb);
+      bubble.appendChild(act);
     }
-    function ask(text) {
-      if (busy) return;
-      busy = true; sendBtn.disabled = true;
-      addUser(text);
-      var bar = document.getElementById("urlbar");
-      var context = bar && bar.value ? " (Current page: " + bar.value + ")" : "";
-      history.push({ role: "user", content: text + context });
+    function finish(bubble, reply, meta) {
+      app.classList.add("chatting");
+      bubble.innerHTML = md(reply);
+      if (meta && meta.error) {
+        var er = document.createElement("div");
+        er.className = "ai-error";
+        er.textContent = meta.error;
+        bubble.appendChild(er);
+      }
+      addCopy(bubble, reply);
+      scrollEnd();
+    }
+
+    function send(forced) {
+      var text = forced && typeof forced === "string" ? forced : (input.value || "").trim();
+      if (!text || pending) return;
+      var attachments = pending || [];
+      pending = null;
+      app.classList.add("chatting");
+      history.push({ role: "user", content: text });
+      var urls = attachments.map(function (f) { return { url: attachUrl(f.b64, f.mime), mime: f.mime }; });
+      addUser(text, urls);
+      if (!forced || typeof forced !== "string") { input.value = ""; fit(); }
+      updateSend();
       var bubble = addBot();
-      function finish(reply, isError) {
-        bubble.innerHTML = isError ? '<div class="ai-error">' + esc(reply) + '</div>' : '<div class="ai-md">' + renderMd(reply) + '</div>';
-        if (!isError) {
-          var actions = document.createElement("div"); actions.className = "ai-actions";
-          var cp = document.createElement("button"); cp.type = "button"; cp.className = "ai-copy"; cp.title = "Copy answer"; cp.innerHTML = COPY + "Copy";
-          cp.addEventListener("click", function () { try { navigator.clipboard.writeText(reply); cp.classList.add("done"); cp.lastChild.textContent = "Copied"; setTimeout(function () { cp.classList.remove("done"); cp.lastChild.textContent = "Copy"; }, 1400); } catch (e) {} });
-          actions.appendChild(cp); bubble.appendChild(actions);
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var slow = setTimeout(function () { if (ctrl && !ctrl.signal.aborted) ctrl.abort(); }, 90000);
+      var payload = { messages: history.slice(-12), model: curModel().id };
+      if (attachments.length) payload.attachments = attachments.map(function (f) { return { name: f.name, type: f.mime, data: attachUrl(f.b64, f.mime) }; });
+      fetch("/api/ai", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (res) {
+        clearTimeout(slow);
+        var j = res.j || {};
+        if (!res.ok || !j.reply) {
+          bubble.innerHTML = md(j.error || "The AI service could not answer. Check the AI settings.");
+          bubble.classList.add("ai-error");
+          scrollEnd();
+          return;
         }
-        busy = false; sendBtn.disabled = false; scrollDown(); input.focus();
-      }
-      function send(vqd) {
-        return fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: history, model: model, vqdHash: vqd }) })
-          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }).catch(function () { return { ok: false, status: r.status, j: {} }; }); });
-      }
-      getVqd().then(function (vqd) {
-        return send(vqd).then(function (res) {
-          if (res.status === 409) return getVqd().then(send);
-          return res;
-        });
-      }).then(function (res) {
-        if (!res.ok) throw new Error(res.j.error || "AI request failed");
-        history.push({ role: "assistant", content: res.j.reply });
-        finish(res.j.reply, false);
+        history.push({ role: "assistant", content: j.reply });
+        finish(bubble, j.reply, j.error ? { error: String(j.error) } : null);
       }).catch(function (err) {
-        if (history.length && history[history.length - 1].role === "user") history.pop();
-        finish("Could not get an answer: " + (err && err.message ? err.message : err), true);
+        clearTimeout(slow);
+        var timed = err && err.name === "AbortError";
+        bubble.innerHTML = md(timed ? "The answer took too long." : "Network error. Try again.");
+        bubble.classList.add("ai-error");
+        scrollEnd();
       });
     }
-    form.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      var text = input.value.trim();
-      if (!text) return;
-      input.value = ""; autoGrow();
-      ask(text);
-    });
-    function autoGrow() { input.style.height = "auto"; input.style.height = Math.min(160, Math.max(24, input.scrollHeight)) + "px"; }
-    input.addEventListener("input", autoGrow);
-    input.addEventListener("keydown", function (ev) { if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); form.requestSubmit(); } });
-    modelBtn.addEventListener("click", function (ev) { ev.stopPropagation(); modelMenu.hidden = !modelMenu.hidden; modelBtn.setAttribute("aria-expanded", String(!modelMenu.hidden)); });
-    modelMenu.addEventListener("click", function (ev) { var b = ev.target.closest ? ev.target.closest("[data-ai-model]") : null; if (!b) return; ev.stopPropagation(); setModel(b.getAttribute("data-ai-model")); input.focus(); });
-    document.addEventListener("click", function (ev) { if (!modelMenu.hidden && ev.target && ev.target.closest && !ev.target.closest(".ai-model-wrap")) { modelMenu.hidden = true; modelBtn.setAttribute("aria-expanded", "false"); } });
+
     el.querySelector(".ai-new").addEventListener("click", function () {
-      if (busy) return;
-      history = [];
-      scroll.innerHTML = '<div class="ai-welcome"><div class="ai-orb">' + SPARK + '</div><h2>Where should we start?</h2><p>Ask a question below. The AI can read the address of the page you are on.</p></div>';
-      input.value = ""; autoGrow(); input.focus();
+      history = []; pending = null;
+      msgs.innerHTML = "";
+      app.classList.remove("chatting");
+      input.value = "";
+      fit(); updateSend();
+      input.focus();
     });
-    setTimeout(function () { input.focus(); }, 40);
+    var ideas = el.querySelectorAll(".zai-idea");
+    for (var i = 0; i < ideas.length; i++) {
+      (function (btn) {
+        btn.addEventListener("click", function () {
+          var t = btn.textContent.trim();
+          input.value = t.replace(/^Search the web$/, "").replace(/^Find something$/, "").trim();
+          fit(); updateSend();
+          if (t === "Summarize a page" || t === "Explain something") { input.focus(); return; }
+          send(t);
+        });
+      })(ideas[i]);
+    }
+    el.querySelector("#ai-attach").addEventListener("click", function () { fileInput.click(); });
+    fileInput.addEventListener("change", function () {
+      var files = [].slice.call(fileInput.files || []).slice(0, 4);
+      var left = files.length;
+      if (!left) return;
+      pending = pending || [];
+      files.forEach(function (f) {
+        var r = new FileReader();
+        r.onload = function () {
+          var s = String(r.result || "");
+          var b64 = s.indexOf(",") >= 0 ? s.slice(s.indexOf(",") + 1) : "";
+          if (b64) pending.push({ name: f.name || "file", mime: f.type || "application/octet-stream", b64: b64 });
+          if (--left <= 0) {
+            var names = pending.map(function (x) { return x.name; }).join(", ");
+            input.placeholder = names ? "Attached: " + names : "Message Zodiac AI";
+            fileInput.value = "";
+            updateSend();
+          }
+        };
+        r.readAsDataURL(f);
+      });
+    });
+
+    function consumeQuery() {
+      var q = "";
+      try { q = sessionStorage.getItem("syndicate.ai.query") || ""; } catch (e) {}
+      if (!q) return;
+      try { sessionStorage.removeItem("syndicate.ai.query"); } catch (e) {}
+      setTimeout(function () { send(q); }, 80);
+    }
+    consumeQuery();
+    el.__syndAiConsume = consumeQuery;
+    setTimeout(function () { try { input.focus(); } catch (e) {} }, 60);
   }
-  function aiPage() {
-    var panes = document.querySelectorAll("#viewport .pane.active .page");
-    if (!panes.length) return;
-    var page = panes[panes.length - 1];
-    var bar = document.getElementById("urlbar");
-    var url = bar ? (bar.value || "").trim() : "";
-    var isAi = url === "syndicate://ai" || url === "syndicate://ai/";
-    if (!isAi) return;
-    if (page.classList.contains("ai-page")) return;
-    buildShell(page);
-  }
-  setInterval(aiPage, 400);
+
+  // Re-consume a query if the page is re-activated while already built.
+  document.addEventListener("click", function () {}, true);
+  window.__syndAiPing = function () {
+    var el = document.querySelector("#viewport .pane.active .ai-page");
+    if (el && typeof el.__syndAiConsume === "function") el.__syndAiConsume();
+  };
+  window.__syndAi = { enhance: enhance };
 })();
