@@ -1,5 +1,5 @@
 // Loader for the Syndicate Chrome layer. Source ships as gzip+base64 text parts
-// under /assets/synd/ (css-0..2, chrome-0..3) to stay inside commit size limits.
+// under /assets/synd/ (css-0..3, chrome-0..9) to stay inside commit size limits.
 (async function () {
   "use strict";
   function load(pre, n) {
@@ -13,7 +13,7 @@
     return await new Response(s).text();
   }
   try {
-    var r = await Promise.all([load("css", 3), load("chrome", 4)]);
+    var r = await Promise.all([load("css", 4), load("chrome", 10)]);
     if (!document.getElementById("synd-chrome-css")) { var st = document.createElement("style"); st.id = "synd-chrome-css"; st.textContent = await dec(r[0]); document.head.appendChild(st); }
     (new Function(await dec(r[1])))();
   } catch (e) { console.warn("synd-chrome failed to load", e); }
