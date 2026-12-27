@@ -52,10 +52,28 @@
   function looksLikeUrl(v) {
     return /^[a-z][a-z0-9+.-]*:\/\//i.test(v) || /^(about|data|javascript|mailto|file):/i.test(v) || /^localhost(:\d+)?([\/?#]|$)/i.test(v) || /^[^\s]+\.[a-z]{2,}([\/?#:]\S*)?$/i.test(v);
   }
+  function ensureBox() {
+    if (sg.box) return;
+    sg.box = document.createElement("div");
+    sg.box.id = "cr-suggest";
+    sg.box.className = "sg-box";
+    sg.box.setAttribute("role", "listbox");
+    sg.box.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
+    sg.box.addEventListener("click", function (ev) {
+      var row = ev.target.closest ? ev.target.closest("[data-sg]") : null;
+      if (!row) return;
+      pickSuggest(Number(row.getAttribute("data-sg")));
+    });
+    document.body.appendChild(sg.box);
+  }
   function requestSuggest(v) {
     var id = ++sg.reqId;
     var q = v.trim();
     if (!q || looksLikeUrl(q)) { closeSuggest(); return; }
+    ensureBox();
+    sg.items = [{ first: true, engine: engine().id, label: engine().name, text: q }];
+    sg.sel = 0;
+    drawSuggest();
     fetch("/api/suggest?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) {
       if (id !== sg.reqId) return;
       if (!sg.input || (sg.input.value || "").trim() !== q) return;
@@ -69,19 +87,7 @@
       }
       sg.items = out;
       sg.sel = 0;
-      if (!sg.box) {
-        sg.box = document.createElement("div");
-        sg.box.id = "cr-suggest";
-        sg.box.className = "sg-box";
-        sg.box.setAttribute("role", "listbox");
-        sg.box.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
-        sg.box.addEventListener("click", function (ev) {
-          var row = ev.target.closest ? ev.target.closest("[data-sg]") : null;
-          if (!row) return;
-          pickSuggest(Number(row.getAttribute("data-sg")));
-        });
-        document.body.appendChild(sg.box);
-      }
+      ensureBox();
       drawSuggest();
     }).catch(function () {});
   }
