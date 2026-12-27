@@ -6,8 +6,7 @@ function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function
 var IC = {
 chev: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>',
 search: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>',
-x: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>',
-down: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>'
+x: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>'
 };
 var CLOSED_KEY = "syndicate.recentClosed";
 function read(key, d) { try { var v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? d : v; } catch (e) { return d; } }
@@ -27,13 +26,16 @@ var h = hostOf(u); return h ? "/api/favicon?u=" + encodeURIComponent(h) : "/asse
 }
 function openTabs() {
 var wins = read("syndicate.windows", []);
+var meta = window.__synTabMeta || {};
 var used = {};
 return qa("#tabs .tab").map(function (t) {
 var ti = t.querySelector(".title, .tab-title");
 var title = ti ? ti.textContent.trim() : (t.title || "");
+var id = t.getAttribute("data-id");
+var m = meta[id];
 var w = null;
-for (var i = 0; i < wins.length; i++) { if (!used[i] && wins[i] && wins[i].title === title) { w = wins[i]; used[i] = 1; break; } }
-return { el: t, id: t.getAttribute("data-id"), title: title, url: w ? (w.url || "") : "", seen: w ? (w.seen || Date.now()) : Date.now(), active: t.classList.contains("active") };
+if (!m) for (var i = 0; i < wins.length; i++) { if (!used[i] && wins[i] && wins[i].title === title) { w = wins[i]; used[i] = 1; break; } }
+return { el: t, id: id, title: title, url: m ? (m.url || "") : (w ? (w.url || "") : ""), seen: Date.now(), active: t.classList.contains("active") };
 }).filter(function (x) { return x.title; });
 }
 function closedList() { var a = read(CLOSED_KEY, []); return Array.isArray(a) ? a : []; }
@@ -97,7 +99,7 @@ pop.innerHTML = '<div class="ts-input">' + IC.search + '<input placeholder="Sear
 document.body.appendChild(pop);
 var tb = document.getElementById("tabs");
 var top = tb ? Math.round(tb.getBoundingClientRect().bottom) : 40;
-pop.style.top = top + "px";
+pop.style.top = (top + 4) + "px";
 var inp = pop.querySelector("input");
 inp.addEventListener("input", function () { render(inp.value); });
 pop.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
