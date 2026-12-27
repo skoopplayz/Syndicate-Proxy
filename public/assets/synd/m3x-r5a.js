@@ -54,10 +54,19 @@
       qa(".sp-color", side).forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-acc") === a); });
     }
   }
+  function dockEdit() {
+    var eds = qa(".ntp-edit");
+    if (!q(".ntp")) { eds.forEach(function (b) { b.remove(); }); return; }
+    if (!eds.length) return;
+    var keep = eds[0];
+    if (keep.parentElement !== document.body) document.body.appendChild(keep);
+    for (var i = 1; i < eds.length; i++) eds[i].remove();
+  }
   function tick() {
     try { aiPill(); } catch (e) {}
     try { sidebar(); } catch (e) {}
     try { syncLook(); } catch (e) {}
+    try { dockEdit(); } catch (e) {}
   }
   setInterval(tick, 200);
   setTimeout(tick, 150);
