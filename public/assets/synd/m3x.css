@@ -5,6 +5,7 @@
 @import url("/assets/synd/m3x-r4b.css");
 @import url("/assets/synd/m3x-r3a.css");
 @import url("/assets/synd/m3x-r3b.css");
+@import url("/assets/synd/m3x-r5b.css");
 /* Round 2 polish: popups, suggestions, AI model logo */
 #menu.popup { border-radius: 16px !important; outline: 0 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 12px 30px rgba(0, 0, 0, 0.24) !important; }
 .eng-menu, #eng-menu, .eng-menu.popup { outline: 0 !important; border-radius: 14px !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 12px 30px rgba(0, 0, 0, 0.22) !important; }
