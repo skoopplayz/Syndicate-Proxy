@@ -16,6 +16,8 @@
     var t = ev.target; if (!t || !t.closest) return;
     if (t.closest('.ntp [data-url="syndicate://ai"]')) { ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation(); document.dispatchEvent(new CustomEvent("synd:toggle-side")); }
   }, true);
+  // Tor is removed: clear any old Tor state.
+  try { localStorage.removeItem("syndicate.tor"); document.documentElement.classList.remove("tor-on"); } catch (e) {}
   // New Tab shortcuts: only Games, Cloud, AI, Apps by default.
   try {
     if (localStorage.getItem("syndicate.ntpFix3") !== "1") {
