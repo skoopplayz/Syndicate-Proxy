@@ -1,28 +1,51 @@
-// Syndicate search suggestions: autocomplete fetched via /api/suggest.
+// Syndicate search suggestions, in the Zodiac style: the first row is the
+// search action ("<query> - Google Search"), the next rows are autocomplete
+// hits with the typed part plain and the rest bold. Autocomplete comes from
+// /api/suggest.
 (function () {
   "use strict";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  var sg = { box: null, input: null, anchor: null, items: [], sel: -1, typed: "", reqId: 0, timer: 0, mode: "omni", bound: [] };
+  var sg = { box: null, input: null, anchor: null, items: [], sel: 0, typed: "", reqId: 0, timer: 0, bound: [] };
+  function engine() {
+    if (window.__syndEngine && window.__syndEngine.current) return window.__syndEngine.current();
+    return { id: "google", name: "Google" };
+  }
+  function engineLogo(id) {
+    if (window.__syndEngine && window.__syndEngine.logo) return window.__syndEngine.logo(id);
+    return '<span class="eng-ic eng-google"></span>';
+  }
+  function searchIcon() { return '<svg class="ic"><use href="#i-search"/></svg>'; }
   function closeSuggest() {
     if (sg.box) { sg.box.remove(); sg.box = null; }
-    sg.items = []; sg.sel = -1;
+    sg.items = []; sg.sel = 0;
   }
   function placeSuggest() {
     if (!sg.box || !sg.anchor) return;
     var r = sg.anchor.getBoundingClientRect();
     sg.box.style.left = r.left + "px";
-    sg.box.style.top = (r.bottom + 2) + "px";
+    sg.box.style.top = r.bottom + "px";
     sg.box.style.width = r.width + "px";
   }
   function drawSuggest() {
     if (!sg.box) return;
     if (!sg.items.length) { closeSuggest(); return; }
     var t = (sg.typed || "").trim();
-    sg.box.innerHTML = sg.items.map(function (q, i) {
-      var html;
-      if (t && q.toLowerCase().indexOf(t.toLowerCase()) === 0) html = esc(q.slice(0, t.length)) + "<b>" + esc(q.slice(t.length)) + "</b>";
-      else html = "<b>" + esc(q) + "</b>";
-      return '<div class="sg-row' + (i === sg.sel ? " on" : "") + '" data-sg="' + i + '">' + '<svg class="ic"><use href="#i-search"/></svg><span class="sg-t">' + html + '</span><span class="sg-hint">\u2014 Search</span></div>';
+    sg.box.innerHTML = sg.items.map(function (it, i) {
+      var icon, html;
+      if (it.first) {
+        icon = engineLogo(it.engine);
+        html = esc(t) + "<em> - " + esc(it.label) + " Search</em>";
+      } else {
+        icon = searchIcon();
+        var low = it.text.toLowerCase(), tl = t.toLowerCase();
+        if (tl && low.indexOf(tl) === 0) html = esc(it.text.slice(0, t.length)) + "<b>" + esc(it.text.slice(t.length)) + "</b>";
+        else if (tl && low.indexOf(tl) > 0) {
+          var k = low.indexOf(tl);
+          html = esc(it.text.slice(0, k)) + "<b>" + esc(it.text.slice(k, k + t.length)) + "</b>" + esc(it.text.slice(k + t.length));
+        } else html = "<b>" + esc(it.text) + "</b>";
+      }
+      return '<div class="sg-row' + (i === sg.sel ? " sel" : "") + '" data-sg="' + i + '" role="option">' +
+        '<span class="oi-ic">' + icon + '</span><span class="sg-t oi-t">' + html + "</span></div>";
     }).join("");
     placeSuggest();
   }
@@ -38,14 +61,19 @@
       if (!sg.input || (sg.input.value || "").trim() !== q) return;
       var list = (j && j.suggestions) || [];
       if (!Array.isArray(list)) list = [];
-      var out = [q];
-      for (var i = 0; i < list.length && out.length < 7; i++) if (list[i] && out.indexOf(list[i]) < 0) out.push(list[i]);
+      var out = [{ first: true, engine: engine().id, label: engine().name, text: q }];
+      for (var i = 0; i < list.length && out.length < 8; i++) {
+        if (!list[i] || list[i] === q) continue;
+        if (out.some(function (o) { return o.text === list[i]; })) continue;
+        out.push({ text: list[i] });
+      }
       sg.items = out;
-      sg.sel = -1;
+      sg.sel = 0;
       if (!sg.box) {
         sg.box = document.createElement("div");
         sg.box.id = "cr-suggest";
         sg.box.className = "sg-box";
+        sg.box.setAttribute("role", "listbox");
         sg.box.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
         sg.box.addEventListener("click", function (ev) {
           var row = ev.target.closest ? ev.target.closest("[data-sg]") : null;
@@ -61,7 +89,8 @@
     if (i < 0 || i >= sg.items.length) return;
     var input = sg.input;
     if (!input) return;
-    input.value = sg.items[i];
+    var it = sg.items[i];
+    input.value = it.first ? sg.typed.trim() : it.text;
     closeSuggest();
     input.focus();
     input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
@@ -69,31 +98,29 @@
   function onInput() {
     var v = sg.input ? sg.input.value : "";
     sg.typed = v;
-    sg.sel = -1;
+    sg.sel = 0;
     clearTimeout(sg.timer);
-    sg.timer = setTimeout(function () { requestSuggest(v); }, 130);
+    sg.timer = setTimeout(function () { requestSuggest(v); }, 120);
   }
   function onKey(ev) {
     if (!sg.box) return;
     if (ev.key === "ArrowDown") {
       ev.preventDefault();
       if (sg.sel < sg.items.length - 1) sg.sel += 1;
-      sg.input.value = sg.items[sg.sel] || sg.typed;
       drawSuggest();
     } else if (ev.key === "ArrowUp") {
       ev.preventDefault();
-      sg.sel -= 1;
-      if (sg.sel < 0) { sg.sel = -1; sg.input.value = sg.typed; } else sg.input.value = sg.items[sg.sel];
+      if (sg.sel > 0) sg.sel -= 1;
       drawSuggest();
     } else if (ev.key === "Enter") {
-      if (sg.sel >= 0 && sg.items[sg.sel]) sg.input.value = sg.items[sg.sel];
+      if (sg.sel > 0 && sg.items[sg.sel]) sg.input.value = sg.items[sg.sel].text;
       closeSuggest();
     } else if (ev.key === "Escape") {
       closeSuggest();
-    } else if (ev.key === "Tab" && sg.sel >= 0) {
+    } else if (ev.key === "Tab" && sg.items[sg.sel]) {
       ev.preventDefault();
       ev.stopPropagation();
-      sg.input.value = sg.items[sg.sel];
+      sg.input.value = sg.items[sg.sel].first ? sg.typed.trim() : sg.items[sg.sel].text;
       closeSuggest();
     }
   }
@@ -123,7 +150,11 @@
       bindSuggest(t, t.closest(".ntp-search"), "ntp");
     }
   }, true);
-
+  document.addEventListener("mousedown", function (ev) {
+    if (!sg.box) return;
+    if (ev.target === sg.input || (sg.box && sg.box.contains(ev.target))) return;
+    closeSuggest();
+  }, true);
   window.addEventListener("resize", placeSuggest);
   window.addEventListener("scroll", placeSuggest, true);
 })();

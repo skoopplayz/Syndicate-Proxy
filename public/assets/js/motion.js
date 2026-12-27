@@ -6,7 +6,7 @@
   try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   if (reduce) return;
 
-  var RIPPLE = ".tb, .om-btn, .strip-btn, .btn, .mi, .ai-icon-btn, .ai-send, .ai-model-item, .theme-card, .shortcut, .ai-copy, .ai-model-btn";
+  var RIPPLE = ".tb, .om-btn, .strip-btn, .btn, .mi, .ai-icon-btn, .ai-send, .ai-model-item, .theme-card, .shortcut, .ai-copy, .ai-model-btn, .cp-nav, .cp-btn, .ws-chip, .ws-add, .zai-idea, .zai-model";
   document.addEventListener("pointerdown", function (e) {
     var el = e.target && e.target.closest ? e.target.closest(RIPPLE) : null;
     if (!el || el.disabled) return;
@@ -61,8 +61,9 @@
     for (var k in seen) if (!live[k]) delete seen[k];
   }, 4000);
 
-  // Search vs URL state: show the Google G in the omnibox while the text is a
-  // search (or empty), and the site controls when it is an address.
+  // Search vs URL state: show the search engine icon in the omnibox while the
+  // text is a search (or empty), and the site controls when it is an address.
+  // Event driven: no polling.
   function looksUrl(v) {
     return /^[a-z][a-z0-9+.-]*:/i.test(v) || /^localhost(:\d+)?([\/?#]|$)/i.test(v) || /^[^\s]+\.[a-z]{2,}([\/?#:]\S*)?$/i.test(v);
   }
@@ -78,7 +79,13 @@
     bar.addEventListener("input", syncOmni);
     bar.addEventListener("focus", syncOmni);
     bar.addEventListener("blur", function () { setTimeout(syncOmni, 0); });
-    setInterval(syncOmni, 350);
+    document.addEventListener("click", function () { setTimeout(syncOmni, 0); }, true);
+    document.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === "Escape") setTimeout(syncOmni, 0); }, true);
+    document.addEventListener("synd:nav", syncOmni);
+    try {
+      var titleEl = document.querySelector("title");
+      if (titleEl) new MutationObserver(syncOmni).observe(titleEl, { childList: true, characterData: true, subtree: true });
+    } catch (e) {}
     syncOmni();
   }
 

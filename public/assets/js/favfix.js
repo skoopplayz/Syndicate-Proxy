@@ -1,4 +1,4 @@
-// Favicon fallback: if a favicon fails to load, hide the broken image so the
+// Favicon fallback: if a favicon fails to load, remove the broken image so the
 // tab or bookmark keeps a clean look instead of a broken-image icon.
 document.addEventListener("error", function (e) {
   var t = e.target;
@@ -7,3 +7,32 @@ document.addEventListener("error", function (e) {
   if (alt) { var s = document.createElement("span"); s.textContent = alt; t.replaceWith(s); return; }
   t.remove();
 }, true);
+// Favicon requests: retry once with a cache-busting param if the first load fails.
+(function () {
+  var seen = new WeakSet();
+  document.addEventListener("error", function (e) {
+    var t = e.target;
+    if (!t || !t.classList || !t.classList.contains("fav-img") || seen.has(t)) return;
+    seen.add(t);
+    var src = t.getAttribute("src") || "";
+    if (src.indexOf("/api/favicon") === 0 && src.indexOf("&r=1") < 0) t.setAttribute("src", src + "&r=1");
+  }, true);
+})();
+// Load the Zodiac layer: stylesheet plus the search engine and page modules.
+// Each is added only when index.html did not already include it.
+(function () {
+  if (!document.querySelector('link[href="/assets/css/zodiac.css"]')) {
+    var l = document.createElement("link");
+    l.rel = "stylesheet";
+    l.href = "/assets/css/zodiac.css";
+    document.head.appendChild(l);
+  }
+  function load(src) {
+    if (document.querySelector('script[src="' + src + '"]')) return;
+    var s = document.createElement("script");
+    s.src = src;
+    document.body.appendChild(s);
+  }
+  load("/assets/js/searchengine.js");
+  load("/assets/js/zodiac.js");
+})();

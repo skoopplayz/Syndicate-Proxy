@@ -1,53 +1,24 @@
-// Smooth tab dragging. Drag a tab left or right: it follows the pointer, the
-// other tabs slide out of the way, and the new order is kept when the app
-// rebuilds the tab strip.
+// Smooth tab dragging. A drag moves the tab with the pointer and slides the
+// other tabs out of the way. On release the new order goes to the app with
+// window.__syndSetTabOrder(ids): the app sorts its own tab list and redraws.
 (function () {
   var tabsEl = document.getElementById("tabs");
   if (!tabsEl) return;
   var reduce = false;
   try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-  var order = null;
 
   function tabEls() {
     return [].slice.call(tabsEl.children).filter(function (el) {
       return el.classList && el.classList.contains("tab") && el.hasAttribute("data-id");
     });
   }
-
-  function applyOrder() {
-    var els = tabEls();
-    if (!els.length) return;
-    var ids = els.map(function (el) { return el.getAttribute("data-id"); });
-    order = order.filter(function (id) { return ids.indexOf(id) >= 0; });
-    ids.forEach(function (id) { if (order.indexOf(id) < 0) order.push(id); });
-    var sorted = els.slice().sort(function (a, b) {
-      return order.indexOf(a.getAttribute("data-id")) - order.indexOf(b.getAttribute("data-id"));
-    });
-    for (var i = 0; i < sorted.length; i++) {
-      if (tabsEl.children[i] !== sorted[i]) tabsEl.insertBefore(sorted[i], tabsEl.children[i] || null);
-    }
-  }
-
-  // The app sets tabsEl.innerHTML on every tab render. Re-apply the user's
-  // order right after each render.
-  var desc = Object.getOwnPropertyDescriptor(Element.prototype, "innerHTML");
-  if (desc && desc.set && desc.get) {
-    try {
-      Object.defineProperty(tabsEl, "innerHTML", {
-        configurable: true,
-        get: function () { return desc.get.call(tabsEl); },
-        set: function (v) {
-          desc.set.call(tabsEl, v);
-          if (order) { try { applyOrder(); } catch (e) {} }
-        },
-      });
-    } catch (e) {}
+  function ids() {
+    return tabEls().map(function (el) { return Number(el.getAttribute("data-id")); }).filter(function (n) { return !isNaN(n); });
   }
 
   function place(el, pointerX, grab) {
-    var base = tabsEl.getBoundingClientRect().left + el.offsetLeft;
-    var dx = (pointerX - grab) - base;
-    el.style.transform = "translateX(" + dx + "px)";
+    var left = tabsEl.getBoundingClientRect().left + el.offsetLeft;
+    el.style.transform = "translateX(" + ((pointerX - grab) - left) + "px)";
   }
 
   function flip(el, mutate) {
@@ -74,7 +45,7 @@
     var el = e.target.closest ? e.target.closest(".tab[data-id]") : null;
     if (!el) return;
     var r = el.getBoundingClientRect();
-    drag = { el: el, pid: e.pointerId, grab: e.clientX - r.left, startX: e.clientX, active: false };
+    drag = { el: el, pid: e.pointerId, grab: e.clientX - r.left, startX: e.clientX, active: false, changed: false };
   });
 
   window.addEventListener("pointermove", function (e) {
@@ -82,7 +53,6 @@
     if (!drag.active) {
       if (Math.abs(e.clientX - drag.startX) < 6) return;
       drag.active = true;
-      order = tabEls().map(function (t) { return t.getAttribute("data-id"); });
       drag.el.classList.add("cr-dragging");
       try { tabsEl.setPointerCapture(e.pointerId); } catch (err) {}
     }
@@ -96,6 +66,7 @@
       var pr = prev.getBoundingClientRect();
       if (e.clientX < pr.left + pr.width / 2) {
         flip(prev, function () { tabsEl.insertBefore(el, prev); });
+        drag.changed = true;
         place(el, e.clientX, drag.grab);
         return;
       }
@@ -104,6 +75,7 @@
       var nr = next.getBoundingClientRect();
       if (e.clientX > nr.left + nr.width / 2) {
         flip(next, function () { tabsEl.insertBefore(el, next.nextSibling); });
+        drag.changed = true;
         place(el, e.clientX, drag.grab);
       }
     }
@@ -118,7 +90,10 @@
     suppressClick = Date.now() + 80;
     d.el.classList.remove("cr-dragging");
     d.el.style.transform = "";
-    order = tabEls().map(function (t) { return t.getAttribute("data-id"); });
+    if (!d.changed) return;
+    try {
+      if (typeof window.__syndSetTabOrder === "function") window.__syndSetTabOrder(ids());
+    } catch (err) {}
   }
   window.addEventListener("pointerup", endDrag, true);
   window.addEventListener("pointercancel", endDrag, true);

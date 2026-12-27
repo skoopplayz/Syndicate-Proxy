@@ -3,7 +3,7 @@
 // - GM Shelf games: the bar shows the game name instead of the /gm/ file link.
 (function () {
   "use strict";
-  var ENGINES = { ddg: "DuckDuckGo", google: "Google", bing: "Bing" };
+  var ENGINES = { google: "Google", ddg: "DuckDuckGo", bing: "Bing", brave: "Brave Search", yahoo: "Yahoo", ecosia: "Ecosia", startpage: "Startpage" };
   var NEW_TAB = { "syndicate://newtab": 1, "syndicate://newtab/": 1 };
   var lastPlaceholder = "";
 
@@ -79,10 +79,10 @@
   function engineName() {
     try {
       var s = JSON.parse(localStorage.getItem("syndicate.settings") || "{}");
-      return ENGINES[(s && s.search) || "ddg"] || "DuckDuckGo";
-    } catch (e) { return "DuckDuckGo"; }
+      return ENGINES[(s && s.search) || "google"] || "Google";
+    } catch (e) { return "Google"; }
   }
-  function placeholder() { return "Search " + engineName() + " or Type a URL"; }
+  function placeholder() { return "Search " + engineName() + " or type a URL"; }
   function onNewTab() {
     return !!document.querySelector("#viewport .pane.active .ntp");
   }
@@ -107,12 +107,24 @@
     if (abs) e.target.value = "syndicate://gmshelf?u=" + encodeURIComponent(abs);
   }, true);
 
-  setInterval(sync, 80);
+  // Event driven (no polling): focus, typing, clicks, keys and tab changes.
+  document.addEventListener("focusin", function (e) {
+    if (e.target && (e.target.id === "urlbar" || e.target.closest && e.target.closest(".ntp-search"))) setTimeout(sync, 0);
+  }, true);
   document.addEventListener("focusout", function (e) {
     if (e.target && e.target.id === "urlbar") setTimeout(sync, 0);
   }, true);
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && e.target && e.target.id === "urlbar") setTimeout(sync, 0);
+  document.addEventListener("input", function (e) {
+    if (e.target && (e.target.id === "urlbar" || e.target.closest && e.target.closest(".ntp-search"))) setTimeout(sync, 0);
   }, true);
+  document.addEventListener("click", function () { setTimeout(sync, 0); }, true);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" || e.key === "Enter") setTimeout(sync, 0);
+  }, true);
+  document.addEventListener("synd:nav", sync);
+  try {
+    var titleEl = document.querySelector("title");
+    if (titleEl) new MutationObserver(sync).observe(titleEl, { childList: true, characterData: true, subtree: true });
+  } catch (e) {}
   sync();
 })();
