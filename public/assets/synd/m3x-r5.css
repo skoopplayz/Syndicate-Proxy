@@ -7,11 +7,11 @@
 #om-ai.aimode-pill::before, #om-ai.aimode-pill::after { content: none !important; display: none !important; }
 
 /* AI page fills the whole page width */
-.ai-page .zai-main { max-width: none !important; width: 100% !important; flex: 1 1 auto !important; padding-left: clamp(16px, 3vw, 40px) !important; padding-right: clamp(16px, 3vw, 40px) !important; }
-.ai-page .zai-composer { max-width: none !important; width: 100% !important; }
-.ai-page .zai-body, .ai-page .zai-scroll, .ai-page .zai-home, .ai-page .zai-ideas { width: 100%; max-width: none !important; }
-.ai-page .ai-row { max-width: none !important; width: 100%; }
-.ai-page .ai-bubble { max-width: min(92%, 900px); }
+html body .ai-page .zai-main { max-width: none !important; width: 100% !important; flex: 1 1 auto !important; margin: 0 auto !important; }
+html body .ai-page .zai-composer { max-width: none !important; width: 100% !important; }
+html body .ai-page .zai-body, html body .ai-page .zai-scroll, html body .ai-page .zai-home, html body .ai-page .zai-ideas { width: 100%; max-width: none !important; }
+html body .ai-page .ai-row { max-width: none !important; width: 100%; }
+html body .ai-page .ai-bubble { max-width: min(92%, 900px); }
 
 /* New Tab page: a little lower, Customize button in the bottom-right corner */
 .ntp { padding-top: 17.5vh !important; }
