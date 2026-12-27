@@ -1,13 +1,19 @@
-// Loader for the Syndicate Chrome layer (payload: synd-chrome.pkg + synd-chrome.css pkg).
+// Loader for the Syndicate Chrome layer. Source ships as gzip+base64 text parts
+// under /assets/synd/ (css-0..2, chrome-0..3) to stay inside commit size limits.
 (async function () {
   "use strict";
+  function load(pre, n) {
+    var jobs = [];
+    for (var i = 0; i < n; i++) jobs.push(fetch("/assets/synd/" + pre + "-" + i + ".txt").then(function (r) { if (!r.ok) throw new Error("missing " + r.url); return r.text(); }));
+    return Promise.all(jobs).then(function (a) { return a.join("").replace(/\s+/g, ""); });
+  }
   async function dec(b) {
-    var u = Uint8Array.from(atob(b.trim()), function (c) { return c.charCodeAt(0); });
+    var u = Uint8Array.from(atob(b), function (c) { return c.charCodeAt(0); });
     var s = new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"));
     return await new Response(s).text();
   }
   try {
-    var r = await Promise.all([fetch("/assets/css/synd-chrome.pkg").then(function (x) { return x.text(); }), fetch("/assets/js/synd-chrome.pkg").then(function (x) { return x.text(); })]);
+    var r = await Promise.all([load("css", 3), load("chrome", 4)]);
     if (!document.getElementById("synd-chrome-css")) { var st = document.createElement("style"); st.id = "synd-chrome-css"; st.textContent = await dec(r[0]); document.head.appendChild(st); }
     (new Function(await dec(r[1])))();
   } catch (e) { console.warn("synd-chrome failed to load", e); }
