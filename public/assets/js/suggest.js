@@ -1,8 +1,7 @@
-// Syndicate search suggestions: DuckDuckGo autocomplete fetched via /api/suggest.
+// Syndicate search suggestions: autocomplete fetched via /api/suggest.
 (function () {
   "use strict";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  // ---- search suggestions (DuckDuckGo via /api/suggest) ---------------------
   var sg = { box: null, input: null, anchor: null, items: [], sel: -1, typed: "", reqId: 0, timer: 0, mode: "omni", bound: [] };
   function closeSuggest() {
     if (sg.box) { sg.box.remove(); sg.box = null; }
@@ -23,7 +22,7 @@
       var html;
       if (t && q.toLowerCase().indexOf(t.toLowerCase()) === 0) html = esc(q.slice(0, t.length)) + "<b>" + esc(q.slice(t.length)) + "</b>";
       else html = "<b>" + esc(q) + "</b>";
-      return '<div class="sg-row' + (i === sg.sel ? " on" : "") + '" data-sg="' + i + '">' + '<svg class="ic"><use href="#i-search"/></svg><span class="sg-t">' + html + '</span><span class="sg-hint">\u2014 DuckDuckGo search</span></div>';
+      return '<div class="sg-row' + (i === sg.sel ? " on" : "") + '" data-sg="' + i + '">' + '<svg class="ic"><use href="#i-search"/></svg><span class="sg-t">' + html + '</span><span class="sg-hint">\u2014 Search</span></div>';
     }).join("");
     placeSuggest();
   }
