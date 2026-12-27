@@ -40,18 +40,8 @@
       '<div class="r6-det-hero"><div class="r6-det-ico"><img alt="" src="/api/store/icon/' + encodeURIComponent(ext.id) + '" onerror="this.style.visibility=\'hidden\'"></div>' +
       '<div class="r6-det-meta"><h1>' + esc(ext.name) + '</h1><p>' + esc(author) + '</p><div class="r6-badges"><span>Extension</span><span>' + esc(cat) + '</span><span>Chrome Web Store</span></div></div></div>' +
       '<div class="r6-det-cta"><button type="button" class="r6-inst" data-mode="install"' + (busy ? " disabled" : "") + '>' + (busy ? "Adding\u2026" : "Install to Syndicate") + '</button><span class="r6-state"></span></div>' +
-      '<section class="r6-dcard"><h2>Overview</h2><p>' + esc(ext.desc || "No description is available for this extension.") + '</p></section>' +
+      '<section class="r6-dcard"><h2>Overview</h2><p>' + esc(ext.desc || "No description is included in this Chrome Web Store listing.") + '</p></section>' +
       '<section class="r6-dcard"><h2>Details</h2><dl><dt>Author</dt><dd>' + esc(author) + '</dd><dt>Category</dt><dd>' + esc(cat) + '</dd><dt>Extension ID</dt><dd class="r6-mono">' + esc(ext.id || "\u2014") + '</dd><dt>Source</dt><dd>Chrome Web Store catalog</dd><dt>Runs in</dt><dd>Syndicate (Scramjet 2.1 \u00b7 Sapphire)</dd></dl></section>';
-    if (!ext.desc) {
-      fetch("/api/store/search?q=" + encodeURIComponent(ext.name)).then(function (r) { return r.json(); }).then(function (j) {
-        var list = (j && j.results) || [], hit = null;
-        for (var i = 0; i < list.length; i++) if (list[i].id === ext.id) { hit = list[i]; break; }
-        if (!hit || !hit.desc) return;
-        ext.desc = hit.desc;
-        var p = det.querySelector(".r6-dcard p");
-        if (p && cp.querySelector(".r6-det") === det) p.textContent = hit.desc;
-      }).catch(function () {});
-    }
     det.addEventListener("click", function (ev) {
       var t = ev.target; if (!t || !t.closest) return;
       ev.stopPropagation();
