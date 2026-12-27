@@ -36,6 +36,17 @@ app.addHook("onRequest", async (req, reply) => {
 if (!existsSync(publicDir)) { console.error("public/ is missing. Run `bun run build` first."); process.exit(1); }
 await app.register(fastifyStatic, { root: publicDir, prefix: "/", index: ["index.html"] });
 await app.register(fastifyStatic, { root: scramjetDist, prefix: "/scramjet/", decorateReply: false });
+// Scramjet inject script, plus a shim for extension pages. Extension pages must not see the
+// app's service worker as their controller: extensions such as Stylus branch on
+// navigator.serviceWorker.controller and break when it is set. Scramjet dispatches the
+// Sapphire frame hooks (which install their service worker stand-in) after this script runs,
+// so the shim wraps window.navigator and turns the stand-in's controller into null.
+const injectBase = await Bun.file(path.join(controllerDist, "controller.inject.js")).text().catch(() => "");
+const EXT_SW_SHIM = `\n;(function(){try{var p=(location&&location.pathname)||"",i=p.indexOf("/~/sj/");if(i<0)return;var seg=(p.slice(i+7).split("/")[2]||"").replace(/-/g,"+").replace(/_/g,"/");while(seg.length%4)seg+="=";var real="";try{real=atob(seg)}catch(e){}if(real.indexOf(".sapphire-extension.invalid")<0)return;var nav=window.navigator;if(!nav)return;var np=new Proxy(nav,{get:function(t,k){var v=Reflect.get(t,k,t);return typeof v==="function"?v.bind(t):v},defineProperty:function(t,prop,desc){if(prop==="serviceWorker"&&desc&&desc.value&&typeof desc.value==="object"){try{var c=desc.value;var w=new Proxy(c,{get:function(o,key){if(key==="controller")return null;var v=Reflect.get(o,key,o);return typeof v==="function"?v.bind(o):v}});var d={};for(var kk in desc)d[kk]=desc[kk];d.value=w;return Reflect.defineProperty(t,prop,d)}catch(e){}}return Reflect.defineProperty(t,prop,desc)}});Object.defineProperty(window,"navigator",{get:function(){return np},configurable:true,enumerable:true})}catch(e){}})();\n`;
+app.get("/controller/controller.inject.js", async (req, reply) => {
+  reply.header("content-type", "application/javascript; charset=utf-8").header("cache-control", "no-cache");
+  return injectBase + EXT_SW_SHIM;
+});
 await app.register(fastifyStatic, { root: controllerDist, prefix: "/controller/", decorateReply: false });
 
 app.get("/config.json", async (req, reply) => {
