@@ -45,6 +45,10 @@
     if (inp && inp.placeholder !== "Search the Syndicate Web Store") inp.placeholder = "Search the Syndicate Web Store";
     var iid = cp.querySelector(".ws-id");
     if (iid) iid.placeholder = "Paste an extension link or 32-letter extension ID";
+    var hh = cp.querySelector(".ws-hero h1");
+    if (hh && /Chrome Web Store/i.test(hh.textContent)) hh.textContent = "Welcome to the Syndicate Web Store";
+    var hp = cp.querySelector(".ws-hero p");
+    if (hp && /Chrome/i.test(hp.textContent)) hp.textContent = "Supercharge Syndicate with extensions and themes from the Chrome Web Store";
   }
   function init(cp) {
     cp.__r6 = 1;
