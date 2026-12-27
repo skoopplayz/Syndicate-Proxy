@@ -2,7 +2,7 @@
 // in manifest.json and the real name in _locales/*/messages.json. Sapphire loads
 // those messages, so resolve the placeholders for every place the browser shows
 // an extension name: the pinned toolbar buttons, the Extensions page rows, and
-// the "Extension installed: <id>" toast.
+// the install toasts (Install by ID and load unpacked).
 (function () {
   function getSapphire() {
     try {
@@ -86,6 +86,22 @@
       if (m) {
         var tn = nameFor(s, m[1]);
         if (tn) toast.textContent = "Extension installed: " + tn;
+      }
+      // "Install by ID" uses a placeholder name ("Extension " + 6 ID letters).
+      // Swap it for the real name of the extension that was just installed.
+      var m2 = tt.match(/^Extension ([a-p]{6}) added to Syndicate$/);
+      if (m2) {
+        var all = installed(s);
+        for (var j = 0; j < all.length; j++) {
+          if (String(all[j].id || "").indexOf(m2[1]) !== 0) continue;
+          var rn = nameFor(s, all[j].id);
+          if (rn) { toast.textContent = rn + " added to Syndicate"; break; }
+        }
+      }
+      var m3 = tt.match(/^([a-p]{32}) added to Syndicate$/);
+      if (m3) {
+        var rn3 = nameFor(s, m3[1]);
+        if (rn3) toast.textContent = rn3 + " added to Syndicate";
       }
     }
   }
