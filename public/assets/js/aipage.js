@@ -15,6 +15,20 @@
   var PLUS = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>';
   var CHEV = '<svg class="zai-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" fill="currentColor"/></svg>';
+  var CHATS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM7 9h10v2H7V9zm6 5H7v-2h6v2zm4-6H7V6h10v2z" fill="currentColor"/></svg>';
+  var XIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/></svg>';
+  var TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>';
+  var CHATS_KEY = "syndicate.ai.chats";
+  function loadChats() { try { var v = JSON.parse(localStorage.getItem(CHATS_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function saveChats(list) { try { localStorage.setItem(CHATS_KEY, JSON.stringify((list || []).slice(0, 80))); } catch (e) {} }
+  function whenText(t) {
+    var d = new Date(t || Date.now()), now = new Date(), ms = now - d;
+    if (ms < 60000) return "Just now";
+    if (ms < 3600000) return Math.floor(ms / 60000) + " min ago";
+    if (ms < 86400000) return Math.floor(ms / 3600000) + " h ago";
+    if (ms < 7 * 86400000) return Math.floor(ms / 86400000) + " d ago";
+    return d.toLocaleDateString();
+  }
   var stored = "";
   try { stored = localStorage.getItem("syndicate.ai.model") || ""; } catch (e) {}
   var model = MODELS.some(function (m) { return m[0] === stored; }) ? stored : MODELS[0][0];
@@ -104,7 +118,13 @@
       '<div class="zai-top">' +
         '<button class="zai-ib ai-new" type="button" title="New chat" aria-label="New chat">' + PLUS + '</button>' +
         '<span class="zai-brand"><span class="ai-mark">' + SPARK + '</span>Syndicate AI</span>' +
+        '<span class="zai-grow"></span>' +
+        '<button class="zai-tab ai-chats" type="button" title="Chats" aria-label="Chats" aria-expanded="false">' + CHATS + '<span>Chats</span><span class="ai-chats-n" hidden></span></button>' +
       '</div>' +
+      '<aside class="zai-chats" id="ai-chats-panel" hidden aria-label="Chats">' +
+        '<div class="zai-chats-hd"><span>Chats</span><button class="zai-ib zai-chats-x" type="button" title="Close" aria-label="Close">' + XIC + '</button></div>' +
+        '<div class="zai-chats-list" id="ai-chats-list"></div>' +
+      '</aside>' +
       '<div class="zai-body">' +
         '<div class="zai-home">' + welcomeHtml() + '</div>' +
         '<div class="zai-scroll ai-scroll" id="ai-msgs"></div>' +
@@ -141,6 +161,71 @@
     var modelMenu = el.querySelector(".ai-model-menu");
     var history = [];
     var busy = false;
+    var chatsPanel = el.querySelector("#ai-chats-panel");
+    var chatsList = el.querySelector("#ai-chats-list");
+    var chatsBtn = el.querySelector(".ai-chats");
+    var chatId = null;
+    function chatsArr() { return loadChats(); }
+    function currentChat() { var a = chatsArr(); for (var i = 0; i < a.length; i++) if (a[i].id === chatId) return a[i]; return null; }
+    function persist() { saveChats(chatsArr()); var n = chatsArr().length; var badge = chatsBtn.querySelector(".ai-chats-n"); if (badge) { badge.hidden = !n; badge.textContent = n > 99 ? "99+" : String(n); } }
+    function newChat() {
+      if (busy) return;
+      chatId = null; history = [];
+      el.querySelector(".zai-main").classList.remove("chatting");
+      home.innerHTML = welcomeHtml();
+      scroll.innerHTML = "";
+      input.value = ""; autoGrow(); input.focus();
+      closeChats();
+    }
+    function closeChats() { chatsPanel.hidden = true; chatsBtn.setAttribute("aria-expanded", "false"); }
+    function toggleChats() { chatsPanel.hidden = !chatsPanel.hidden; chatsBtn.setAttribute("aria-expanded", String(!chatsPanel.hidden)); if (!chatsPanel.hidden) renderChats(); }
+    function renderChats() {
+      var a = chatsArr();
+      persist();
+      if (!a.length) { chatsList.innerHTML = '<div class="zai-chats-empty">No chats yet.<br>Start a chat and it will show here.</div>'; return; }
+      chatsList.innerHTML = a.map(function (c) {
+        var first = "";
+        for (var i = 0; i < (c.messages || []).length; i++) if (c.messages[i].role === "user") { first = c.messages[i].content || ""; break; }
+        return '<div class="zai-chat-row' + (c.id === chatId ? " on" : "") + '" data-chat="' + esc(c.id) + '">' +
+          '<button type="button" class="zai-chat-open" title="' + esc(c.title || "Chat") + '"><span class="zai-chat-t">' + esc(c.title || "New chat") + '</span><span class="zai-chat-s">' + esc(first.slice(0, 60)) + '</span><span class="zai-chat-w">' + esc(whenText(c.when)) + '</span></button>' +
+          '<button type="button" class="zai-chat-del" title="Delete chat" aria-label="Delete chat">' + TRASH + '</button></div>';
+      }).join("");
+    }
+    function showBotReply(reply, isError) {
+      var r = document.createElement("div"); r.className = "ai-row ai-row-ai";
+      r.innerHTML = '<div class="ai-avatar">' + SPARK + '</div><div class="ai-bubble ai-bot"><div class="ai-md">' + (isError ? '<div class="ai-error">' + esc(reply) + '</div>' : renderMd(reply)) + '</div></div>';
+      scroll.appendChild(r);
+    }
+    function openChat(id) {
+      if (busy) return;
+      var a = chatsArr(), c = null;
+      for (var i = 0; i < a.length; i++) if (a[i].id === id) c = a[i];
+      if (!c) return;
+      chatId = c.id; history = [];
+      scroll.innerHTML = "";
+      el.querySelector(".zai-main").classList.add("chatting");
+      home.innerHTML = "";
+      (c.messages || []).forEach(function (m) {
+        if (m.role === "user") { addUser(m.content); history.push({ role: "user", content: m.content }); }
+        else { showBotReply(m.content, false); history.push({ role: "assistant", content: m.content }); }
+      });
+      closeChats(); scrollDown(true); input.focus();
+    }
+    chatsBtn.addEventListener("click", function (ev) { ev.stopPropagation(); toggleChats(); });
+    el.querySelector(".zai-chats-x").addEventListener("click", closeChats);
+    chatsList.addEventListener("click", function (ev) {
+      var row = ev.target.closest ? ev.target.closest("[data-chat]") : null;
+      if (!row) return;
+      var id = row.getAttribute("data-chat");
+      if (ev.target.closest(".zai-chat-del")) {
+        ev.stopPropagation();
+        saveChats(chatsArr().filter(function (c) { return c.id !== id; }));
+        if (chatId === id) { chatId = null; }
+        renderChats(); return;
+      }
+      openChat(id);
+    });
+    document.addEventListener("click", function (ev) { if (!chatsPanel.hidden && ev.target && ev.target.closest && !ev.target.closest(".zai-chats, .ai-chats")) closeChats(); });
     function nearBottom() { return scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 120; }
     function scrollDown(force) { if (force || nearBottom()) scroll.scrollTop = scroll.scrollHeight; }
     function startChat() {
@@ -174,6 +259,15 @@
       var bar = document.getElementById("urlbar");
       var context = bar && bar.value && /^https?:\/\//i.test(bar.value) ? " (Current page: " + bar.value + ")" : "";
       history.push({ role: "user", content: text + context });
+      if (!chatId) {
+        chatId = "c" + Date.now() + Math.floor(Math.random() * 1000);
+        var list0 = chatsArr();
+        list0.unshift({ id: chatId, title: text.slice(0, 70), when: Date.now(), messages: [] });
+        saveChats(list0); persist();
+      }
+      var thisChatId = chatId;
+      var pushChat = function (m) { var a = chatsArr(); for (var i = 0; i < a.length; i++) if (a[i].id === thisChatId) { a[i].messages.push(m); a[i].when = Date.now(); saveChats(a); persist(); if (chatsPanel && !chatsPanel.hidden) renderChats(); return; } };
+      pushChat({ role: "user", content: text });
       var bubble = addBot();
       function finish(reply, isError) {
         bubble.innerHTML = isError ? '<div class="ai-error">' + esc(reply) + '</div>' : '<div class="ai-md">' + renderMd(reply) + '</div>';
@@ -197,6 +291,7 @@
       }).then(function (res) {
         if (!res.ok) throw new Error(res.j.error || "AI request failed");
         history.push({ role: "assistant", content: res.j.reply });
+        pushChat({ role: "assistant", content: res.j.reply });
         finish(res.j.reply, false);
       }).catch(function (err) {
         if (history.length && history[history.length - 1].role === "user") history.pop();
@@ -208,6 +303,7 @@
       var text = input.value.trim();
       if (!text) return;
       input.value = ""; autoGrow();
+      if (!chatsPanel.hidden) closeChats();
       ask(text);
     });
     function autoGrow() { input.style.height = "auto"; input.style.height = Math.min(200, Math.max(24, input.scrollHeight)) + "px"; }
@@ -224,14 +320,8 @@
       try { input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
     });
     el.querySelector(".zai-plus").addEventListener("click", function () { input.focus(); });
-    el.querySelector(".ai-new").addEventListener("click", function () {
-      if (busy) return;
-      history = [];
-      el.querySelector(".zai-main").classList.remove("chatting");
-      home.innerHTML = welcomeHtml();
-      scroll.innerHTML = "";
-      input.value = ""; autoGrow(); input.focus();
-    });
+    el.querySelector(".ai-new").addEventListener("click", newChat);
+    renderChats();
     // A query handed over from the search bar ("AI Mode").
     var pending = "";
     try { pending = sessionStorage.getItem("syndicate.ai.query") || ""; sessionStorage.removeItem("syndicate.ai.query"); } catch (e) {}
