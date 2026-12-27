@@ -37,6 +37,6 @@
     var b = document.createElement("button"); b.setAttribute("data-shortcut-edit", "1"); b.style.display = "none";
     document.body.appendChild(b); b.click(); b.remove();
   });
-  load("m3c", 4).then(function (css) { if (document.getElementById("synd-m3-css")) return; var s = document.createElement("style"); s.id = "synd-m3-css"; s.textContent = css; document.head.appendChild(s); }).catch(function (e) { console.warn("synd-m3 css", e); });
-  load("m3", 4).then(function (js) { (new Function(js))(); }).catch(function (e) { console.warn("synd-m3 js", e); });
+  load("m3c", 6).then(function (css) { if (document.getElementById("synd-m3-css")) return; var s = document.createElement("style"); s.id = "synd-m3-css"; s.textContent = css; document.head.appendChild(s); }).catch(function (e) { console.warn("synd-m3 css", e); });
+  load("m3", 6).then(function (js) { (new Function(js))(); }).catch(function (e) { console.warn("synd-m3 js", e); });
 })();

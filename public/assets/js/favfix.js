@@ -47,3 +47,17 @@ document.addEventListener("error", function (e) {
   load("/assets/synd/synd-fix.js");
   load("/assets/synd/synd-m3.js");
 })();
+// PWA: manifest, icons and the install prompt script.
+(function () {
+  function meta(name, content) { if (document.querySelector('meta[name="' + name + '"]')) return; var m = document.createElement("meta"); m.name = name; m.content = content; document.head.appendChild(m); }
+  function link(rel, href) { if (document.querySelector('link[rel="' + rel + '"]')) return; var l = document.createElement("link"); l.rel = rel; l.href = href; document.head.appendChild(l); }
+  link("manifest", "/manifest.webmanifest");
+  link("apple-touch-icon", "/assets/icons/icon-192.png");
+  meta("theme-color", "#EA4335");
+  meta("mobile-web-app-capable", "yes");
+  meta("apple-mobile-web-app-capable", "yes");
+  meta("apple-mobile-web-app-title", "Syndicate");
+  if (!document.querySelector('script[src="/assets/js/install.js"]')) {
+    var s = document.createElement("script"); s.src = "/assets/js/install.js"; document.body.appendChild(s);
+  }
+})();
