@@ -16,7 +16,9 @@
       "i-spark": '<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
       "i-code": '<path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6z"/>',
       "i-keyboard": '<path d="M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/>',
-      "i-open": '<path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>'
+      "i-open": '<path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>',
+      "i-pin": '<path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/>',
+      "i-dots": '<path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>'
     };
     for (var id in extra) {
       if (document.getElementById(id)) continue;
@@ -105,6 +107,12 @@
       loadLabel.style.display = devMode() ? "" : "none";
       right.appendChild(loadLabel);
     }
+    var folderBtn = el("button", "cp-btn cp-load cp-load-folder", svg("open") + "<span>Load folder</span>");
+    folderBtn.type = "button";
+    folderBtn.title = "Load an unpacked extension from a folder";
+    folderBtn.style.display = devMode() ? "" : "none";
+    folderBtn.addEventListener("click", function () { pickFolder(); });
+    right.appendChild(folderBtn);
     var devBtn = el("button", "cp-toggle", "");
     devBtn.type = "button";
     devBtn.title = "Developer mode";
@@ -116,6 +124,7 @@
       devBtn.classList.toggle("on", on);
       devBtn.setAttribute("aria-checked", on ? "true" : "false");
       if (loadLabel) loadLabel.style.display = on ? "" : "none";
+      if (folderBtn) folderBtn.style.display = on ? "" : "none";
     };
     syncDev();
     devBtn.addEventListener("click", function () { setDevMode(!devMode()); syncDev(); });
@@ -360,7 +369,229 @@
     if (moreWrap) grid.appendChild(moreWrap);
   }
 
+  // ---- Sapphire access ------------------------------------------------------
+  function getSapphire() {
+    try {
+      var sym = Symbol.for("controller frame handle");
+      var list = document.querySelectorAll("iframe");
+      for (var i = 0; i < list.length; i++) {
+        var fr = list[i][sym];
+        if (!fr || !fr.getPlugin) continue;
+        var p = fr.getPlugin("sapphire");
+        if (p && p.sapphire) return p.sapphire;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function pinnedList() {
+    try { var a = JSON.parse(localStorage.getItem("syndicate.pinnedExts") || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+
+  // ---- Developer mode: load an unpacked extension folder --------------------
+  var CRC = null;
+  function crc32(u8) {
+    if (!CRC) {
+      CRC = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+        CRC[n] = c >>> 0;
+      }
+    }
+    var crc = 0xffffffff;
+    for (var i = 0; i < u8.length; i++) crc = CRC[(crc ^ u8[i]) & 0xff] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+  // Build a .zip (stored, no compression) from [{ path, data }]. Sapphire installs it as usual.
+  function makeZip(files) {
+    var enc = new TextEncoder();
+    var parts = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var name = enc.encode(f.path), data = f.data, crc = crc32(data), size = data.length;
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true);
+      lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), name, data);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+      ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+      ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), name);
+      offset += 30 + name.length + size;
+    });
+    var cdStart = offset, cdSize = 0;
+    central.forEach(function (p) { cdSize += p.length; });
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, cdStart, true);
+    var out = new Uint8Array(cdStart + cdSize + 22), pos = 0;
+    parts.concat(central, [new Uint8Array(end.buffer)]).forEach(function (p) { out.set(p, pos); pos += p.length; });
+    return out.buffer;
+  }
+  window.__syndZip = makeZip;
+  async function readDir(dir, prefix, out) {
+    for (var e of dir.entries()) {
+      var name = e[0], handle = e[1];
+      if (name === ".git" || name === "node_modules" || name === ".DS_Store" || name === "__MACOSX") continue;
+      var p = prefix ? prefix + "/" + name : name;
+      if (handle.kind === "file") {
+        var f = await handle.getFile();
+        if (f.size > 8 * 1024 * 1024) continue;
+        out.push({ path: p, data: new Uint8Array(await f.arrayBuffer()) });
+      } else if (handle.kind === "directory") {
+        await readDir(handle, p, out);
+      }
+      if (out.length > 600) break;
+    }
+  }
+  async function pickFolder() {
+    try {
+      if (typeof window.showDirectoryPicker !== "function") {
+        toast("This browser cannot open folders. Use Load unpacked with a .zip or .crx file.");
+        return;
+      }
+      var dir = await window.showDirectoryPicker({ mode: "read" });
+      var files = [];
+      await readDir(dir, "", files);
+      if (!files.length) { toast("That folder is empty."); return; }
+      if (!files.some(function (f) { return f.path === "manifest.json"; })) { toast("No manifest.json in that folder."); return; }
+      var s = getSapphire();
+      for (var w = 0; !s && w < 8; w++) { await new Promise(function (r) { setTimeout(r, 500); }); s = getSapphire(); }
+      if (!s) { toast("The extension engine is still starting. Try again in a moment."); return; }
+      toast("Installing " + dir.name + "…");
+      var id = await s.installExtension(makeZip(files), dir.name + ".zip");
+      var info = window.__syndExtInfo ? window.__syndExtInfo(id) : null;
+      toast("Extension installed: " + ((info && info.name) || id));
+      setTimeout(function () { try { if (typeof window.__syndReloadExt === "function") window.__syndReloadExt(); } catch (e) {} }, 300);
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      toast("Install failed: " + (err && err.message ? err.message : err), 4000);
+    }
+  }
+
+  // ---- Extensions panel: the Zodiac layout ----------------------------------
+  function readManifests() {
+    return new Promise(function (resolve) {
+      try {
+        var req = indexedDB.open("sapphire_extensions");
+        req.onerror = function () { resolve({}); };
+        req.onsuccess = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains("extensions")) { resolve({}); return; }
+          try {
+            var g = db.transaction("extensions", "readonly").objectStore("extensions").getAll();
+            g.onsuccess = function () { var map = {}; (g.result || []).forEach(function (m) { if (m && m.id) map[m.id] = m; }); resolve(map); };
+            g.onerror = function () { resolve({}); };
+          } catch (e) { resolve({}); }
+        };
+      } catch (e) { resolve({}); }
+    });
+  }
+  function hasHostAccess(rec) {
+    var man = (rec && rec.manifest) || {};
+    var perms = [].concat(man.permissions || [], man.host_permissions || []);
+    var cs = man.content_scripts || [];
+    var hit = function (p) { return /<all_urls>|^(\*|https?|file|ftp):\/\//i.test(String(p)); };
+    if (perms.some(hit)) return true;
+    return cs.some(function (c) { return ((c && c.matches) || []).some(hit); });
+  }
+  var menuBusy = false;
+  function decorateExtMenu() {
+    var menu = document.getElementById("ext-menu");
+    if (!menu || menuBusy) return;
+    menuBusy = true;
+    try {
+      var head = menu.querySelector(".xm-head");
+      if (head && !head.querySelector(".ep-close")) {
+        var x = document.createElement("button");
+        x.type = "button";
+        x.className = "ep-close";
+        x.title = "Close";
+        x.setAttribute("aria-label", "Close");
+        x.innerHTML = svg("close");
+        x.addEventListener("click", function (ev) { ev.stopPropagation(); try { document.body.click(); } catch (e) { var b = document.getElementById("btn-ext"); if (b) b.click(); } });
+        head.appendChild(x);
+      }
+      var list = menu.querySelector(".xm-list");
+      if (list && !menu.querySelector(".ep-scroll")) {
+        var scroll = el("div", "ep-scroll");
+        var intro = el("div", "ep-intro");
+        intro.innerHTML = '<div class="ep-lbl">No access needed</div><div class="ep-sub">These extensions don\u2019t need to see and change information on this site.</div>';
+        list.parentNode.insertBefore(scroll, list);
+        scroll.appendChild(intro);
+        scroll.appendChild(list);
+        readManifests().then(function (map) {
+          var rows = menu.querySelectorAll(".xm-row");
+          var any = false;
+          for (var i = 0; i < rows.length; i++) if (hasHostAccess(map[rows[i].getAttribute("data-id")])) any = true;
+          if (!any) return;
+          var lbl = intro.querySelector(".ep-lbl"), sub = intro.querySelector(".ep-sub");
+          if (lbl) lbl.textContent = "Can read and change site data";
+          if (sub) sub.textContent = "These extensions can see and change information on the sites you visit.";
+        });
+      }
+      var empty = menu.querySelector(".xm-empty");
+      if (empty) empty.classList.add("ep-empty");
+      var rows2 = menu.querySelectorAll(".xm-row");
+      for (var r = 0; r < rows2.length; r++) {
+        var row = rows2[r];
+        if (row.dataset.zm === "1") continue;
+        row.dataset.zm = "1";
+        row.classList.add("ep-item");
+        var main = el("div", "ep-main");
+        var ic = row.querySelector(".xm-ic");
+        var tx = row.querySelector(".xm-text");
+        if (ic) main.appendChild(ic);
+        if (tx) main.appendChild(tx);
+        row.insertBefore(main, row.firstChild);
+        var actions = el("div", "ep-actions");
+        var id = row.getAttribute("data-id") || "";
+        var pin = el("button", "ep-pin" + (pinnedList().indexOf(id) >= 0 ? " on" : ""), svg("pin"));
+        pin.type = "button";
+        pin.title = pin.classList.contains("on") ? "Unpin" : "Pin to toolbar";
+        pin.setAttribute("aria-label", pin.title);
+        pin.addEventListener("click", function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var rid = row.getAttribute("data-id") || "";
+          if (typeof window.__syndTogglePin === "function") { try { window.__syndTogglePin(rid); } catch (e) {} }
+          else {
+            var list2 = pinnedList();
+            var i2 = list2.indexOf(rid);
+            if (i2 >= 0) list2.splice(i2, 1); else list2.push(rid);
+            try { localStorage.setItem("syndicate.pinnedExts", JSON.stringify(list2)); } catch (e) {}
+          }
+          var on = pinnedList().indexOf(rid) >= 0;
+          pin.classList.toggle("on", on);
+          pin.title = on ? "Unpin" : "Pin to toolbar";
+        });
+        var dots = el("button", "ep-dots", svg("dots"));
+        dots.type = "button";
+        dots.title = "More actions";
+        dots.setAttribute("aria-label", "More actions");
+        dots.addEventListener("click", function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          try { document.body.click(); } catch (e) {}
+          go("syndicate://extensions");
+        });
+        actions.appendChild(pin);
+        actions.appendChild(dots);
+        row.appendChild(actions);
+      }
+    } catch (e) {}
+    menuBusy = false;
+  }
+  function go(url) {
+    var u = document.getElementById("urlbar");
+    if (!u) return;
+    u.value = url;
+    u.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  }
+
   function inject() {
+    decorateExtMenu();
     var panes = document.querySelectorAll("#viewport .pane.active .page");
     if (!panes.length) return;
     var page = panes[panes.length - 1];
