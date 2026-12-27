@@ -1,0 +1,33 @@
+/* ===== Round 3: Zodiac / Chrome polish ===== */
+/* AI page: Chats panel always visible on the left (Zodiac AI) */
+.ai-page .zai-main { display: grid !important; grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 10px; max-width: none !important; }
+.ai-page .zai-top { grid-column: 1 / -1; }
+.ai-page .zai-chats { position: static !important; grid-column: 1; grid-row: 2; width: auto !important; min-height: 0; height: auto; margin: 2px 0 10px; display: flex !important; border: 0 !important; border-radius: 16px !important; background: var(--z-card, var(--cr-card, #1f1f1f)) !important; box-shadow: none !important; animation: none !important; }
+.ai-page .zai-body { grid-column: 2; grid-row: 2; min-width: 0; }
+.ai-page .zai-chats-x, .ai-page .ai-chats { display: none !important; }
+.ai-page .zai-chats-hd { height: 46px; padding: 0 16px; font-size: 14px; font-weight: 500; border-bottom: 1px solid var(--cr-sep, rgba(128, 128, 128, 0.2)); }
+.ai-page .zai-chat-row { border-radius: 10px; }
+@media (max-width: 720px) { .ai-page .zai-main { grid-template-columns: 176px minmax(0, 1fr); column-gap: 6px; } .ai-page .zai-chat-s { display: none; } }
+
+/* Extensions page fills the full width, with Chrome/Zodiac cards */
+.cp.z-ext .cp-main, .cp.z-ext .cp-content, .cp.z-ext .ex-wrap { width: 100% !important; max-width: none !important; }
+.cp.z-ext .ex-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; gap: 12px; width: 100%; align-items: start; }
+.cp.z-ext .ex-card { width: auto !important; min-height: 148px; border-radius: 10px; }
+.cp.z-ext .ex-card .ex-content { cursor: pointer; }
+.cp.z-ext .ex-card .rname:hover { text-decoration: underline; }
+
+/* Custom extension page (one page per extension) */
+.sx-page { position: absolute; inset: 0; z-index: 60; overflow: auto; padding: clamp(20px, 5vh, 44px) clamp(16px, 6vw, 72px); background: var(--z-bg, var(--cr-bg, #161618)); color: var(--z-text, var(--cr-text, #e3e3e3)); font: 400 14px/1.5 Roboto, "Segoe UI", system-ui, sans-serif; animation: sxIn 0.2s cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes sxIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.sx-top { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+.sx-back { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.sx-back:hover { background: var(--z-hover, rgba(227, 227, 227, 0.1)); }
+.sx-back svg { width: 20px; height: 20px; }
+.sx-crumb { font-size: 13px; color: var(--z-text-2, #9aa0a6); }
+.sx-hero { display: flex; align-items: center; gap: 20px; max-width: 980px; }
+.sx-ico { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 16px; background: var(--z-field, rgba(128, 128, 128, 0.18)); display: grid; place-items: center; overflow: hidden; }
+.sx-ico img { width: 48px; height: 48px; object-fit: contain; }
+.sx-ico span { font-size: 30px; font-weight: 500; }
+.sx-hero h1 { margin: 0 0 4px; font-size: 26px; font-weight: 500; letter-spacing: -0.01em; }
+.sx-hero p { margin: 0; font-size: 14px; color: var(--z-text-2, #9aa0a6); max-width: 620px; }
+.sx-actions { display: flex; gap: 10px; margin: 22px 0 28px; flex-wrap: wrap; }
