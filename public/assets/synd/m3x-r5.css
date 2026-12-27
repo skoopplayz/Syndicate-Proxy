@@ -18,22 +18,22 @@
 .ntp-edit { right: 16px !important; bottom: 16px !important; }
 
 /* 3-dot menu: Zodiac nav-menu look, no hard outline */
-#menu.popup { width: 340px !important; max-width: calc(100vw - 12px) !important; box-sizing: border-box; border-radius: 12px !important; padding: 6px 0 !important; background: #fff !important; color: #1f1f1f !important; border: 1px solid #c4c7c5 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.18) !important; outline: 0 !important; }
-#menu.popup .mi { height: 29px !important; min-height: 29px !important; max-height: 29px !important; width: auto !important; margin: 0 !important; padding: 0 8px !important; border-radius: 0 !important; gap: 13px !important; font: 400 12.5px/29px Roboto, "Google Sans Text", "Segoe UI", system-ui, sans-serif !important; color: #1f1f1f !important; background: transparent; box-shadow: none !important; }
-#menu.popup .mi:hover { background: rgba(32, 33, 36, 0.08) !important; }
-#menu.popup .mi svg, #menu.popup .mi .ic { width: 16px !important; height: 16px !important; flex: 0 0 16px !important; color: #444746 !important; }
-#menu.popup .mi-kbd { margin-left: auto; color: #5f6368; font-size: 12.5px; }
-#menu.popup .msep { height: 1px !important; margin: 8px 0 !important; background: #dadce0 !important; opacity: 1 !important; }
-:root[data-theme="dark"] #menu.popup { background: #1f1f1f !important; color: #e3e3e3 !important; border-color: #505050 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35) !important; }
-:root[data-theme="dark"] #menu.popup .mi { color: #e3e3e3 !important; }
-:root[data-theme="dark"] #menu.popup .mi:hover { background: rgba(255, 255, 255, 0.08) !important; }
-:root[data-theme="dark"] #menu.popup .mi svg, :root[data-theme="dark"] #menu.popup .mi .ic { color: #c4c7c5 !important; }
-:root[data-theme="dark"] #menu.popup .mi-kbd { color: #c4c7c5; }
-:root[data-theme="dark"] #menu.popup .msep { background: #505050 !important; }
+html body #menu.popup { width: 340px !important; max-width: calc(100vw - 12px) !important; box-sizing: border-box; border-radius: 12px !important; padding: 6px 0 !important; background: #fff !important; color: #1f1f1f !important; border: 1px solid #c4c7c5 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.18) !important; outline: 0 !important; }
+html body #menu.popup .mi { height: 29px !important; min-height: 29px !important; max-height: 29px !important; width: auto !important; margin: 0 !important; padding: 0 8px !important; border-radius: 0 !important; gap: 13px !important; font: 400 12.5px/29px Roboto, "Google Sans Text", "Segoe UI", system-ui, sans-serif !important; color: #1f1f1f !important; background: transparent; box-shadow: none !important; }
+html body #menu.popup .mi:hover { background: rgba(32, 33, 36, 0.08) !important; }
+html body #menu.popup .mi svg, html body #menu.popup .mi .ic { width: 16px !important; height: 16px !important; flex: 0 0 16px !important; color: #444746 !important; }
+html body #menu.popup .mi-kbd { margin-left: auto; color: #5f6368; font-size: 12.5px; }
+html body #menu.popup .msep { height: 1px !important; margin: 8px 0 !important; background: #dadce0 !important; opacity: 1 !important; }
+html[data-theme="dark"] body #menu.popup { background: #1f1f1f !important; color: #e3e3e3 !important; border-color: #505050 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), 0 8px 24px rgba(0, 0, 0, 0.35) !important; }
+html[data-theme="dark"] body #menu.popup .mi { color: #e3e3e3 !important; }
+html[data-theme="dark"] body #menu.popup .mi:hover { background: rgba(255, 255, 255, 0.08) !important; }
+html[data-theme="dark"] body #menu.popup .mi svg, html[data-theme="dark"] body #menu.popup .mi .ic { color: #c4c7c5 !important; }
+html[data-theme="dark"] body #menu.popup .mi-kbd { color: #c4c7c5; }
+html[data-theme="dark"] body #menu.popup .msep { background: #505050 !important; }
 
 /* Extensions popup: Zodiac ext-panel look, no hard outline */
-#ext-menu { border-radius: 12px !important; border: 1px solid #444746 !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5) !important; outline: 0 !important; background: #1f1f1f; color: #e3e3e3; }
-:root:not([data-theme="dark"]) #ext-menu { background: #fff; color: #1f1f1f; border-color: #c4c7c5 !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18) !important; }
+html body #ext-menu { border-radius: 12px !important; border: 1px solid #444746 !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5) !important; outline: 0 !important; background: #1f1f1f; color: #e3e3e3; }
+html:not([data-theme="dark"]) body #ext-menu { background: #fff; color: #1f1f1f; border-color: #c4c7c5 !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18) !important; }
 
 /* Customize Syndicate sidebar follows the current theme */
 :root:not([data-theme="dark"]) .ntp-side { background: #fff; color: #1f1f1f; box-shadow: -8px 0 28px rgba(0, 0, 0, 0.18); }
