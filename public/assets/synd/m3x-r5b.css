@@ -25,3 +25,7 @@ html body .ai-page .zai-chats[hidden] { display: none !important; }
 html body .ai-page .zai-chats-x { display: grid !important; place-items: center; }
 html body .ai-page .ai-chats { display: inline-flex !important; align-items: center; gap: 6px; }
 html body .ai-page .zai-body { grid-column: auto !important; grid-row: auto !important; justify-content: center !important; width: 100% !important; }
+
+/* NTP footer: real, centered caption so the "Show footer" toggle works */
+html body .ntp .ntp-foot { position: static; left: auto; right: auto; bottom: auto; justify-content: center; margin-top: 18px; padding: 0 16px 12px; font-size: 12px; line-height: 16px; color: var(--cr-text-2, #5f6368); text-align: center; }
+html[data-theme="dark"] body .ntp .ntp-foot { color: #9aa0a6; }
