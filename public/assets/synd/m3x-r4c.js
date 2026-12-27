@@ -48,9 +48,10 @@
       '<section class="sp-card"><h2>Cards</h2>' + row("Show footer", "ntpHideFoot") + '</section>' +
       '</div>';
     ntp.appendChild(side);
-    var nb = ntp.getBoundingClientRect();
-    side.style.top = nb.top + "px";
-    side.style.height = (window.innerHeight - nb.top) + "px";
+    var tb = document.getElementById("toolbar") || document.getElementById("tabs");
+    var top = tb ? Math.max(0, tb.getBoundingClientRect().bottom) : 0;
+    side.style.top = top + "px";
+    side.style.height = (window.innerHeight - top) + "px";
     var accent = localStorage.getItem("syndicate.accent") || "#0b57d0";
     qa(".sp-color", side).forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-acc") === accent); });
     q(".ntp-side-x", side).addEventListener("click", function () { side.remove(); });
