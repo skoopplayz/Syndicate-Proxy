@@ -114,7 +114,9 @@
   function pickName(msgs) {
     var keys = Object.keys(msgs);
     var i, k;
-    var pref = ["extname", "extensionname", "appname", "appnamechrome", "appnamefirefox", "appnameedge", "name"];
+    // Chrome Web Store manifests use appNameChrome for the name; older
+    // extensions use extName. When both exist, appNameChrome is the name.
+    var pref = ["appnamechrome", "appnamefirefox", "appnameedge", "extensionname", "appname", "extname", "name"];
     for (i = 0; i < pref.length; i++) {
       for (k = 0; k < keys.length; k++) if (keys[k].indexOf(pref[i]) >= 0 && msgs[keys[k]] && !/__MSG_/i.test(msgs[keys[k]])) return msgs[keys[k]];
     }
@@ -132,6 +134,8 @@
         }
       }
     }
+    // Store manifests like appNameChrome + extName keep the description in extName.
+    if (msgs.extname && (msgs.appnamechrome || msgs.appname) && !/__MSG_/i.test(msgs.extname)) return msgs.extname;
     return "";
   }
 
