@@ -2,6 +2,7 @@
 // endpoint answers through a free OpenAI-compatible fallback (Pollinations)
 // and keeps the Goose model picker ids. No API key is needed.
 import { registerCloudFix } from "./cloudfix";
+import { registerOttaPool } from "./ottapool";
 
 export const GOOSE_MODELS = [
   { id: "gpt-6-luna", name: "GPT-6 Luna", provider: "OpenAI" },
@@ -61,6 +62,8 @@ async function askFallback(messages: { role: string; content: string }[], model:
 export function registerAI(app: any) {
   // Cloud POST streaming fix (Kyro / Ottaplay createSession and friends).
   try { registerCloudFix(app); } catch (e) { console.error("cloud fix hook failed", e); }
+  // Ottaplay pool launcher (/cloud.html + /api/otta/*).
+  try { registerOttaPool(app); } catch (e) { console.error("otta pool registration failed", e); }
 
   // The browser asks for a DuckDuckGo challenge first. Answer fast in direct
   // mode so the page does not wait on a host that cannot be reached.
