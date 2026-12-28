@@ -67,7 +67,6 @@
   function tick() {
     ensureBtn();
     try { track(); } catch (e) {}
-    var old = q(".rtx-menu"); if (old) old.remove();
     var tabs = qa("#tabs .tab"), s = tabs.map(function (t) { return t.getAttribute("data-id") + (t.classList.contains("active") ? "*" : "") + ":" + ((t.querySelector(".title, .tab-title") || {}).textContent || ""); }).join("|") + "#" + qa("#tabs .tab .tclose").length + "#" + (function () { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } })();
     if (s !== sig) {
       sig = s;

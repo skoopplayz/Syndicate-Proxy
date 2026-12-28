@@ -58,7 +58,7 @@
   function flush() {
     var box = document.getElementById("cr-suggest");
     var om = document.getElementById("omnibox");
-    if (!box || !om || box.hidden) return;
+    if (!box || !om || box.hidden || box.dataset.sgMode) return;
     var r = om.getBoundingClientRect(), b = box.getBoundingClientRect();
     if (!r.width || !b.width) return;
     box.style.left = Math.round(r.left) + "px";
@@ -69,6 +69,8 @@
   function aiPill() {
     var ai = document.getElementById("om-ai");
     if (!ai) return;
+    if (ai.dataset.synPill === "1") return;
+    ai.dataset.synPill = "1";
     ai.style.setProperty("background", "rgb(0,74,119)", "important");
     ai.style.setProperty("color", "rgb(194,231,255)", "important");
     for (var i = 0; i < ai.children.length; i++) ai.children[i].style.setProperty("color", "rgb(194,231,255)", "important");
