@@ -1,0 +1,38 @@
+/* ===== Round 7 fixes: NTP bar like Zodiac, Chrome neutral dark/light, AI pill, layout ===== */
+html body #viewport .pane.active .ntp-search,
+html body #viewport .pane.active .ntp-search:hover{width:min(680px,calc(100% - 40px))!important;max-width:none!important;height:56px!important;border:0!important;outline:0!important;border-radius:28px!important;background:var(--cr-card,#fff)!important;box-shadow:0 1px 2px rgba(60,64,67,.28),0 1px 6px rgba(60,64,67,.14)!important;transition:box-shadow .22s cubic-bezier(.2,0,0,1),background .22s,width .22s!important}
+html body #viewport .pane.active .ntp-search:focus-within,
+html body #viewport .pane.active .ntp-search input:focus{width:min(680px,calc(100% - 40px))!important;border:0!important;outline:0!important;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 14px rgba(60,64,67,.2)!important;background:var(--cr-card,#fff)!important}
+html body #viewport .pane.active .ntp-search input{outline:0!important;box-shadow:none!important;color:var(--cr-text,#202124)!important}
+@media(min-width:1360px){html body #viewport .pane.active .ntp-search,html body #viewport .pane.active .ntp-search:hover,html body #viewport .pane.active .ntp-search:focus-within,html body #viewport .pane.active .ntp-search input:focus{width:min(760px,calc(100% - 48px))!important}}
+@media(min-width:1680px){html body #viewport .pane.active .ntp-search,html body #viewport .pane.active .ntp-search:hover,html body #viewport .pane.active .ntp-search:focus-within,html body #viewport .pane.active .ntp-search input:focus{width:min(840px,calc(100% - 64px))!important}}
+@media(min-width:2100px){html body #viewport .pane.active .ntp-search,html body #viewport .pane.active .ntp-search:hover,html body #viewport .pane.active .ntp-search:focus-within,html body #viewport .pane.active .ntp-search input:focus{width:920px!important}}
+/* AI Mode only while typing in the search bar itself */
+html body #omnibox:focus-within #om-ai,html body #omnibox:focus-within #om-ai.aimode-pill{display:none!important}
+html body #omnibox #urlbar:focus ~ #om-ai,html body #omnibox #urlbar:focus ~ #om-ai.aimode-pill{display:inline-flex!important}
+html body #omnibox:focus-within .aim-pill{display:none!important}
+/* Chrome neutral palettes for the default Classic theme */
+html[data-syn-theme="classic"][data-syn-mode="light"]{--z-field:#f1f3f4!important;--z-card:#f1f3f4!important;--z-panel:#ffffff!important;--z-bg:#ffffff!important;--z-text:#202124!important;--z-text-2:#5f6368!important;--m3-surface-container:#f0f4f9!important;--m3-secondary-container:#e8f0fe!important;--m3-on-secondary-container:#041e49!important;--ch-surface:#ffffff!important;--cr-bg:#ffffff!important;--cr-toolbar:#ffffff!important;--cr-tabstrip:#dee1e6!important;--cr-tab-active:#ffffff!important;--cr-ntp-bg:#ffffff!important;--cr-omnibox:#f1f3f4!important;--cr-card:#ffffff!important;--cr-chip:#f1f3f4!important;--cr-text:#202124!important;--cr-text-2:#5f6368!important;--cr-sep:#dadce0!important;--ch-sep:#dadce0!important;--cr-tab-hover:#cfd2d7!important;--cr-omnibox-hover:#e8eaed!important}
+html[data-syn-theme="classic"][data-syn-mode="dark"]{--cr-toolbar:#3c3c3c!important;--cr-tabstrip:#202124!important;--cr-tab-active:#3c3c3c!important;--cr-tab-hover:#35363a!important;--cr-bg:#1b1b1d!important;--cr-ntp-bg:#1b1b1d!important;--cr-omnibox:#2b2b2f!important;--cr-card:#242427!important;--cr-chip:#2c2c30!important;--cr-text:#e3e3e3!important;--cr-text-2:#9aa0a6!important;--cr-sep:#3c4043!important;--ch-sep:#3c4043!important;--z-bg:#161618!important;--z-panel:#1f1f1f!important;--z-card:#292a2d!important;--z-field:#2d2e30!important;--z-text:#e3e3e3!important;--z-text-2:#c4c7c5!important;--m3-surface-container:#24262a!important;--m3-secondary-container:#004a77!important;--m3-on-secondary-container:#c2e7ff!important;--z-nav-bg:#004a77!important;--z-nav-text:#c2e7ff!important;--ch-surface:#242427!important}
+/* Extensions sidebar wide enough for labels, while keeping cards larger */
+html body .cp.z-ext .cp-side{width:204px!important;flex:0 0 204px!important}
+html body .cp.z-ext .cp-nav{padding-left:12px!important;padding-right:8px!important;font-size:13px!important}
+html body .cp.z-ext .cp-nav span{white-space:nowrap!important}
+/* Settings theme gallery */
+.r7-set-themes .st-card,.r7-set-themes{margin-top:14px}
+.r7-set-themes .r7-gal{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important;gap:10px!important}
+.r7-set-themes .r7-tcard{background:var(--z-card,#f1f3f4)!important;color:var(--cr-text,#202124)!important}
+/* Settings page themed surfaces */
+html[data-syn-theme] .st-wrap,html[data-syn-theme] .st-side,html[data-syn-theme] .st-main{background:transparent!important;color:var(--cr-text)!important}
+html[data-syn-theme] .st-wrap h1,html[data-syn-theme] .st-main h2,html[data-syn-theme] .st-tname,html[data-syn-theme] .st-nav{color:var(--cr-text)!important}
+html[data-syn-theme] .st-lead,html[data-syn-theme] .st-desc{color:var(--cr-text-2)!important}
+html[data-syn-theme] .st-card{background:var(--cr-card,#fff)!important;border-color:var(--cr-sep)!important}
+html[data-syn-theme] .st-nav.on{background:var(--m3-secondary-container,#e8f0fe)!important;color:var(--m3-on-secondary-container,#041e49)!important}
+html[data-syn-theme] .st-nav:hover{background:var(--cr-hover)!important}
+html[data-syn-theme] .st-item + .st-item{border-top-color:var(--cr-sep)!important}
+/* Dark menus/popups readable */
+html[data-syn-mode="dark"] .r7-sg{background:#292a2d!important;color:#e3e3e3!important}
+html[data-syn-mode="dark"] .r7-sg-i{color:#e3e3e3!important}
+html[data-syn-mode="dark"] .r7-sg-t small{color:#9aa0a6!important}
+html[data-syn-mode="dark"] .r7-card{background:#292a2d!important;color:#e3e3e3!important}
+html[data-syn-mode="dark"] .r7-in,html[data-syn-mode="dark"] .r7-ta,html[data-syn-mode="dark"] .r7-key{background:#1f1f1f!important;color:#e3e3e3!important;border-color:#5f6368!important}
