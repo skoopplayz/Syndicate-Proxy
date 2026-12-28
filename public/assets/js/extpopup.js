@@ -1,5 +1,5 @@
 // Extension popup support: keep the popup open on the click that opens it, anchor it
-// to its button, fit it to the extension page, and close it like Chrome does.
+// to its button, fit it to the extension page instantly, and close it like Chrome does.
 (function () {
   var MAX_W = 800, MAX_H = 600;
   var clickAnchor = null, openAnchor = null;
@@ -69,6 +69,13 @@
         d.addEventListener("keydown", function (e) {
           if (e.key === "Escape" && popupEl) { e.preventDefault(); closeViaApp(); }
         });
+        if (window.ResizeObserver) {
+          try {
+            var raf = 0, ro = new ResizeObserver(function () { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; try { fit(); } catch (e) {} }); });
+            ro.observe(d.documentElement); if (d.body) ro.observe(d.body);
+            d.__syndRO = ro;
+          } catch (e) {}
+        }
       }
     } catch (e) {}
   }
@@ -104,7 +111,7 @@
     if (!popupFrame) return;
     hadUrl = false;
     popupFrame.addEventListener("load", onFrameLoad);
-    fitTimer = setInterval(fit, 250);
+    fitTimer = setInterval(fit, 45);
     onFrameLoad();
     fit();
   }
@@ -135,5 +142,5 @@
       }
     }, true);
   }
-  setInterval(sync, 300);
+  setInterval(sync, 250);
 })();
