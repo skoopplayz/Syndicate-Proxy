@@ -1,4 +1,4 @@
-# Syndicate Proxy image: Bun + Fastify + Scramjet 2.1 + Sapphire + Wisp relay + Kyro-Cloud + stratus-api (Ottaplay).
+# Syndicate Proxy image: Bun + Fastify + Ramjet 2.0.67 + Sapphire + Wisp relay + Kyro-Cloud + stratus-api (Ottaplay).
 FROM oven/bun:1.3.14-slim
 WORKDIR /app
 ENV NODE_ENV=production
@@ -9,6 +9,20 @@ RUN apt-get update \
 
 COPY package.json ./
 RUN bun install --ignore-scripts
+
+# Ramjet proxy runtime: replace the installed Scramjet browser files with the Ramjet release.
+# The package names stay the same so the server paths and the client imports do not change.
+ARG RAMJET_TAG=v2.0.67-ramjet.4
+ARG RAMJET_BROWSER=ramjet-browser-2.0.67-ramjet.4-b0dbf284.tar.gz
+RUN mkdir -p /tmp/ramjet && cd /tmp/ramjet \
+ && curl -fsSL "https://gitlab.com/hackz00/ramjet/-/releases/$RAMJET_TAG/downloads/$RAMJET_BROWSER" -o browser.tar.gz \
+ && tar xzf browser.tar.gz \
+ && rm -rf /app/node_modules/@mercuryworkshop/scramjet/dist \
+ && cp -r ramjet /app/node_modules/@mercuryworkshop/scramjet/dist \
+ && cd /app/node_modules/@mercuryworkshop/scramjet/dist \
+ && cp ramjet.js scramjet.js && cp ramjet.wasm scramjet.wasm && cp ramjet-external.mjs scramjet-external.mjs \
+ && cp /tmp/ramjet/controller/* /app/node_modules/@mercuryworkshop/scramjet-controller/dist/ \
+ && rm -rf /tmp/ramjet
 
 COPY . .
 RUN bun run build

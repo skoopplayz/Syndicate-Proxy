@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Interstellar proxy rebuilt as an ungoogled-Chromium style browser on Bun, Fastify, Scramjet 2.1 and Sapphire.",
+  "description": "Syndicate Proxy: an ungoogled-Chromium style browser on Bun, Fastify, the Ramjet 2.0.67 proxy runtime and Sapphire.",
   "scripts": {
     "build": "bun scripts/build-client.mjs",
     "postinstall": "bun scripts/build-client.mjs",
