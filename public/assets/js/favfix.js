@@ -39,6 +39,16 @@ document.addEventListener("error", function (e) {
     s.src = src;
     document.body.appendChild(s);
   }
+  // Base style layers. Later rounds add their own CSS from script; these older
+  // layers have no script loader, so add them here in cascade order.
+  ["m3x.css", "m3x-r3a.css", "m3x-r3b.css", "m3x-r4.css", "m3x-r4b.css", "m3x-r4c.css", "m3x-r5.css", "m3x-r5tab.css", "m3x-r5b.css", "m3x-r6a.css", "m3x-r6b.css", "m3x-r6b2.css", "m3x-r6c.css", "m3x-r6c2.css", "m3x-r7styles.css", "m3x-r7themes.css", "m3x-r7ext.css", "m3x-r7bm.css"].forEach(function (f) {
+    var h = "/assets/synd/" + f;
+    if (document.querySelector('link[href="' + h + '"]')) return;
+    var l = document.createElement("link");
+    l.rel = "stylesheet"; l.href = h;
+    document.head.appendChild(l);
+  });
+  load("/assets/synd/m3x.js");
   load("/assets/js/searchengine.js");
   load("/assets/js/zodiac.js");
   load("/assets/js/zodfix.js");
