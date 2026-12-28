@@ -9,7 +9,7 @@
   } catch (e) {}
   var M = [["gpt-6-luna", "GPT-6 Luna", "OpenAI"], ["claude-haiku-5-5", "Claude Haiku 5.5", "Anthropic"], ["mistral-small-2603", "Mistral Small", "Mistral AI"], ["gpt-5.4-mini", "GPT 5.4 Mini", "OpenAI"], ["tinfoil/gemma4-31b", "Gemma 4 31B", "Google"], ["tinfoil/gpt-oss-120b", "GPT OSS 120B", "Tinfoil"]];
   var SP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" fill="currentColor"/><path d="M19 14l.9 2.1L22 17l-2.2.9L19 20l-.9-2.1L16 17l2.1-.9z" fill="currentColor" opacity=".85"/></svg>';
-  var LOGO = '<img class="r8-ai-logo" src="/assets/icons/maskable-512.png" alt="Syndicate" draggable="false">';
+  var LOGO = '<svg class="r8-ai-logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="#e2554d" stroke-width="6" stroke-dasharray="70 24" stroke-linecap="round"/><circle cx="24" cy="24" r="5.4" fill="#e2554d"/></svg>';
   var SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l16-8L4 4v6l10 2-10 2z" fill="currentColor"/></svg>';
   var PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>';
   var TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>';
