@@ -40,39 +40,30 @@
     }
     for (var n = 0; n < tabs.length; n++) {
       var t = tabs[n], id = t.getAttribute("data-id");
-      var pane = paneFor(id, n), frame = pane ? pane.querySelector("iframe") : null;
-      var title = "", orig = "", host = "";
-      var titleEl = pane ? pane.querySelector(".ntp-title, .r10-logo, .cp h1, .ai-page h1") : null;
-      if (frame) {
-        orig = decUrl(frame);
-        try { title = frame.contentDocument && frame.contentDocument.title || ""; } catch (e) {}
-        if (!title) { try { var tt0 = frame.contentDocument && frame.contentDocument.querySelector("title"); if (tt0) title = tt0.textContent || ""; } catch (e) {} }
-        if (!title && orig) { try { title = new URL(orig).hostname.replace(/^www\./i, ""); } catch (e) {} }
-        try { host = new URL(orig).hostname; } catch (e) {}
-      } else {
-        orig = pane ? (pane.getAttribute("data-url") || "") : "";
-        if (!orig && pane) {
-          var m2 = /syndicate:\/\/([a-z0-9-]+)/i.exec(pane.innerHTML.slice(0, 1200));
-          if (m2) orig = "syndicate://" + m2[1];
-          else if (pane.querySelector(".ntp")) orig = "syndicate://newtab";
-          else if (pane.querySelector(".st-wrap")) orig = "syndicate://settings";
-          else if (pane.querySelector(".cp, .ai-page, [data-url=\"syndicate://ai\"]")) orig = "syndicate://ai";
-          else if (pane.querySelector(".r11-dlpage")) orig = "syndicate://downloads";
-          else if (pane.querySelector(".r11-srcpage")) orig = "syndicate://view-source";
+      var pane = paneFor(id, n);
+      var tt = t.querySelector(".title"), fav = t.querySelector(".favicon");
+      if (!pane) { meta[id] = { url: "", title: tt ? tt.textContent : "" }; continue; }
+      var active = pane.classList.contains("active");
+      var gf = pane.querySelector("iframe[data-gm]");
+      var f = gf || pane.querySelector("iframe");
+      var web = !!(f && !gf);
+      meta[id] = { url: "", title: tt ? tt.textContent.trim() : "" };
+      if (!web) {
+        if (fav) mark(fav);
+        if (pane.querySelector(".zgames .sxg")) meta[id].url = "syndicate://games";
+        var ws = pane.querySelector(".zcp.z-ws");
+        if (ws) {
+          if (tt && tt.textContent.trim() !== "Syndicate Web Store") { tt.textContent = "Syndicate Web Store"; t.title = "Syndicate Web Store"; }
+          if (active && document.title !== "Syndicate Web Store - Syndicate") document.title = "Syndicate Web Store - Syndicate";
+          meta[id].title = "Syndicate Web Store";
         }
-        title = titleEl ? (titleEl.textContent || "").trim() : "";
-        if (!title) { if (/settings/i.test(orig)) title = "Settings"; else if (/newtab/i.test(orig)) title = "New Tab"; else if (/downloads/i.test(orig)) title = "Downloads"; else if (/\/ai/i.test(orig)) title = "Syndicate AI"; else if (/games/i.test(orig)) title = "Games"; else if (/cloud/i.test(orig)) title = "Cloud"; else if (/apps/i.test(orig)) title = "Apps"; else if (/history/i.test(orig)) title = "History"; else if (//source/i.test(orig)) title = "View Source"; }
-        if (/newtab/i.test(orig)) orig = "syndicate://newtab";
+        continue;
       }
-      var tt = t.querySelector(".title, .tab-title"), fav = t.querySelector(".favicon");
-      if (tt && title && tt.textContent !== title) tt.textContent = title;
-      if (t.title !== title) t.title = title;
-      if (pane) { var active = t.classList.contains("active"); if (active && title && document.title !== title + " - Syndicate") document.title = title + " - Syndicate"; }
+      var orig = decUrl(f), host = "";
+      try { host = new URL(orig).hostname.replace(/^www\./, ""); } catch (e) {}
+      var doc = null; try { doc = f.contentDocument; } catch (e) {}
+      var title = doc && doc.title ? String(doc.title).trim() : "";
+      if (title && tt && tt.textContent.trim() !== title) { tt.textContent = title; t.title = title; }
+      if (active && title && document.title !== title + " - Syndicate") document.title = title + " - Syndicate";
       meta[id] = { url: orig, title: title || (tt ? tt.textContent.trim() : ""), host: host };
-      if (host && fav) setFav(fav, host);
-    }
-    window.__synTabMeta = meta;
-  }
-  setInterval(function () { try { tickTabs(); } catch (e) {} }, 240);
-  setTimeout(function () { try { tickTabs(); } catch (e) {} }, 150);
-})();
+      if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH if (host && favH"f ië
