@@ -50,6 +50,7 @@
       meta[id] = { url: "", title: tt ? tt.textContent.trim() : "" };
       if (!web) {
         if (fav) mark(fav);
+        if (pane.querySelector(".zgames .sxg")) meta[id].url = "syndicate://games";
         var ws = pane.querySelector(".zcp.z-ws");
         if (ws) {
           if (tt && tt.textContent.trim() !== "Syndicate Web Store") { tt.textContent = "Syndicate Web Store"; t.title = "Syndicate Web Store"; }
