@@ -1,9 +1,56 @@
-/* R7 fix 2: NTP search bar matches Zodiac (no border/outline on hover or focus, soft shadow) */
+/* R7 fix 2: NTP search bar matches Zodiac, per-theme accent colors */
 html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search,
 html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:hover{width:min(680px,calc(100% - 40px))!important;max-width:none!important;height:56px!important;border:0!important;outline:0!important;border-radius:28px!important;background:var(--cr-card,#fff)!important;box-shadow:0 1px 2px rgba(60,64,67,.28),0 1px 6px rgba(60,64,67,.14)!important}
-html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:focus-within,
-html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search input:focus{width:min(680px,calc(100% - 40px))!important;border:0!important;outline:0!important;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 14px rgba(60,64,67,.2)!important;background:var(--cr-card,#fff)!important}
-html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search input{outline:0!important;box-shadow:none!important;border:0!important;background:transparent!important}
-@media(min-width:1360px){html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:hover,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:focus-within,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search input:focus{width:min(760px,calc(100% - 48px))!important}}
-@media(min-width:1680px){html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:hover,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:focus-within,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search input:focus{width:min(840px,calc(100% - 64px))!important}}
-@media(min-width:2100px){html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:hover,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:focus-within,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search input:focus{width:920px!important}}
+html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:focus-within{width:min(680px,calc(100% - 40px))!important;border:0!important;outline:0!important;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 14px rgba(60,64,67,.2)!important;background:var(--cr-card,#fff)!important}
+html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search input,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search input:focus{outline:0!important;box-shadow:none!important;border:0!important;background:transparent!important;border-radius:0!important}
+@media(min-width:1360px){html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:hover,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:focus-within{width:min(760px,calc(100% - 48px))!important}}
+@media(min-width:1680px){html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:hover,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:focus-within{width:min(840px,calc(100% - 64px))!important}}
+@media(min-width:2100px){html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:hover,html[data-syn-theme][data-syn-mode] body #viewport .pane.active .ntp-search:focus-within{width:920px!important}}
+html[data-syn-theme="classic"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#0b57d0}
+html[data-syn-theme="classic"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#a8c7fa}
+html[data-syn-theme="ocean"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#007b83}
+html[data-syn-theme="ocean"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#4dd0e1}
+html[data-syn-theme="forest"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#146c2e}
+html[data-syn-theme="forest"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#81c995}
+html[data-syn-theme="moss"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#33691e}
+html[data-syn-theme="moss"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#aed581}
+html[data-syn-theme="rose"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#b3261e}
+html[data-syn-theme="rose"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#f6aea9}
+html[data-syn-theme="sunset"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#c25e00}
+html[data-syn-theme="sunset"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#fdd663}
+html[data-syn-theme="amber"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#8f5e00}
+html[data-syn-theme="amber"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#fdd663}
+html[data-syn-theme="coral"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#b03a2e}
+html[data-syn-theme="coral"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#f6aea9}
+html[data-syn-theme="sand"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#7a5c2e}
+html[data-syn-theme="sand"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#e8c88a}
+html[data-syn-theme="slate"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#37474f}
+html[data-syn-theme="slate"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#b0bec5}
+html[data-syn-theme="graphite"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#3c4043}
+html[data-syn-theme="graphite"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#9aa0a6}
+html[data-syn-theme="midnight"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#1a73e8}
+html[data-syn-theme="midnight"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#8ab4f8}
+html[data-syn-theme="deepsea"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#004d66}
+html[data-syn-theme="deepsea"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#4fc3f7}
+html[data-syn-theme="mint"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#00796b}
+html[data-syn-theme="mint"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#80cbc4}
+html[data-syn-theme="sage"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#4b6b3c}
+html[data-syn-theme="sage"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#a5d6a7}
+html[data-syn-theme="sky"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#0277bd}
+html[data-syn-theme="sky"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#81d4fa}
+html[data-syn-theme="harbor"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#2c5282}
+html[data-syn-theme="harbor"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#90cdf4}
+html[data-syn-theme="clay"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#8d4b2c}
+html[data-syn-theme="clay"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#e6b89c}
+html[data-syn-theme="ember"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#a63c06}
+html[data-syn-theme="ember"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#f9ab76}
+html[data-syn-theme="berry"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#9c1c4d}
+html[data-syn-theme="berry"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#f48fb1}
+html[data-syn-theme="storm"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#455a64}
+html[data-syn-theme="storm"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#b0bec5}
+html[data-syn-theme="lemon"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#7a6b00}
+html[data-syn-theme="lemon"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#fff176}
+html[data-syn-theme="lime"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#3f7d00}
+html[data-syn-theme="lime"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#aed581}
+html[data-syn-theme="steel"][data-syn-mode="light"]:not([style*="--cr-primary"]){--cr-primary:#546e7a}
+html[data-syn-theme="steel"][data-syn-mode="dark"]:not([style*="--cr-primary"]){--cr-primary:#cfd8dc}
