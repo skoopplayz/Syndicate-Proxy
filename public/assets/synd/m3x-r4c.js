@@ -29,7 +29,7 @@
   function toggles() {
     var sh = localStorage.getItem("syndicate.ntpHideShortcuts") === "1", ft = localStorage.getItem("syndicate.ntpHideFoot") === "1";
     qa(".ntp .ntp-shortcuts").forEach(function (e) { e.style.display = sh ? "none" : ""; });
-    qa(".ntp .ntp-foot").forEach(function (e) { e.style.display = ft ? "none" : ""; });
+    qa(".ntp .ntp-foot").forEach(function (e) { e.style.display = ft ? "none" : "flex"; });
   }
   function buildSide(ntp) {
     if (q(".ntp-side")) return;
