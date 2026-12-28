@@ -1,4 +1,4 @@
-/* ===== Round 5c: tab search button, recently-closed tracking, old menu replace ===== */
+/* ===== Round 5c: tab search button, recently-closed tracking, stable live refresh ===== */
 (function () {
   "use strict";
   function q(s, r) { return (r || document).querySelector(s); }
@@ -7,6 +7,11 @@
   var KEY = "syndicate.recentClosed";
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function good(u) { return !!u && !/^syndicate:\/\//i.test(u); }
+  function hist(title) {
+    try { var h = read("syndicate.history", []); if (Array.isArray(h)) for (var i = 0; i < h.length; i++) if (h[i] && good(h[i].url) && h[i].title === title) return h[i].url; } catch (e) {}
+    return "";
+  }
   function snap() {
     var wins = read("syndicate.windows", []), used = {}, meta = window.__synTabMeta || {};
     return qa("#tabs .tab").map(function (t) {
@@ -30,6 +35,11 @@
         write(KEY, a.slice(0, 5));
       });
     }
+    now.forEach(function (n) {
+      if (good(n.url)) return;
+      for (var i = 0; i < last.length; i++) { var o = last[i]; if (((o.id && o.id === n.id) || (o.title && o.title === n.title)) && good(o.url)) { n.url = o.url; break; } }
+      if (!good(n.url)) n.url = hist(n.title);
+    });
     last = now;
   }
   function ensureBtn() {
@@ -44,12 +54,17 @@
     });
     tb.insertBefore(b, tb.firstChild);
   }
+  var sig = "";
   function tick() {
     ensureBtn();
     try { track(); } catch (e) {}
-    var old = q(".rtx-menu");
-    if (old) { old.remove(); if (window.__synTS && !window.__synTS.isOpen()) window.__synTS.open(); }
+    var old = q(".rtx-menu"); if (old) old.remove();
+    var tabs = qa("#tabs .tab"), s = tabs.map(function (t) { return t.getAttribute("data-id") + (t.classList.contains("active") ? "*" : "") + ":" + ((t.querySelector(".title, .tab-title") || {}).textContent || ""); }).join("|") + "#" + qa("#tabs .tab .tclose").length + "#" + (function () { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } })();
+    if (s !== sig) {
+      sig = s;
+      if (window.__synTS && window.__synTS.isOpen()) { try { window.__synTS.refresh(); } catch (e) {} }
+    }
   }
-  setInterval(function () { try { tick(); } catch (e) {} }, 300);
+  setInterval(function () { try { tick(); } catch (e) {} }, 160);
   setTimeout(tick, 350);
 })();
