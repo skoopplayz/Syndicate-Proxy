@@ -1,0 +1,33 @@
+/* Round 8 Games: grid, tiles, responsive */
+html body .r8-g .sxg-body{display:block;padding:0 clamp(20px,3vw,40px) 56px}
+html body .r8-g .sxg-sec{margin:0;padding:0}
+html body .r8-g .sxg-lb{margin:20px 0 12px;font:600 17px/1.3 Roboto,"Google Sans Text","Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;color:var(--cr-text,#202124)}
+html body .r8-g .sxg-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(168px,1fr))!important;gap:18px 14px!important;align-items:start}
+html body .r8-g .sxg-tile{position:relative;display:block;width:100%;aspect-ratio:16/10;padding:0!important;margin:0!important;border:0!important;border-radius:14px!important;overflow:hidden;background:linear-gradient(110deg,var(--z-field,#eceff1),var(--cr-card,#fff),var(--z-field,#eceff1));background-size:200% 100%;cursor:pointer;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.1),0 2px 6px rgba(0,0,0,.06);transition:transform .16s cubic-bezier(.2,0,0,1),box-shadow .18s}
+html body .r8-g .sxg-tile:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.12)}
+html body .r8-g .sxg-tile:active{transform:translateY(-1px) scale(.985)}
+html body .r8-g .sxg-cov{position:absolute;inset:0;display:block;overflow:hidden;border-radius:14px}
+html body .r8-g .sxg-cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .22s ease,transform .28s cubic-bezier(.2,0,0,1)}
+html body .r8-g .sxg-tile.sxg-ok .sxg-cov img{opacity:1}
+html body .r8-g .sxg-tile:hover .sxg-cov img{transform:scale(1.045)}
+html body .r8-g .sxg-tile::after{content:attr(aria-label);position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 10px 8px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.78));color:#fff;font:500 12.5px/1.3 Roboto,"Segoe UI",system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .18s;pointer-events:none}
+html body .r8-g .sxg-tile:hover::after{opacity:1}
+html body .r8-g .sxg-tile.sxg-ctile::before{content:"Continue";position:absolute;left:8px;top:8px;z-index:2;padding:3px 8px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font:500 10px Roboto,"Segoe UI",system-ui,sans-serif;letter-spacing:.02em;backdrop-filter:blur(6px)}
+html body .r8-g .sxg-fb{display:none!important}
+html body .r8-g .sxg-tile.sxg-noimg{display:none!important}
+html body .r8-g .sxg-skel{display:block;aspect-ratio:16/10;border-radius:14px;background:linear-gradient(110deg,var(--z-field,#eceff1) 8%,var(--cr-card,#fff) 18%,var(--z-field,#eceff1) 33%);background-size:200% 100%;animation:r8Sk 1.3s linear infinite}
+@keyframes r8Sk{to{background-position-x:-200%}}
+html body .r8-g .sxg-more{display:flex;align-items:center;justify-content:center;height:40px;margin:28px auto 0;padding:0 22px;border-radius:20px;border:1px solid var(--cr-sep,#dadce0);background:var(--cr-card,#fff);color:var(--cr-text,#202124);font:500 13px Roboto,"Segoe UI",system-ui,sans-serif;cursor:pointer;transition:background-color .15s}
+html body .r8-g .sxg-more[hidden]{display:none!important}
+html body .r8-g .sxg-more:hover{background:var(--cr-hover,rgba(32,33,36,.06))}
+html body .r8-g .sxg-empty{padding:44px 16px;text-align:center;color:var(--cr-text-2,#5f6368);font-size:14px}
+html[data-syn-mode="dark"] body .r8-g .sxg-head,html[data-theme="dark"] body .r8-g .sxg-head{background:linear-gradient(100deg,color-mix(in srgb,var(--cr-primary,#a8c7fa) 14%,var(--cr-toolbar,#2b2b2e)),var(--cr-toolbar,#2b2b2e) 62%)!important;border-bottom-color:var(--cr-sep,#444746)!important}
+@media (min-width:1000px) and (max-width:1536px){html body .r8-g .sxg-grid{grid-template-columns:repeat(auto-fill,minmax(154px,1fr))!important;gap:16px 12px!important}
+html body .r8-g .sxg-head{padding-top:18px!important;padding-bottom:18px!important}
+html body .r8-g .sxg-q{height:42px!important}}
+@media (max-width:760px){html body .r8-g .sxg-head{flex-wrap:wrap;gap:10px;padding:16px 16px 14px!important}
+html body .r8-g .sxg-search{order:5;flex:1 1 100%;max-width:none}
+html body .r8-g .sxg-srcwrap{margin-left:auto}
+html body .r8-g .sxg-body{padding:0 16px 40px}
+html body .r8-g .sxg-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important;gap:14px 10px!important}
+html body .r8-g .sxg-lb{font-size:15px;margin:16px 0 10px}}
