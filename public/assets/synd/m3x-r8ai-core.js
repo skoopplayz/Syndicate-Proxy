@@ -5,10 +5,12 @@
     ["/assets/synd/m3x-r8ai.css", "/assets/synd/m3x-r8ai-b.css"].forEach(function (u, i) {
       var id = i ? "synd-r8ai-css-b" : "synd-r8ai-css";
       if (!document.getElementById(id)) { var l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; l.href = u; (document.head || document.documentElement).appendChild(l); }
+    if (!document.getElementById("synd-r8ai-css-c")) { var lc = document.createElement("link"); lc.id = "synd-r8ai-css-c"; lc.rel = "stylesheet"; lc.href = "/assets/synd/m3x-r8ai-c.css"; (document.head || document.documentElement).appendChild(l); }
     });
   } catch (e) {}
   var M = [["gpt-6-luna", "GPT-6 Luna", "OpenAI"], ["claude-haiku-5-5", "Claude Haiku 5.5", "Anthropic"], ["mistral-small-2603", "Mistral Small", "Mistral AI"], ["gpt-5.4-mini", "GPT 5.4 Mini", "OpenAI"], ["tinfoil/gemma4-31b", "Gemma 4 31B", "Google"], ["tinfoil/gpt-oss-120b", "GPT OSS 120B", "Tinfoil"]];
   var SP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" fill="currentColor"/><path d="M19 14l.9 2.1L22 17l-2.2.9L19 20l-.9-2.1L16 17l2.1-.9z" fill="currentColor" opacity=".85"/></svg>';
+  var LOGO = '<img class="r8-ai-logo" src="/assets/icons/maskable-512.png" alt="Syndicate" draggable="false">';
   var SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l16-8L4 4v6l10 2-10 2z" fill="currentColor"/></svg>';
   var PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>';
   var TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>';
@@ -44,5 +46,5 @@
   }
   function when(ts) { var ms = Date.now() - (ts || Date.now()); if (ms < 60000) return "Just now"; if (ms < 3600000) return Math.floor(ms / 60000) + " min ago"; if (ms < 86400000) return Math.floor(ms / 3600000) + " h ago"; if (ms < 604800000) return Math.floor(ms / 86400000) + " d ago"; return new Date(ts).toLocaleDateString(); }
   function mInfo(id) { for (var i = 0; i < M.length; i++) if (M[i][0] === id) return M[i]; return M[0]; }
-  window.__R8AI = { M: M, SP: SP, SEND: SEND, PLUS: PLUS, TRASH: TRASH, CHEV: CHEV, COPY: COPY, MENU: MENU, CHECK: CHECK, CHAT: CHAT, KEY: KEY, load: load, save: save, esc: esc, md: md, when: when, mInfo: mInfo };
+  window.__R8AI = { M: M, SP: SP, LOGO: LOGO, SEND: SEND, PLUS: PLUS, TRASH: TRASH, CHEV: CHEV, COPY: COPY, MENU: MENU, CHECK: CHECK, CHAT: CHAT, KEY: KEY, load: load, save: save, esc: esc, md: md, when: when, mInfo: mInfo };
 })();
