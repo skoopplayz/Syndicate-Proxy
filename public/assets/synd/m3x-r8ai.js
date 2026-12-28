@@ -9,7 +9,7 @@
     el.setAttribute("data-r8ai", "1");
     el.innerHTML =
       '<aside class="r8-ai-side" aria-label="Chats">' +
-        '<div class="r8-ai-brand"><span class="r8-ai-mark">' + R.SP + "</span><span>Syndicate AI</span></div>" +
+        '<div class="r8-ai-brand"><span class="r8-ai-mark">' + R.LOGO + "</span><span>Syndicate AI</span></div>" +
         '<button type="button" class="r8-ai-new">' + R.PLUS + "<span>New chat</span></button>" +
         '<div class="r8-ai-slabel">Recent chats</div>' +
         '<div class="r8-ai-list" id="r8-ai-list"></div>' +
@@ -26,7 +26,7 @@
         "</header>" +
         '<div class="r8-ai-scroll" id="r8-ai-scroll">' +
           '<div class="r8-ai-home" id="r8-ai-home">' +
-            '<div class="r8-ai-hero">' + R.SP + "</div>" +
+            '<div class="r8-ai-hero">' + R.LOGO + "</div>" +
             "<h2>How can I help you today?</h2>" +
             "<p>Ask anything, or let Syndicate AI help with the page you are on.</p>" +
             '<div class="r8-ai-ideas">' +
