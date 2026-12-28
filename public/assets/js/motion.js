@@ -47,10 +47,17 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     tab.__crClosing = true;
+    var id = tab.getAttribute("data-id");
     tab.classList.add("cr-tab-out");
     tab.style.pointerEvents = "none";
     setTimeout(function () {
-      try { x.click(); } catch (err) {}
+      try {
+        // The tab strip can redraw during the slide-out. Click the current close
+        // button for this tab id, not the old node that was replaced.
+        var cur = id ? document.querySelector('#tabs .tab[data-id="' + id + '"]') : null;
+        var btn = cur ? cur.querySelector(".tclose") : null;
+        if (btn) btn.click();
+      } catch (err) {}
     }, 150);
   }, true);
 
