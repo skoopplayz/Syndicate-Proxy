@@ -43,16 +43,25 @@
     last = now;
   }
   function ensureBtn() {
-    var tb = document.getElementById("tabs"); if (!tb) return;
-    if (q("#tab-search-btn", tb)) return;
-    var b = document.createElement("button");
-    b.id = "tab-search-btn"; b.type = "button"; b.title = "Search tabs"; b.setAttribute("aria-label", "Search tabs");
-    b.innerHTML = DOWN;
-    b.addEventListener("click", function (ev) {
-      ev.preventDefault(); ev.stopPropagation();
-      if (window.__synTS.isOpen()) window.__synTS.close(); else window.__synTS.open();
-    });
-    tb.insertBefore(b, tb.firstChild);
+    var strip = document.getElementById("tabstrip"), tabs = document.getElementById("tabs");
+    if (!strip) return;
+    var b = document.getElementById("tab-search-btn");
+    if (!b) {
+      b = document.createElement("button");
+      b.id = "tab-search-btn"; b.type = "button"; b.title = "Search tabs"; b.setAttribute("aria-label", "Search tabs");
+      b.innerHTML = DOWN;
+      b.addEventListener("click", function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        if (!window.__synTS) return;
+        if (window.__synTS.isOpen()) window.__synTS.close(); else window.__synTS.open();
+      });
+    }
+    // The app rewrites #tabs on every tab open, close and drag, so the button
+    // must live in the static strip, just before the first tab. This keeps it
+    // in place with no rebuild and no layout jump.
+    if (b.parentNode !== strip || (tabs && tabs.parentNode === strip && b.nextSibling !== tabs)) {
+      if (tabs && tabs.parentNode === strip) strip.insertBefore(b, tabs); else strip.insertBefore(b, strip.firstChild);
+    }
   }
   var sig = "";
   function tick() {
