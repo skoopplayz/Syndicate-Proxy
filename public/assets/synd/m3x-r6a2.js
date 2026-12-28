@@ -66,4 +66,10 @@
       if (title && tt && tt.textContent.trim() !== title) { tt.textContent = title; t.title = title; }
       if (active && title && document.title !== title + " - Syndicate") document.title = title + " - Syndicate";
       meta[id] = { url: orig, title: title || (tt ? tt.textContent.trim() : ""), host: host };
-      if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù if (host && favHù"f†iÎ
+      if (host && fav) setFav(fav, host);
+    }
+    window.__synTabMeta = meta;
+  }
+  setInterval(function () { try { tickTabs(); } catch (e) {} }, 240);
+  setTimeout(function () { try { tickTabs(); } catch (e) {} }, 150);
+})();
