@@ -16,18 +16,11 @@
       var bar = document.getElementById("urlbar"); var u = bar ? (bar.value || "").trim() : "";
       var store = document.querySelector("#viewport .pane.active .z-ws");
       if (!store) return;
-      if (store.classList.contains("r8-ws")) return;
-      store.classList.add("r8-ws");
-      var hero = store.querySelector(".ws-hero h1");
-      if (hero && /^Welcome to/i.test(hero.textContent || "")) hero.textContent = "Extensions for Syndicate";
-      var chips = store.querySelector(".ws-chips");
-      if (chips && !chips.querySelector('[data-wchip="Dark mode"]')) {
-        var b = document.createElement("button"); b.className = "ws-chip"; b.setAttribute("data-wchip", "Dark mode"); b.textContent = "Dark mode"; chips.appendChild(b);
-      }
+      if (!store.classList.contains("r8-ws")) store.classList.add("r8-ws");
       var live = store.querySelector(".ws-live");
-      if (live) live.textContent = "Chrome Web Store";
+      if (live && live.textContent !== "Chrome Web Store") live.textContent = "Chrome Web Store";
       var idIn = store.querySelector(".ws-id");
-      if (idIn) idIn.placeholder = "Paste an extension link or ID";
+      if (idIn && idIn.placeholder !== "Paste an extension link or ID") idIn.placeholder = "Paste an extension link or ID";
     } catch (e) {}
   }
   setInterval(tick, 240);
