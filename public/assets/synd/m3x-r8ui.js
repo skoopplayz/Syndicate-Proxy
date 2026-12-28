@@ -66,10 +66,18 @@
     box.style.width = Math.round(r.width) + "px";
     box.style.marginTop = "0px";
   }
+  function aiPill() {
+    var ai = document.getElementById("om-ai");
+    if (!ai) return;
+    ai.style.setProperty("background", "rgb(0,74,119)", "important");
+    ai.style.setProperty("color", "rgb(194,231,255)", "important");
+    for (var i = 0; i < ai.children.length; i++) ai.children[i].style.setProperty("color", "rgb(194,231,255)", "important");
+  }
   function tick() {
     try { syncAccent(); } catch (e) {}
     try { tune(); } catch (e) {}
     try { flush(); } catch (e) {}
+    try { aiPill(); } catch (e) {}
   }
   setInterval(tick, 140);
   setTimeout(tick, 30);
