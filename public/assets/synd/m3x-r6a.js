@@ -48,7 +48,7 @@
   document.addEventListener("mousedown", function (ev) {
     if (!(window.__synTS && window.__synTS.isOpen())) return;
     var t = ev.target;
-    if (t && t.closest && (t.closest("#tab-search") || t.closest("#tab-search-btn"))) return;
+    if (t && t.closest && (t.closest("#tab-search") || t.closest("#tab-search-btn") || t.closest("#tabs") || t.closest("#newtab") || t.closest("#tabstrip"))) return;
     window.__synTS.close();
   }, true);
   document.addEventListener("input", function (ev) {
