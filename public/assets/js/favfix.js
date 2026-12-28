@@ -46,6 +46,7 @@ document.addEventListener("error", function (e) {
   load("/assets/js/synd-side.js");
   load("/assets/synd/synd-fix.js");
   load("/assets/synd/synd-m3.js");
+  load("/assets/js/r9fix.js");
 })();
 // PWA: manifest, icons and the install prompt script.
 (function () {
