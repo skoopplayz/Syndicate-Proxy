@@ -11,6 +11,10 @@
 @import url("/assets/synd/m3x-r6b2.css");
 @import url("/assets/synd/m3x-r6c.css");
 @import url("/assets/synd/m3x-r6c2.css");
+@import url("/assets/synd/m3x-r7styles.css");
+@import url("/assets/synd/m3x-r7themes.css");
+@import url("/assets/synd/m3x-r7ext.css");
+@import url("/assets/synd/m3x-r7bm.css");
 /* Round 2 polish: popups, suggestions, AI model logo */
 #menu.popup { border-radius: 16px !important; outline: 0 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 12px 30px rgba(0, 0, 0, 0.24) !important; }
 .eng-menu, #eng-menu, .eng-menu.popup { outline: 0 !important; border-radius: 14px !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 12px 30px rgba(0, 0, 0, 0.22) !important; }
