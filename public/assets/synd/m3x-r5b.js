@@ -25,34 +25,27 @@ if (/^syndicate:/i.test(u)) return "/assets/icons/icon-192.png";
 var h = hostOf(u); return h ? "/api/favicon?u=" + encodeURIComponent(h) : "/assets/icons/icon-192.png";
 }
 function openTabs() {
-var wins = read("syndicate.windows", []);
-var meta = window.__synTabMeta || {};
-var used = {};
+var wins = read("syndicate.windows", []), meta = window.__synTabMeta || {}, used = {};
 return qa("#tabs .tab").map(function (t) {
-var ti = t.querySelector(".title, .tab-title");
-var title = ti ? ti.textContent.trim() : (t.title || "");
-var id = t.getAttribute("data-id");
-var m = meta[id];
-var w = null;
+var ti = t.querySelector(".title, .tab-title"), title = ti ? ti.textContent.trim() : (t.title || ""), id = t.getAttribute("data-id"), m = meta[id], w = null;
 if (!m) for (var i = 0; i < wins.length; i++) { if (!used[i] && wins[i] && wins[i].title === title) { w = wins[i]; used[i] = 1; break; } }
 return { el: t, id: id, title: title, url: m ? (m.url || "") : (w ? (w.url || "") : ""), seen: Date.now(), active: t.classList.contains("active") };
 }).filter(function (x) { return x.title; });
 }
-function closedList() { var a = read(CLOSED_KEY, []); return Array.isArray(a) ? a : []; }
+function histUrl(title, url) {
+if (url && !/^syndicate:\/\//i.test(url)) return url;
+try { var h = read("syndicate.history", []); if (!Array.isArray(h)) h = []; for (var i = 0; i < h.length; i++) { if (h[i] && h[i].url && !/^syndicate:\/\//i.test(h[i].url) && (!title || h[i].title === title)) return h[i].url; } } catch (e) {}
+return url || "";
+}
+function closedList() { var a = read(CLOSED_KEY, []); if (!Array.isArray(a)) a = []; return a.map(function (x) { return { title: x.title, url: histUrl(x.title, x.url), seen: x.seen }; }); }
 function pushClosed(item) {
 var a = closedList().filter(function (x) { return !(x.title === item.title && x.url === item.url); });
 a.unshift(item); write(CLOSED_KEY, a.slice(0, 5));
 }
 var lastOpen = [];
 function trackClosed() {
-var now = openTabs();
-if (!now.length) return;
-if (lastOpen.length) {
-lastOpen.forEach(function (o) {
-if (!o.id) return;
-if (!now.some(function (n) { return n.id === o.id; })) pushClosed({ title: o.title, url: o.url, seen: Date.now() });
-});
-}
+var now = openTabs(); if (!now.length) return;
+if (lastOpen.length) lastOpen.forEach(function (o) { if (o.id && !now.some(function (n) { return n.id === o.id; })) pushClosed({ title: o.title, url: o.url, seen: Date.now() }); });
 lastOpen = now.map(function (o) { return { id: o.id, title: o.title, url: o.url }; });
 }
 function nav(u) {
@@ -71,23 +64,22 @@ var pop = null, rows = [], closed = [];
 function closePop() { if (pop) { pop.remove(); pop = null; } }
 function render(filter) {
 if (!pop) return;
-var f = (filter || "").trim().toLowerCase();
-var list = pop.querySelector(".ts-list"); if (!list) return;
+var f = (filter || "").trim().toLowerCase(), list = pop.querySelector(".ts-list"); if (!list) return;
 var html = '<div class="ts-label">Open Tabs</div>', shown = 0;
-rows.forEach(function (r, i) {
-if (f && (r.title + " " + r.url).toLowerCase().indexOf(f) < 0) return;
-html += rowHtml(r, "o" + i, false); shown++;
-});
+rows.forEach(function (r, i) { if (f && (r.title + " " + r.url).toLowerCase().indexOf(f) < 0) return; html += rowHtml(r, "o" + i, false); shown++; });
 if (!shown && !closed.length) html += '<div class="ts-empty">No tabs found</div>';
 if (closed.length) {
 var ch = "";
-closed.forEach(function (r, i) {
-if (f && (r.title + " " + r.url).toLowerCase().indexOf(f) < 0) return;
-ch += rowHtml(r, "c" + i, true);
-});
+closed.forEach(function (r, i) { if (f && (r.title + " " + r.url).toLowerCase().indexOf(f) < 0) return; ch += rowHtml(r, "c" + i, true); });
 if (ch) html += '<div class="ts-label ts-recent-h">Recently Closed<button type="button" class="ts-chev" aria-label="Toggle recently closed">' + IC.chev + '</button></div><div class="ts-recent">' + ch + '</div>';
 }
 list.innerHTML = html;
+}
+function refreshRows(keepFilter) {
+if (!pop) return;
+rows = openTabs(); closed = closedList();
+var inp = pop.querySelector("input");
+render(keepFilter && inp ? inp.value : "");
 }
 function openPop() {
 closePop();
@@ -97,39 +89,31 @@ if (!rows.length && !closed.length) return;
 pop = document.createElement("div"); pop.id = "tab-search"; pop.className = "ts-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Search Tabs");
 pop.innerHTML = '<div class="ts-input">' + IC.search + '<input placeholder="Search Tabs" aria-label="Search Tabs" autocomplete="off" spellcheck="false"><span class="ts-kbd">Ctrl+Shift+A</span></div><div class="ts-divider"></div><div class="ts-list"></div>';
 document.body.appendChild(pop);
-var tb = document.getElementById("tabs");
-var top = tb ? Math.round(tb.getBoundingClientRect().bottom) : 40;
+var tb = document.getElementById("tabs"), top = tb ? Math.round(tb.getBoundingClientRect().bottom) : 40;
 pop.style.top = (top + 4) + "px";
 var inp = pop.querySelector("input");
 inp.addEventListener("input", function () { render(inp.value); });
 pop.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
 pop.addEventListener("click", function (ev) {
-var t = ev.target;
-if (!t || !t.closest) return;
+var t = ev.target; if (!t || !t.closest) return;
 var chev = t.closest(".ts-chev");
-if (chev) {
-var h = pop.querySelector(".ts-recent-h"), body = pop.querySelector(".ts-recent");
-if (h) h.classList.toggle("closed"); if (body) body.classList.toggle("closed");
-return;
-}
+if (chev) { var h = pop.querySelector(".ts-recent-h"), body = pop.querySelector(".ts-recent"); if (h) h.classList.toggle("closed"); if (body) body.classList.toggle("closed"); return; }
 var row = t.closest(".ts-row"); if (!row) return;
-var key = row.getAttribute("data-k") || "";
-var idx = Number(key.slice(1));
-var data = key.charAt(0) === "c" ? closed[idx] : rows[idx];
+var key = row.getAttribute("data-k") || "", idx = Number(key.slice(1)), data = key.charAt(0) === "c" ? closed[idx] : rows[idx];
 if (!data) return;
 if (t.closest(".ts-x")) {
 if (key.charAt(0) === "c") {
 var a = closedList().filter(function (x) { return !(x.title === data.title && x.url === data.url); });
-write(CLOSED_KEY, a); closed = closedList(); render(inp.value);
+write(CLOSED_KEY, a); refreshRows(true);
 } else {
 var cb = data.el.querySelector(".tclose, [data-close]"); if (cb) cb.click();
-closePop();
+setTimeout(function () { refreshRows(true); }, 60);
+setTimeout(function () { refreshRows(true); }, 180);
 }
 return;
 }
-closePop();
-if (key.charAt(0) === "c") nav(data.url);
-else if (data.el) data.el.click();
+if (key.charAt(0) === "c") { var u = histUrl(data.title, data.url); closePop(); if (u) nav(u); }
+else { var el = data.el; closePop(); if (el) el.click(); }
 });
 render("");
 setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
@@ -138,6 +122,7 @@ window.__synTS = {
 open: function () { openPop(); },
 close: function () { closePop(); },
 isOpen: function () { return !!pop; },
-refresh: function () { if (pop) { rows = openTabs(); closed = closedList(); render(""); } }
+refresh: function () { refreshRows(true); }
 };
+setInterval(function () { try { trackClosed(); } catch (e) {} }, 300);
 })();
