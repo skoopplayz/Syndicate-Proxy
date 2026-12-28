@@ -5,8 +5,8 @@ function q(s){return el.querySelector(s)}
 var stored="";
 try{stored=localStorage.getItem("syndicate.ai.model")||""}
 catch(e){}
-var S={chatId:null,history:[],busy:false,model:R.M.some(function(m){return m[0]===stored}
-)?stored:R.M[0][0]}
+var S={chatId:null,history:[],busy:false,model:R.M.some(function(m){return m[0]===stored})
+?stored:R.M[0][0]}
 ;
 el.__r8s=S;
 var list=q("#r8-ai-list"),title=q("#r8-ai-title"),scroll=q("#r8-ai-scroll"),home=q("#r8-ai-home"),msgs=q("#r8-ai-msgs");
@@ -38,7 +38,7 @@ msgs.appendChild(r);
 scrollBottom(true)}
 function addBot(loading){var r=document.createElement("div");
 r.className="r8-ai-row";
-r.innerHTML='<div class="r8-ai-av">'+R.SP+'</div><div class="r8-ai-bot">'+(loading?'<div class="r8-ai-type"><i></i><i></i><i></i></div>':"")+"</div>";
+r.innerHTML='<div class="r8-ai-av">'+R.LOGO+'</div><div class="r8-ai-bot">'+(loading?'<div class="r8-ai-type"><i></i><i></i><i></i></div>':"")+"</div>";
 msgs.appendChild(r);
 scrollBottom(true);
 return r.querySelector(".r8-ai-bot")}
