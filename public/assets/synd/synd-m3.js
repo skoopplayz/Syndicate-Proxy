@@ -15,7 +15,7 @@
     var t = ev.target; if (!t || !t.closest) return;
     if (t.closest('.ntp [data-url="syndicate://ai"]')) {
       ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
-      var b = document.getElementById("urlbar"); if (b) { b.value = "syndicate://ai"; b.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); }
+      if (window.__synOpenAi) window.__synOpenAi(""); else document.dispatchEvent(new CustomEvent("synd:toggle-side"));
     }
   }, true);
   // Tor is removed: clear any old Tor state.
@@ -38,6 +38,13 @@
     document.body.appendChild(b); b.click(); b.remove();
   });
   load("m3c", 6).then(function (css) { if (document.getElementById("synd-m3-css")) return; var s = document.createElement("style"); s.id = "synd-m3-css"; s.textContent = css; document.head.appendChild(s); }).catch(function (e) { console.warn("synd-m3 css", e); });
-  load("m3", 6).then(function (js) { (new Function(js))(); }).catch(function (e) { console.warn("synd-m3 js", e); });
+  load("m3", 6).then(function (js) {
+    // Round 12: keep the AI side panel open, open it from AI Mode, keep menu rows stable.
+    js = js.replace(/^.*side-open.*\n.*#syn-side.*\n/m, "");
+    js = js.replace('if (a === "ai") return go("syndicate://ai");', 'if (a === "ai") { if (window.__synOpenAi) window.__synOpenAi(""); else document.dispatchEvent(new CustomEvent("synd:toggle-side")); return; }');
+    js = js.replace('if (!el.hasAttribute("data-m3")) el.remove();', 'if (!el.hasAttribute("data-m3") && !el.hasAttribute("data-fx-bmbar")) el.remove();');
+    js = js.replace(/^.*\[data-fx-bmbar\].*\.remove\(\).*\n/m, "");
+    (new Function(js))();
+  }).catch(function (e) { console.warn("synd-m3 js", e); });
 })();
 /* m3x-loader */ (function(){var s=document.createElement("link");s.rel="stylesheet";s.href="/assets/synd/m3x.css";document.head.appendChild(s);var j=document.createElement("script");j.src="/assets/synd/m3x.js";document.head.appendChild(j);})();

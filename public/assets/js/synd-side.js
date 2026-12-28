@@ -7,6 +7,9 @@
     var b64 = (await Promise.all(jobs)).join("").replace(/\s+/g, "");
     var u = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
     var s = new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"));
-    (new Function(await new Response(s).text()))();
+    var src = await new Response(s).text();
+    // /api/ai/vqd answers in direct mode (no DuckDuckGo challenge), so skip the VQD solver.
+    src = src.replace('if (!res.ok) throw new Error(res.j.error || "Could not start the AI");', 'if (!res.ok) throw new Error(res.j.error || "Could not start the AI"); if (res.j && res.j.direct) return "";');
+    (new Function(src))();
   } catch (e) { console.warn("synd-side failed to load", e); }
 })();
