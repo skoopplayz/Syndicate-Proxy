@@ -1,7 +1,7 @@
 /* Round 11: downloads history, download link handling and the Downloads page. */
 (function () {
   "use strict";
-  var R = window.__r11; if (!R || R.dl) return;
+  var R = window.__r11; if (!R || R.dl) return; R.dl = 1;
   var doc = document, DK = "syndicate.downloads";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function getDl() { try { var a = JSON.parse(localStorage.getItem(DK) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
