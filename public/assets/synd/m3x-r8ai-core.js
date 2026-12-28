@@ -2,10 +2,9 @@
 (function () {
   "use strict";
   try {
-    ["/assets/synd/m3x-r8ai.css", "/assets/synd/m3x-r8ai-b.css"].forEach(function (u, i) {
-      var id = i ? "synd-r8ai-css-b" : "synd-r8ai-css";
+    ["/assets/synd/m3x-r8ai.css", "/assets/synd/m3x-r8ai-b.css", "/assets/synd/m3x-r8ai-c.css"].forEach(function (u, i) {
+      var id = i === 0 ? "synd-r8ai-css" : (i === 1 ? "synd-r8ai-css-b" : "synd-r8ai-css-c");
       if (!document.getElementById(id)) { var l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; l.href = u; (document.head || document.documentElement).appendChild(l); }
-    if (!document.getElementById("synd-r8ai-css-c")) { var lc = document.createElement("link"); lc.id = "synd-r8ai-css-c"; lc.rel = "stylesheet"; lc.href = "/assets/synd/m3x-r8ai-c.css"; (document.head || document.documentElement).appendChild(l); }
     });
   } catch (e) {}
   var M = [["gpt-6-luna", "GPT-6 Luna", "OpenAI"], ["claude-haiku-5-5", "Claude Haiku 5.5", "Anthropic"], ["mistral-small-2603", "Mistral Small", "Mistral AI"], ["gpt-5.4-mini", "GPT 5.4 Mini", "OpenAI"], ["tinfoil/gemma4-31b", "Gemma 4 31B", "Google"], ["tinfoil/gpt-oss-120b", "GPT OSS 120B", "Tinfoil"]];
