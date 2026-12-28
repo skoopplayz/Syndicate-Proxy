@@ -1,0 +1,81 @@
+/* Round 12: Site settings popup and AI side panel. */
+/* ---- Site settings popup: Zodiac design, crisp controls -------------------- */
+html body #syn-siteinfo.popup {
+  width: 360px !important; max-width: calc(100vw - 16px); padding: 0 !important;
+  border-radius: 18px !important; overflow: hidden;
+  background: var(--ch-surface, var(--cr-card, #fff)) !important;
+  color: var(--ch-text, var(--cr-text, #202124)) !important;
+  border: 1px solid var(--ch-sep, var(--cr-sep, rgba(128, 128, 128, 0.24))) !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12), 0 18px 44px rgba(0, 0, 0, 0.28) !important;
+  font-family: var(--syn-font) !important;
+  animation: synSiIn 0.18s cubic-bezier(0.2, 0, 0, 1) both !important;
+}
+@keyframes synSiIn { from { opacity: 0; transform: translateY(-6px) scale(0.985); } to { opacity: 1; transform: none; } }
+html body #syn-siteinfo .si-head { padding: 18px 18px 14px !important; gap: 14px !important; align-items: center !important; }
+html body #syn-siteinfo .si-head h4 { font: 500 16px/22px var(--syn-font) !important; letter-spacing: -0.1px; }
+html body #syn-siteinfo .si-head p { color: var(--ch-text2, var(--cr-text-2, #5f6368)) !important; font: 400 12.5px/18px var(--syn-font) !important; }
+html body #syn-siteinfo .si-ic, html body #syn-siteinfo .si-head.insecure .si-ic {
+  width: 38px !important; height: 38px !important; flex: 0 0 38px !important; border-radius: 50% !important;
+  background: var(--ch-hover, var(--cr-hover, rgba(128, 128, 128, 0.12))) !important;
+  color: var(--ch-text, var(--cr-text, #202124)) !important;
+}
+html body #syn-siteinfo .si-sec { margin: 2px 0 !important; background: var(--ch-sep, var(--cr-sep, rgba(128, 128, 128, 0.2))) !important; }
+html body #syn-siteinfo .si-row { min-height: 50px; padding: 8px 18px !important; gap: 12px; transition: background-color 0.12s ease; }
+html body #syn-siteinfo .si-row:hover { background: var(--ch-hover, rgba(128, 128, 128, 0.07)); }
+html body #syn-siteinfo .si-ic2 { color: var(--ch-text2, var(--cr-text-2, #5f6368)) !important; }
+html body #syn-siteinfo .si-txt { font: 400 13.5px/18px var(--syn-font) !important; }
+html body #syn-siteinfo .si-txt small { color: var(--ch-text2, var(--cr-text-2, #5f6368)) !important; font-size: 12px; margin-top: 2px; }
+html body #syn-siteinfo .si-note { color: var(--ch-blue, #0b57d0) !important; font: 500 12.5px var(--syn-font) !important; }
+html body #syn-siteinfo .si-sel { color: var(--ch-blue, #0b57d0) !important; font: 500 13px var(--syn-font) !important; padding: 6px 10px !important; border-radius: 16px !important; }
+html body #syn-siteinfo select {
+  -webkit-appearance: none !important; appearance: none !important;
+  height: 32px !important; min-width: 72px; padding: 0 26px 0 11px !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--ch-sep, var(--cr-sep, rgba(128, 128, 128, 0.3))) !important;
+  background-color: transparent !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z' fill='%2380868b'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 6px center !important;
+  background-size: 15px !important;
+  color: var(--ch-text, var(--cr-text, #202124)) !important;
+  font: 500 12.5px var(--syn-font) !important;
+  cursor: pointer; transition: background-color 0.15s, border-color 0.15s;
+}
+html body #syn-siteinfo select:hover { background-color: var(--ch-hover, rgba(128, 128, 128, 0.1)) !important; }
+html body #syn-siteinfo select:focus-visible { outline: 2px solid var(--ch-blue, #0b57d0); outline-offset: 1px; }
+html body #syn-siteinfo .si-link {
+  display: block; width: 100%; text-align: left; border: 0; background: transparent;
+  padding: 12px 18px 13px !important; color: var(--ch-blue, #0b57d0) !important;
+  font: 500 13px var(--syn-font) !important; cursor: pointer; transition: background-color 0.12s ease;
+}
+html body #syn-siteinfo .si-link:hover { background: var(--ch-hover, rgba(128, 128, 128, 0.08)); }
+
+/* ---- AI side panel: the exact Zodiac popup, enabled ------------------------ */
+html body #syn-side {
+  display: flex !important;
+  top: 8px !important; right: 8px !important; bottom: 8px !important; left: auto !important;
+  width: min(400px, calc(100vw - 16px)) !important; height: auto !important;
+  border-radius: 20px !important;
+  background: var(--ch-surface, var(--cr-card, #242427)) !important;
+  color: var(--ch-text, var(--cr-text, #e3e3e3)) !important;
+  border: 1px solid var(--ch-sep, var(--cr-sep, rgba(128, 128, 128, 0.24))) !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14), 0 16px 40px rgba(0, 0, 0, 0.3) !important;
+  overflow: hidden !important;
+  transition: transform 0.24s cubic-bezier(0.2, 0, 0, 1), visibility 0.24s !important;
+  z-index: 90 !important;
+  font-family: var(--syn-font) !important;
+}
+html body #syn-side.open { transform: none !important; visibility: visible !important; }
+html body #btn-side { display: inline-flex !important; align-items: center; justify-content: center; }
+html body #frame.side-open { padding-right: 416px !important; }
+@media (max-width: 899px) { html body #frame.side-open { padding-right: 0 !important; } }
+html body #syn-side .side-hd { padding: 14px 14px 10px !important; border-bottom: 0 !important; }
+html body #syn-side .side-title { gap: 8px; }
+html body #syn-side .side-ib { width: 34px; height: 34px; border-radius: 50% !important; transition: background-color 0.14s ease; }
+html body #syn-side .side-scroll { padding: 8px 14px 12px !important; }
+html body #syn-side .syn-chat-empty { padding: 18px 8px 0 !important; text-align: center !important; color: var(--ch-text2, var(--cr-text-2, #9aa0a6)) !important; font: 400 13px/19px var(--syn-font) !important; }
+html body #syn-side .syn-chat-empty .side-chip { margin: 3px 2px 0; }
+html body #syn-side .side-form { border-radius: 22px !important; }
+html body #syn-side .side-send { border-radius: 50% !important; }
+html body #syn-side .side-chip { border-radius: 18px !important; }
+html body #syn-side .side-hint { padding-bottom: 4px; }

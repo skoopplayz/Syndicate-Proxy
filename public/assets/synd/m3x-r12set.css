@@ -1,0 +1,103 @@
+/* Round 12: Settings page polish (Zodiac layout, light and dark). */
+html body .st-wrap {
+  font-family: var(--syn-font) !important;
+  color: var(--cr-text, #202124) !important;
+  background: transparent !important;
+  transition: color 0.18s ease;
+}
+html body .st-side {
+  flex: 0 0 264px !important;
+  padding: 30px 14px 44px !important;
+  border-right: 0 !important;
+}
+html body .st-side h1 {
+  margin: 0 0 18px !important;
+  padding: 0 12px !important;
+  font: 600 26px/32px var(--syn-font) !important;
+  letter-spacing: -0.5px !important;
+  color: var(--cr-text, #202124) !important;
+}
+html body .st-nav {
+  height: 40px !important;
+  padding: 0 14px !important;
+  gap: 12px !important;
+  border-radius: 20px !important;
+  font: 500 14px/1 var(--syn-font) !important;
+  letter-spacing: 0 !important;
+  color: var(--cr-text, #202124) !important;
+  background: transparent !important;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+html body .st-nav .ic { width: 19px !important; height: 19px !important; flex-basis: 19px !important; color: var(--cr-text-2, #5f6368) !important; }
+html body .st-wrap .st-nav:hover { background: color-mix(in srgb, var(--cr-text, #202124) 7%, transparent) !important; }
+html body .st-wrap .st-nav.on {
+  background: color-mix(in srgb, var(--cr-primary, #0b57d0) 13%, transparent) !important;
+  color: var(--cr-primary, #0b57d0) !important;
+  font-weight: 600 !important;
+}
+html body .st-wrap .st-nav.on .ic { color: var(--cr-primary, #0b57d0) !important; }
+html body .st-main {
+  max-width: 940px !important;
+  padding: 30px clamp(20px, 4vw, 44px) 96px !important;
+}
+html body .st-sec { animation: synSecIn 0.22s cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes synSecIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html body .st-main h2 {
+  margin: 2px 0 6px !important;
+  font: 500 24px/30px var(--syn-font) !important;
+  letter-spacing: -0.3px !important;
+  color: var(--cr-text, #202124) !important;
+}
+html body .st-main .st-lead {
+  margin: 0 0 22px !important;
+  font: 400 14px/20px var(--syn-font) !important;
+  color: var(--cr-text-2, #5f6368) !important;
+}
+html body .st-card {
+  margin-bottom: 14px !important;
+  padding: 4px 20px !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--cr-sep, rgba(128, 128, 128, 0.24)) !important;
+  background: var(--cr-card, #fff) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+html body .st-item {
+  min-height: 62px !important;
+  padding: 14px 0 !important;
+  gap: 14px !important;
+}
+html body .st-item + .st-item { border-top-color: var(--cr-sep, rgba(128, 128, 128, 0.2)) !important; }
+html body .st-item .st-ic {
+  width: 34px !important; height: 34px !important; flex: 0 0 34px !important;
+  border-radius: 50%; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--cr-text, #202124) 6%, transparent);
+  color: var(--cr-text-2, #5f6368) !important;
+}
+html body .st-item .st-ic .ic { width: 18px !important; height: 18px !important; }
+html body .st-item .st-tname { font: 500 14px/20px var(--syn-font) !important; color: var(--cr-text, #202124) !important; }
+html body .st-item .st-desc { margin-top: 2px !important; font: 400 12.5px/18px var(--syn-font) !important; color: var(--cr-text-2, #5f6368) !important; }
+html body .st-item.col { gap: 12px !important; padding-top: 16px !important; padding-bottom: 16px !important; }
+
+/* Theme previews (System / Light / Dark) */
+html body .st-themes { gap: 14px !important; }
+html body .st-theme {
+  width: 100px !important; gap: 8px !important; padding: 10px 8px 9px !important;
+  border: 2px solid transparent !important; border-radius: 14px !important;
+  background: transparent !important; color: var(--cr-text, #202124) !important;
+  font: 500 12.5px var(--syn-font) !important; cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+html body .st-theme:hover { background: color-mix(in srgb, var(--cr-text, #202124) 6%, transparent) !important; }
+html body .st-theme .pv {
+  width: 84px !important; height: 54px !important; border-radius: 10px !important;
+  border: 1px solid var(--cr-sep, rgba(128, 128, 128, 0.3)) !important; background: #fff !important;
+}
+html body .st-theme .pv.dark { background: #202124 !important; }
+html body .st-theme .pv i { height: 13px !important; background: #dee1e6 !important; }
+html body .st-theme .pv.dark i { background: #35363a !important; }
+html body .st-theme .pv b { left: 10px !important; right: 10px !important; top: 22px !important; height: 19px !important; border-radius: 10px !important; background: #e8eaed !important; }
+html body .st-theme .pv.dark b { background: #3c4043 !important; }
+html body .st-theme.on {
+  border-color: var(--cr-primary, #0b57d0) !important;
+  background: color-mix(in srgb, var(--cr-primary, #0b57d0) 10%, transparent) !important;
+}
