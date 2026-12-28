@@ -9,6 +9,8 @@
       (document.head || document.documentElement).appendChild(lk2);
       var lk3 = document.createElement("link"); lk3.rel = "stylesheet"; lk3.href = "/assets/synd/m3x-r8store3.css";
       (document.head || document.documentElement).appendChild(lk3);
+      var lk4 = document.createElement("link"); lk4.rel = "stylesheet"; lk4.href = "/assets/synd/m3x-r8store4.css";
+      (document.head || document.documentElement).appendChild(lk4);
     }
   } catch (e) {}
   function tick() {

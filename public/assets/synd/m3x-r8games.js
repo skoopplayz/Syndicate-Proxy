@@ -30,7 +30,6 @@
       if (G.games.length !== before && root.__sxg) {
         try { G.render(root); } catch (e) {}
       }
-      var qEl = sx.querySelector(".sxg-q"); if (qEl) qEl.placeholder = "Search " + G.games.length.toLocaleString() + " games";
     }
     var grids = sx.querySelectorAll(".sxg-grid");
     for (var gi = 0; gi < grids.length; gi++) {
@@ -42,6 +41,7 @@
         if (c.classList.contains("sxg-noimg")) { c.__r8gone = 1; c.remove(); }
       }
     }
+    var qEl = sx.querySelector(".sxg-q"); if (qEl && qEl.placeholder !== "Search games") qEl.placeholder = "Search games";
     var all = sx.querySelector(".sxg-allgrid");
     var lb = sx.querySelector(".sxg-alllb");
     if (all && lb) {
@@ -49,7 +49,7 @@
       if (all.getAttribute("data-loading")) n = 0;
       var src = sx.querySelector(".sxg-srcbtn span");
       var srcT = src ? src.textContent : "All sources";
-      var text = n ? "All games \u00b7 " + srcT + " \u00b7 " + n + " games" : "All games \u00b7 " + srcT;
+      var text = n ? "All games · " + srcT + " · " + n + " games" : "All games · " + srcT;
       if (lb.textContent !== text) lb.textContent = text;
     }
   }

@@ -1,0 +1,3 @@
+/* Round 8 Web Store part 4: Zodiac-style alignment for hero icons and category cards */
+html body .zcp.z-ws .ws-apps{justify-content:flex-start!important}
+html body .zcp.z-ws .ws-cat{justify-content:flex-start!important;align-items:center!important;text-align:left!important}
