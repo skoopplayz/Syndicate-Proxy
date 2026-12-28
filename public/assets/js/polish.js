@@ -55,6 +55,7 @@
   }
   function showCard(tab) {
     if (!tab || !tab.isConnected) return;
+    try { if (tab.matches && !tab.matches(":hover")) return; } catch (e) {}
     var title = tab.getAttribute("title") || "";
     var t = tab.querySelector(".title");
     if (!title && t) title = t.textContent || "";
@@ -80,7 +81,8 @@
   }
   document.addEventListener("mouseover", function (e) {
     var tab = e.target && e.target.closest ? e.target.closest("#tabs .tab") : null;
-    if (!tab || tab === hoverTab) return;
+    if (!tab) { hideCard(); return; }
+    if (tab === hoverTab) return;
     hideCard();
     hoverTab = tab;
     hoverTimer = setTimeout(function () { showCard(tab); }, 520);
@@ -90,10 +92,14 @@
     var to = e.relatedTarget;
     if (!to || !hoverTab.contains(to)) hideCard();
   });
-  document.addEventListener("mousedown", hideCard, true);
+  document.addEventListener("pointerdown", hideCard, true);
+  document.addEventListener("click", hideCard, true);
+  document.addEventListener("wheel", hideCard, { capture: true, passive: true });
   document.addEventListener("keydown", hideCard, true);
+  document.addEventListener("synd:nav", hideCard);
   window.addEventListener("scroll", hideCard, true);
   window.addEventListener("resize", hideCard);
+  window.addEventListener("blur", hideCard);
   // The tab strip is re-rendered on navigation, so drop the card with it.
   var tabsEl = document.getElementById("tabs");
   if (tabsEl) new MutationObserver(hideCard).observe(tabsEl, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
