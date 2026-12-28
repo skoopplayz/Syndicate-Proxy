@@ -5,12 +5,13 @@ import { mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { patchMain } from "./patch-main.mjs";
+import { patchRamjet } from "./ramjet-patch.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const mainPath = join(root, "client/main.ts");
 const generated = join(root, "client/.main.gen.ts");
 const original = readFileSync(mainPath, "utf8");
-const patched = patchMain(original);
+const patched = patchRamjet(patchMain(original));
 try {
   writeFileSync(generated, patched);
   const result = await Bun.build({
