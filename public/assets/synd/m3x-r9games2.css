@@ -9,8 +9,9 @@ html body .r8-g .sxg .sxg-cov{position:relative!important;inset:auto!important;d
 html body .r8-g .sxg .sxg-cov img{position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;display:block;opacity:0;transition:opacity .28s ease,transform .35s var(--g-ease)}
 html body .r8-g .sxg .sxg-tile.sxg-ok .sxg-cov img{opacity:1}
 html body .r8-g .sxg .sxg-tile:hover .sxg-cov img{transform:scale(1.05)}
-html body .r8-g .sxg .sxg-fb{display:none!important}
-html body .r8-g .sxg .sxg-tile.sxg-noimg{display:none!important}
+html body .r8-g .sxg .sxg-fb{position:absolute!important;inset:0;display:grid!important;place-items:center;font-weight:600;font-size:34px;line-height:1;font-family:inherit;color:var(--g-mut);background:linear-gradient(145deg,var(--g-high),var(--g-low));opacity:1;transition:opacity .2s ease;pointer-events:none}
+html body .r8-g .sxg .sxg-tile.sxg-ok .sxg-fb{opacity:0}
+html body .r8-g .sxg .sxg-tile.sxg-noimg .sxg-cov img{display:none!important}
 html body .r8-g .sxg .sxg-info{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 6px 4px}
 html body .r8-g .sxg .sxg-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:500 14px/1.35 inherit;color:var(--g-text)}
 html body .r8-g .sxg .sxg-tag{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--g-mut);font:400 12px/1.3 inherit}
