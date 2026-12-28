@@ -1,0 +1,13 @@
+(function(){function bind(el){var R=window.__R8AI,A=el.__r8api;
+if(!R||!A)return;
+el.setAttribute("data-r8act","1");
+var{input,send}
+=A;
+function ask(A,text){text=String(text||"").trim();
+if(!text||A.S.busy)return;
+A.S.busy=true;
+A.send.disabled=true;
+A.addUser(text);
+var bar=document.getElementById("urlbar");
+var ctx=bar&&bar.value&&/^https?:\/\//i.test(bar.value)?"\n\n(Current page: "+bar.value+")":"";A.S.history.push({role:"user",content:text});if(!A.S.chatId){A.S.chatId="c"+Date.now()+Math.floor(Math.random()*1000);var all=R.load();all.unshift({id:A.S.chatId,title:text.slice(0,60),when:Date.now(),messages:[]});R.save(all);A.setTitle(text.slice(0,60))}A.pushMsg({role:"user",content:text});var bot=A.addBot(true);var payload=A.S.history.map(function(m,i){return i===A.S.history.length-1?{role:m.role,content:m.content+ctx}:{role:m.role,content:m.content}});var ac=new AbortController;window.__r8abort=ac;var to=setTimeout(function(){try{ac.abort()}catch(e){}},65000);fetch("/api/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({messages:payload,model:A.S.model}),signal:ac.signal}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{ok:r.ok,j}})}).then(function(res){clearTimeout(to);if(!res.ok||!res.j.reply)throw new Error(res.j.error||"The AI did not return an answer.");A.S.history.push({role:"assistant",content:res.j.reply});A.pushMsg({role:"assistant",content:res.j.reply});A.finishBot(bot,res.j.reply,false)}).catch(function(err){clearTimeout(to);if(el.__r8s!==A.S)return;if(A.S.history.length&&A.S.history[A.S.history.length-1].role==="user")A.S.history.pop();A.finishBot(bot,"Could not get an answer: "+(err&&err.message?err.message:err),true)}).then(function(){if(el.__r8s!==A.S)return;A.S.busy=false;
+A.send.disabled=false;A.scrollBottom();A.input.focus()})}function submit(){var v=A.input.value.trim();if(!v||A.S.busy)return;A.input.value="";A.grow();ask(A,v)}A.form.addEventListener("submit",function(ev){ev.preventDefault();submit()});A.input.addEventListener("keydown",function(ev){if(ev.key==="Enter"&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();submit()}});var pending="";try{pending=sessionStorage.getItem("syndicate.ai.query")||"";sessionStorage.removeItem("syndicate.ai.query")}catch(e){}if(pending.trim())setTimeout(function(){ask(A,pending.trim())},90);else setTimeout(function(){try{A.input.focus()}catch(e){}},40)}function tick(){try{if(!window.__R8AI)return;var pages=document.querySelectorAll(".r8-ai[data-r8api]:not([data-r8act])");for(var i=0;i<pages.length;i++)bind(pages[i])}catch(e){}}setInterval(tick,110);setTimeout(tick,90)})();
