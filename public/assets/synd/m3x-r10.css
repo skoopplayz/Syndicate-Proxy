@@ -1,0 +1,42 @@
+/* Round 10: Zodiac-style tab strip buttons, one-time page motion, polished popups */
+/* ---- tab strip: aligned strip buttons, search-tabs button like Zodiac ---- */
+html body #tabstrip{height:40px;padding:0 0 0 8px;align-items:flex-end;background:var(--cr-tabstrip);overflow:hidden}
+html body #tabs{height:40px;align-items:flex-end;flex:0 1 auto;min-width:0;overflow:hidden;padding-right:8px;margin-right:-8px}
+html body #tabstrip>#tab-search-btn{align-self:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;margin:0 10px 0 0!important;padding:0!important;border:0!important;border-radius:9px!important;background:color-mix(in srgb,var(--cr-text,#202124) 8%,var(--cr-tabstrip,#dee1e6))!important;color:var(--cr-text,#202124)!important;display:grid!important;place-items:center;cursor:pointer;transition:background-color .16s var(--cr-ease,cubic-bezier(.2,0,0,1)),color .16s,transform .12s var(--cr-ease,cubic-bezier(.2,0,0,1))}
+html body #tabstrip>#tab-search-btn:hover{background:color-mix(in srgb,var(--cr-text,#202124) 14%,var(--cr-tabstrip,#dee1e6))!important;color:var(--cr-text,#202124)!important}
+html body #tabstrip>#tab-search-btn:active{transform:scale(.92)}
+html body #tabstrip>#tab-search-btn svg{width:20px!important;height:20px!important;display:block}
+html body #tabstrip>#newtab{align-self:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;margin:0 0 0 2px!important;border-radius:50%!important;color:var(--cr-text-2,#5f6368)!important;display:grid;place-items:center;transition:background-color .16s var(--cr-ease,cubic-bezier(.2,0,0,1)),color .16s,transform .12s}
+html body #tabstrip>#newtab:hover{background:var(--cr-hover,rgba(32,33,36,.08))!important;color:var(--cr-text,#202124)!important}
+html body #tabstrip>#newtab:active{transform:scale(.92)}
+html body #tabstrip>#newtab .ic{width:18px;height:18px}
+/* ---- tab search popup: same rounded Chrome/Zodiac panel ---- */
+html body #tab-search.ts-pop{left:8px!important;width:340px!important;max-width:calc(100vw - 16px)!important;border-radius:16px!important;background:var(--z-panel,var(--cr-card,#fff))!important;color:var(--cr-text,#202124)!important;border:1px solid var(--cr-sep,#dadce0)!important;box-shadow:0 2px 6px rgba(0,0,0,.08),0 12px 32px rgba(0,0,0,.18)!important;animation:r10Pop .18s var(--cr-ease,cubic-bezier(.2,0,0,1)) both!important}
+html body #tab-search .ts-input{height:54px;padding:0 18px 0 16px;gap:12px}
+html body #tab-search .ts-row{height:50px;border-radius:10px;transition:background-color .14s var(--cr-ease,cubic-bezier(.2,0,0,1))}
+html body #tab-search .ts-tile{width:34px;height:34px;border-radius:10px;background:var(--cr-chip,#f1f3f4)}
+html body #tab-search .ts-fav{width:20px;height:20px}
+html body #tab-search .ts-label{height:40px;font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--cr-text-2,#5f6368)}
+html body #tab-search .ts-divider{background:var(--cr-sep,#dadce0)}
+html body #tab-search .ts-kbd{height:24px;padding:0 8px;border-radius:8px;background:var(--cr-chip,#f1f3f4);display:grid;place-items:center;font-size:12px}
+/* ---- one-time page entrance; switching tabs never replays it ---- */
+@keyframes r10PageIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes r10Rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes r10Pop{from{opacity:0;transform:translateY(-4px) scale(.985)}to{opacity:1;transform:none}}
+html body .page{animation:none!important}
+html body #viewport .pane>.page.r10-in{animation:r10PageIn .24s cubic-bezier(.2,0,0,1) both!important}
+html body .ntp{animation:none!important}
+html body .ntp>*{animation:none!important}
+html body .ntp.r10-in>*{animation:r10Rise .34s cubic-bezier(.2,0,0,1) backwards!important}
+html body .ntp.r10-in>*:nth-child(2){animation-delay:.04s}
+html body .ntp.r10-in>*:nth-child(3){animation-delay:.08s}
+html body .ntp.r10-in>*:nth-child(4){animation-delay:.12s}
+html body .ntp.r10-in>*:nth-child(5){animation-delay:.16s}
+html body .tab-card{will-change:opacity,transform}
+/* Customize pencil belongs to the New Tab page only */
+html body:not(:has(#viewport .pane.active .ntp)) .ntp-edit{display:none!important}
+@media (prefers-reduced-motion:reduce){
+html body #viewport .pane>.page.r10-in,html body .ntp.r10-in>*{animation:none!important}
+html body #tab-search.ts-pop{animation:none!important}
+html body #tabstrip>#tab-search-btn,html body #tabstrip>#newtab{transition:none!important}
+}
