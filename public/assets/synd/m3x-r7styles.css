@@ -1,0 +1,34 @@
+/* ===== Round 7 CSS: NTP search, AI button, popups, focus, motion ===== */
+html body .ntp .ntp-foot{display:none!important}
+.ntp-search{width:min(680px,calc(100% - 40px))!important;max-width:none!important;height:56px!important;border:0!important;outline:0!important;border-radius:28px!important;background:var(--cr-card,#fff)!important;box-shadow:0 1px 2px rgba(60,64,67,.28),0 1px 6px rgba(60,64,67,.14)!important;transition:box-shadow .22s cubic-bezier(.2,0,0,1),background .22s,width .22s!important}
+.ntp-search:focus-within{border:0!important;outline:0!important;box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 14px rgba(60,64,67,.2)!important;background:var(--cr-card,#fff)!important}
+.ntp-search input{color:var(--cr-text,#202124)!important;background:transparent!important;font-size:17px!important}
+.ntp-search input::placeholder{color:var(--cr-text-2,#5f6368)!important}
+@media(min-width:1360px){.ntp-search{width:min(760px,calc(100% - 48px))!important}}
+@media(min-width:1680px){.ntp-search{width:min(840px,calc(100% - 64px))!important}}
+@media(min-width:2100px){.ntp-search{width:920px!important}}
+.ntp-search .ntp-ai{display:none!important}
+.ntp-search:focus-within .ntp-ai{display:inline-grid!important}
+html body #omnibox #om-ai,html body #omnibox .aim-pill{display:none!important}
+html body #omnibox:focus-within #om-ai,html body #omnibox:focus-within #om-ai.aimode-pill{display:inline-flex!important}
+html body #menu.popup .mi{width:100%!important;margin:0!important;justify-content:flex-start!important;box-sizing:border-box!important}
+html body #syn-siteinfo,html body #syn-siteinfo.popup{outline:0!important;border:0!important;box-shadow:0 4px 18px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.14)!important;border-radius:12px!important;background:var(--z-panel,#fff)!important;color:var(--cr-text,#202124)!important}
+html body #syn-siteinfo .si-head,html body #syn-siteinfo h4,html body #syn-siteinfo p,html body #syn-siteinfo small{color:var(--cr-text,#202124)!important}
+html body #syn-siteinfo .si-close{outline:0!important}
+html body #pinned-exts{display:flex!important;flex:0 1 auto!important;min-width:0!important;max-width:42vw!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;gap:2px!important;white-space:nowrap}
+html body #pinned-exts::-webkit-scrollbar{display:none}
+html body #pinned-exts .ext-pin{flex:0 0 32px!important}
+html body #pinned-exts .ext-pin img{width:20px!important;height:20px!important;max-width:none!important;object-fit:contain!important}
+html body #omnibox-wrap{flex:1 1 auto!important;min-width:120px!important}
+/* Chrome-style blue keyboard focus ring */
+:where(a,button,[role="button"],[role="tab"],summary,.cp-nav,.shortcut,.bm,.cp-btn,.cp-toggle,.r7-th,.r7-tcard,.r7-xtab,.r7-btn,.r7-key,.r7-bm-folder,.sp-btn,.sp-color,.mi):focus-visible{outline:2px solid var(--cr-primary,#0b57d0)!important;outline-offset:2px!important}
+#tabs .tab:focus-visible{outline-offset:-2px!important}
+#omnibox:focus-within{outline:2px solid var(--cr-primary,#0b57d0);outline-offset:-1px}
+/* Chrome / Zodiac motion */
+@keyframes r7pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes r7fade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+#menu.popup:not([hidden]),#ext-menu,#syn-siteinfo,.eng-menu,#tab-search.ts-pop,.r7-sg,.ntp-side{animation:r7pop .16s cubic-bezier(.2,0,0,1)}
+.page{animation:r7fade .18s ease-out}
+#menu .mi,.bm,.cp-nav,.shortcut,.r7-btn,.r7-xtab,.cp-btn,.cp-toggle,.om-btn,.tb,.sp-btn{transition:background-color .15s,color .15s,box-shadow .18s,transform .12s}
+.cp-btn:active,.r7-btn:active,.sp-btn:active,.shortcut:active,#newtab:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}}
